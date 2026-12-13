@@ -17,6 +17,24 @@
     "isTeacherDemo": { "type": "boolean" },
     "knives": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 3 },
     "introNote": { "type": "string" },
+    "pillars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "principle", "pages", "concepts", "how", "where", "jumpTo"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "principle": { "type": "string" },
+          "pages": { "type": "array", "items": { "type": "string" } },
+          "primaryOn": { "type": "array", "items": { "type": "string" } },
+          "concepts": { "type": "array", "items": { "type": "string" } },
+          "how": { "type": "string" },
+          "where": { "type": "string" },
+          "jumpTo": { "type": "string" }
+        }
+      }
+    },
     "scoreNav": {
       "type": "array",
       "minItems": 3,
@@ -48,7 +66,9 @@
                   "term": { "type": "string" },
                   "literal": { "type": "string" },
                   "essence": { "type": "string" },
-                  "notThis": { "type": "string" }
+                  "example": { "type": "string" },
+                  "notThis": { "type": "string" },
+                  "leadsTo": { "type": "string" }
                 }
               }
             },
@@ -76,7 +96,19 @@
                 }
               }
             },
-            "authorThesis": { "type": "string" }
+            "authorThesis": { "type": "string" },
+            "blueprint": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["stage", "element", "detail"],
+                "properties": {
+                  "stage": { "type": "string" },
+                  "element": { "type": "string" },
+                  "detail": { "type": "string" }
+                }
+              }
+            }
           }
         }
       }
@@ -138,12 +170,14 @@
             "items": {
               "type": "object",
               "required": ["label", "quoteSpan", "promptBridge", "whyNext", "ifSkipped", "isCoreReasoning"],
-              "properties": {
+                "properties": {
                 "label": { "type": "string" },
                 "quoteSpan": { "type": "string", "description": "Must be an exact verbatim substring of paragraphs[].exact_quote" },
                 "promptBridge": { "type": "string", "description": "Stage 0 progressive disclosure: internal thinking question" },
                 "whyNext": { "type": "string", "description": "Stage 1 progressive disclosure: what this move accomplishes" },
                 "ifSkipped": { "type": "string", "description": "Stage 2 optional disclosure: consequence of skipping this move" },
+                "badExample": { "type": "string" },
+                "whyWorse": { "type": "string" },
                 "isCoreReasoning": { "type": "boolean", "description": "If true, struck through in red during Ablation Contrast Experiment" }
               }
             }
@@ -156,6 +190,14 @@
               "degradedLabel": { "type": "string" },
               "strippedText": { "type": "string", "description": "Shown first in Ablation Experiment" },
               "diagnosis": { "type": "string", "description": "Hidden until user clicks Reveal Diagnosis" }
+            }
+          },
+          "hasFormula": { "type": "boolean" },
+          "evidenceCompare": {
+            "type": ["object", "null"],
+            "properties": {
+              "bad": { "type": "string" },
+              "good": { "type": "string" }
             }
           },
           "bone": {

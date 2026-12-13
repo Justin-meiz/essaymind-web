@@ -24,12 +24,21 @@ BACKEND_RE = re.compile(r'\b(O[1-9]|O1[0-5]|P[1-9]|P1[0-8]|T[1-4])\b|公理\d|�
 BANNED_WORDS = ["碾压", "秒杀", "彻底", "一键", "坐实", "真金白银", "微米级", "100%", "完美", "血肉"]
 DECOR_WORDS_JSON = [
     "🦴", "骨头", "岔路", "闯关", "排雷", "X 光", "X光",
-    "去滤镜", "猜棋", "随手译", "一键",
+    "去滤镜", "猜棋", "随手译", "一键", "这一刀", "一刀劈开",
 ]
 DECOR_KNIFE_RE = re.compile(r'刀\s?[1-6]')
 DECOR_WORDS_TEMPLATE = [
     "🦴", "骨头", "岔路", "闯关", "排雷", "X 光", "X光",
-    "去滤镜", "猜棋", "随手译", "聚光灯", "摸骨", "一键",
+    "去滤镜", "猜棋", "随手译", "聚光灯", "摸骨", "一键", "这一刀", "一刀劈开",
+]
+JARGON_WORDS = [
+    "打通心理机制", "打通了心理机制", "拉出高分差", "埋引线",
+    "浅层归因", "升格公共危机", "双向合谋", "留暗线", "因果锁死",
+]
+SECRET_RES = [
+    re.compile(r'[0-9a-f]{32}\.[A-Za-z0-9]{16}'),
+    re.compile(r'sk-[A-Za-z0-9]{20,}'),
+    re.compile(r'LLM_API_KEY\s*=\s*\S+'),
 ]
 
 def norm_quote(s: str) -> str:
@@ -65,6 +74,16 @@ def validate_sample(json_path):
     warmup = data.get("step6", {}).get("warmup", [])
     if len(warmup) < 2:
         issues.append(f"warmup count < 2 ({len(warmup)})")
+
+    pillars = data.get("pillars")
+    if pillars is not None:
+        if not isinstance(pillars, list) or len(pillars) != 6:
+            issues.append(f"PILLARS_COUNT_INVALID: {len(pillars) if isinstance(pillars, list) else 'not list'} != 6")
+        else:
+            for pi, pil in enumerate(pillars):
+                for pk in ("name", "principle", "how", "jumpTo"):
+                    if not isinstance(pil, dict) or not str(pil.get(pk, "")).strip():
+                        issues.append(f"MISSING_PILLAR_FIELD (pillars[{pi}]): {pk}")
 
     step1 = data.get("step1", {})
     prompt_text = step1.get("prompt", "")
@@ -145,6 +164,12 @@ def validate_sample(json_path):
         for dw in DECOR_WORDS_JSON:
             if dw in val:
                 issues.append(f"DECOR_WORD '{dw}' at {path}: {val[:50]}")
+        for jw in JARGON_WORDS:
+            if jw in val:
+                issues.append(f"JARGON_WORD '{jw}' at {path}: {val[:50]}")
+        for sr in SECRET_RES:
+            if sr.search(val):
+                issues.append(f"SECRET_LEAK at {path}")
         dm = DECOR_KNIFE_RE.search(val)
         if dm:
             issues.append(f"DECOR_WORD '{dm.group(0)}' at {path}: {val[:50]}")
@@ -160,6 +185,12 @@ def validate_template():
         for dw in DECOR_WORDS_TEMPLATE:
             if dw in line:
                 issues.append(f"TEMPLATE_DECOR_WORD '{dw}' at line {lineno}: {line.strip()[:80]}")
+        for jw in JARGON_WORDS:
+            if jw in line:
+                issues.append(f"TEMPLATE_JARGON_WORD '{jw}' at line {lineno}: {line.strip()[:80]}")
+        for sr in SECRET_RES:
+            if sr.search(line):
+                issues.append(f"SECRET_LEAK in template.html at line {lineno}")
         dm = DECOR_KNIFE_RE.search(line)
         if dm:
             issues.append(f"TEMPLATE_DECOR_WORD '{dm.group(0)}' at line {lineno}: {line.strip()[:80]}")
