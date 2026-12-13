@@ -915,6 +915,259 @@
   }
   .micro-steps li { margin-bottom: 5px; }
 
+  /* Bidirectional Sentence Spotlight inside Verbatim Essay */
+  .para-text.has-spotlight .logic-plain {
+    transition: opacity 0.22s ease;
+    opacity: 0.45;
+  }
+  .logic-span {
+    border-radius: 5px;
+    padding: 1px 2px;
+    transition: all 0.22s ease;
+    cursor: pointer;
+  }
+  .logic-span.is-dim {
+    opacity: 0.42;
+  }
+  .logic-span.is-dim:hover {
+    opacity: 0.82;
+    background: rgba(254, 240, 199, 0.45);
+  }
+  .logic-span.is-lit {
+    opacity: 1;
+    background: #FEF0C7;
+    box-shadow: 0 0 0 2px #F7D78C;
+    color: var(--ink);
+  }
+  .logic-span.is-all {
+    opacity: 1;
+    background: rgba(232, 243, 243, 0.45);
+    border-bottom: 1px solid #C2DDDD;
+  }
+  .logic-span.is-all:hover {
+    background: #FEF0C7;
+  }
+  .logic-span.is-cut {
+    opacity: 0.56;
+    background: #FDE8E8;
+    color: #7F1D1D;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: #C53030;
+  }
+  .span-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--amber);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: 2px;
+    margin-right: 3px;
+    line-height: 1;
+  }
+  .logic-span.is-dim .span-badge {
+    background: #B8B0A2;
+  }
+  .logic-span.is-cut .span-badge {
+    background: var(--danger);
+  }
+
+  /* Logic Spotlight Interactive Controller */
+  .logic-lab {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .logic-lab-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .logic-lab-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .logic-lab-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 6px;
+  }
+  .logic-lab-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ablation-btn {
+    border: 1px solid #E2B4B4;
+    background: #FFF6F6;
+    color: var(--danger);
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ablation-btn:hover {
+    background: #FCE5E5;
+  }
+  .ablation-btn.active {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+
+  /* Stepper Rail */
+  .step-rail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .rail-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .rail-pill:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .rail-pill.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(166, 82, 11, 0.22);
+  }
+  .rail-arrow {
+    color: #C4BBA9;
+    font-size: 12px;
+    user-select: none;
+  }
+
+  /* Active Logic Step Card */
+  .step-detail-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    animation: fadeIn 0.18s ease;
+  }
+  .step-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .step-detail-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .step-bridge {
+    background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    color: #103A3E;
+    margin-bottom: 10px;
+  }
+  .step-why {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+  .step-skip {
+    font-size: 13px;
+    color: #7C3A0A;
+    background: var(--amber-bg);
+    border-radius: 7px;
+    padding: 8px 11px;
+  }
+  .step-nav-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  /* All-Steps Flow View */
+  .all-steps-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .flow-connector {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  /* Ablation Contrast Box */
+  .ablation-box {
+    background: #FFF9F9;
+    border: 1px solid #EAB8B8;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    animation: fadeIn 0.2s ease;
+  }
+  .ablation-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .ablation-degraded {
+    background: var(--surface);
+    border: 1px dashed #DDA3A3;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .ablation-diag {
+    font-size: 13.5px;
+    color: #7F1D1D;
+    font-weight: 600;
+  }
+
   .bone-card {
     margin-top: 14px;
     background: var(--amber-bg);
@@ -1370,7 +1623,15 @@ const state = Object.assign({
 
 // Transient UI state (not persisted)
 let activeGloss = {}; // key -> term string
+let forkLogicState = {}; // scopeKey -> { mode: 'step'|'all'|'ablation', stepIdx: 0 }
 let toastTimer = null;
+
+function getForkLogicState(scopeKey, defaultAll) {
+  if (!forkLogicState[scopeKey]) {
+    forkLogicState[scopeKey] = { mode: defaultAll ? 'all' : 'step', stepIdx: 0 };
+  }
+  return forkLogicState[scopeKey];
+}
 
 function saveState() {
   SafeStore.set(STATE_KEY, {
@@ -1493,15 +1754,10 @@ function updateTopbar() {
   tBtn.className = 'mode-btn' + (state.mode === 'teacher' ? ' teacher-active' : '');
 }
 
-// Highlight glossary terms inside a paragraph safely
+// Highlight glossary terms inside a plain text chunk safely
 function renderParagraphWithGlossary(text, glossary, scopeKey) {
   if (!glossary || !glossary.length) return esc(text);
-  // Sort longest term first to avoid partial overlap
   const sorted = [...glossary].sort((a, b) => b.term.length - a.term.length);
-  const tokens = [];
-  let remaining = text;
-
-  // Greedy single-pass tokenization
   let out = '';
   let idx = 0;
   while (idx < text.length) {
@@ -1523,6 +1779,170 @@ function renderParagraphWithGlossary(text, glossary, scopeKey) {
     }
   }
   return out;
+}
+
+const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+
+// Two-layer renderer: outer sentence spotlight spans, inner clickable glossary terms
+function renderParagraphWithSpotlight(text, fork, scopeKey, logicState) {
+  const steps = (fork.microSteps || []).filter(s => typeof s === 'object' && s.quoteSpan);
+  if (!steps.length) return renderParagraphWithGlossary(text, fork.glossary, scopeKey);
+
+  // Find non-overlapping matches of quoteSpan inside this paragraph
+  const matches = [];
+  steps.forEach((s, si) => {
+    const pos = text.indexOf(s.quoteSpan);
+    if (pos !== -1) {
+      matches.push({ start: pos, end: pos + s.quoteSpan.length, stepIdx: si, step: s });
+    }
+  });
+  if (!matches.length) {
+    const plainCls = logicState.mode === 'step' ? 'logic-plain' : '';
+    return `<span class="${plainCls}">${renderParagraphWithGlossary(text, fork.glossary, scopeKey)}</span>`;
+  }
+  matches.sort((a, b) => a.start - b.start);
+
+  // Filter any overlapping spans defensively
+  const clean = [];
+  let cursor = 0;
+  for (const m of matches) {
+    if (m.start >= cursor) {
+      clean.push(m);
+      cursor = m.end;
+    }
+  }
+
+  let html = '';
+  let pos = 0;
+  for (const m of clean) {
+    if (m.start > pos) {
+      const gap = text.slice(pos, m.start);
+      html += `<span class="logic-plain">${renderParagraphWithGlossary(gap, fork.glossary, scopeKey)}</span>`;
+    }
+    const inner = renderParagraphWithGlossary(text.slice(m.start, m.end), fork.glossary, scopeKey);
+    let spanCls = 'logic-span ';
+    if (logicState.mode === 'ablation') {
+      spanCls += m.step.isCoreReasoning ? 'is-cut' : 'is-all';
+    } else if (logicState.mode === 'all') {
+      spanCls += 'is-all';
+    } else {
+      spanCls += (logicState.stepIdx === m.stepIdx) ? 'is-lit' : 'is-dim';
+    }
+    const numLabel = m.stepIdx + 1;
+    html += `<span class="${spanCls}" data-jump-scope="${esc(scopeKey)}" data-jump-step="${m.stepIdx}" title="点击聚焦第 ${numLabel} 步逻辑"><span class="span-badge">${numLabel}</span>${inner}</span>`;
+    pos = m.end;
+  }
+  if (pos < text.length) {
+    html += `<span class="logic-plain">${renderParagraphWithGlossary(text.slice(pos), fork.glossary, scopeKey)}</span>`;
+  }
+  return html;
+}
+
+function renderSingleStepCard(step, idx, total, scopeKey, fork, showNavFooter) {
+  const nextStep = idx < total - 1 ? fork.microSteps[idx + 1] : null;
+  const shortNext = nextStep ? nextStep.label.split('：')[0] : '';
+  return `
+    <div class="step-detail-card">
+      <div class="step-detail-top">
+        <div class="step-detail-name">${CIRCLED_NUMS[idx] || (idx + 1)} ${esc(step.label)}</div>
+        <span class="badge badge-amber">第 ${idx + 1} / ${total} 步</span>
+      </div>
+      <div class="step-bridge">
+        <strong>💭 写到这里，脑子怎么转的（承上追问）：</strong><br/>
+        ${esc(step.promptBridge)}
+      </div>
+      <div class="step-why">
+        <strong>🎯 这一步的动作与作用：</strong>${esc(step.whyNext)}
+      </div>
+      <div class="step-skip">
+        <strong>⚠️ 如果跳过这一步：</strong>${esc(step.ifSkipped)}
+      </div>
+      ${showNavFooter ? `
+        <div class="step-nav-footer">
+          <button type="button" class="btn btn-sm btn-outline" data-logic-scope="${esc(scopeKey)}" data-logic-step="${Math.max(0, idx - 1)}" ${idx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>
+            ← 上一步
+          </button>
+          ${nextStep ? `
+            <button type="button" class="btn btn-sm btn-primary" data-logic-scope="${esc(scopeKey)}" data-logic-step="${idx + 1}">
+              下一步：${CIRCLED_NUMS[idx + 1] || (idx + 2)} ${esc(shortNext)} →
+            </button>
+          ` : (fork.ablation ? `
+            <button type="button" class="ablation-btn" data-logic-scope="${esc(scopeKey)}" data-logic-mode="ablation">
+              ⚡ 下一步实验：${esc(fork.ablation.toggleLabel)} →
+            </button>
+          ` : `<span class="badge badge-success">✓ 本段逻辑链已走完</span>`)}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderLogicLab(fork, scopeKey, logicState) {
+  const steps = (fork.microSteps || []).filter(s => typeof s === 'object' && s.label);
+  if (!steps.length) {
+    return `
+      <div class="analysis-box">
+        <strong>段内拆细看：</strong>${esc(fork.analysis)}
+      </div>
+    `;
+  }
+  const curIdx = Math.min(logicState.stepIdx || 0, steps.length - 1);
+  return `
+    <div class="logic-lab">
+      <div class="logic-lab-head">
+        <div class="logic-lab-title">
+          段内逻辑聚光灯 · 思维怎么一步步长出来的
+          <span class="logic-lab-sub">（点下方步骤或直接点上方原文句子，实时联动高亮）</span>
+        </div>
+        <div class="logic-lab-controls">
+          <button type="button" class="btn btn-sm ${logicState.mode === 'step' ? 'btn-primary' : 'btn-outline'}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="step">逐句推演</button>
+          <button type="button" class="btn btn-sm ${logicState.mode === 'all' ? 'btn-primary' : 'btn-outline'}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="all">全览</button>
+          ${fork.ablation ? `
+            <button type="button" class="ablation-btn ${logicState.mode === 'ablation' ? 'active' : ''}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="${logicState.mode === 'ablation' ? 'step' : 'ablation'}">
+              ${logicState.mode === 'ablation' ? '↺ 还原完整高分版' : '⚡ 删步对照实验'}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+
+      ${fork.analysis ? `<div style="font-size:13.5px; color:var(--ink-2); margin-bottom:12px;">${esc(fork.analysis)}</div>` : ''}
+
+      <div class="step-rail" role="tablist">
+        ${steps.map((st, si) => {
+          const shortTitle = st.label.split('：')[0];
+          const isAct = logicState.mode === 'step' && curIdx === si;
+          return `
+            <button type="button" class="rail-pill ${isAct ? 'active' : ''}" data-logic-scope="${esc(scopeKey)}" data-logic-step="${si}">
+              <span>${CIRCLED_NUMS[si] || (si + 1)}</span>
+              <span>${esc(shortTitle)}</span>
+            </button>
+            ${si < steps.length - 1 ? '<span class="rail-arrow">→</span>' : ''}
+          `;
+        }).join('')}
+      </div>
+
+      ${logicState.mode === 'ablation' && fork.ablation ? `
+        <div class="ablation-box">
+          <div class="ablation-head">
+            <strong style="color:var(--danger); font-size:14px;">⚡ 删步退化对照：${esc(fork.ablation.degradedLabel)}</strong>
+            <button type="button" class="btn btn-sm btn-outline" data-logic-scope="${esc(scopeKey)}" data-logic-mode="step">↺ 还原高分完整逻辑</button>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">
+            注意看上方原文里被划红线的推理台阶——如果把它们删掉，只留“观点 + 例子”，整段就会变成下面这样：
+          </div>
+          <div class="ablation-degraded">${esc(fork.ablation.strippedText)}</div>
+          <div class="ablation-diag">诊断：${esc(fork.ablation.diagnosis)}</div>
+        </div>
+      ` : logicState.mode === 'all' ? `
+        <div class="all-steps-flow">
+          ${steps.map((st, si) => `
+            ${renderSingleStepCard(st, si, steps.length, scopeKey, fork, false)}
+            ${si < steps.length - 1 ? '<div class="flow-connector">↓ 顺着上面的追问，长出下一步 ↓</div>' : ''}
+          `).join('')}
+        </div>
+      ` : renderSingleStepCard(steps[curIdx], curIdx, steps.length, scopeKey, fork, true)}
+    </div>
+  `;
 }
 
 function renderGlossaryPopover(glossary, scopeKey) {
@@ -1824,7 +2244,8 @@ function renderEssay(sample) {
         const revealed = expandAll || !!chosen;
         const authorOpt = fork.options.find(o => o.isAuthorChoice);
         const isHit = chosen && authorOpt && chosen === authorOpt.key;
-        const scopeKey = `fork_${fork.id}`;
+        const scopeKey = `fork_${sample.id}_${fork.id}`;
+        const logicState = getForkLogicState(scopeKey, expandAll);
         return `
           <div class="fork-block">
             <h3 class="fork-title">${esc(fork.title)}</h3>
@@ -1856,8 +2277,8 @@ function renderEssay(sample) {
                 ${chosen ? `
                   <div class="choice-feedback ${isHit ? 'hit' : 'diff'}">
                     ${isHit
-                      ? `✓ 和作者想一块去了（选 ${authorOpt.key}）！往下看看作者在段内怎么一步步撑出来的：`
-                      : `你选了 ${chosen}，作者选了 ${authorOpt.key}——正好对比一下“我原本会怎么想”和“高分卷怎么走”的半步之差：`}
+                      ? `✓ 和作者想一块去了（选 ${authorOpt.key}）！点下方步骤，看上方原文怎么一步步长出逻辑：`
+                      : `你选了 ${chosen}，作者选了 ${authorOpt.key}——点下方步骤，看高分卷怎么用逻辑把这一段撑起来：`}
                   </div>
                 ` : ''}
 
@@ -1865,9 +2286,9 @@ function renderEssay(sample) {
                   <div class="essay-para-card">
                     <div class="para-label">
                       <span>${esc(para.label)}（逐字原文）</span>
-                      <span style="font-weight:400;">点虚线词看随手译</span>
+                      <span style="font-weight:400;">点句子切换逻辑步骤 · 点虚线词看随手译</span>
                     </div>
-                    <p class="para-text">${renderParagraphWithGlossary(para.exact_quote, fork.glossary, scopeKey)}</p>
+                    <p class="para-text ${logicState.mode === 'step' ? 'has-spotlight' : ''}">${renderParagraphWithSpotlight(para.exact_quote, fork, scopeKey, logicState)}</p>
                   </div>
                 `).join('')}
 
@@ -1883,14 +2304,7 @@ function renderEssay(sample) {
                   ${renderGlossaryPopover(fork.glossary, scopeKey)}
                 ` : ''}
 
-                <div class="analysis-box">
-                  <strong>段内拆细看：</strong>${esc(fork.analysis)}
-                  ${fork.microSteps && fork.microSteps.length ? `
-                    <ol class="micro-steps">
-                      ${fork.microSteps.map(ms => `<li>${esc(ms)}</li>`).join('')}
-                    </ol>
-                  ` : ''}
-                </div>
+                ${renderLogicLab(fork, scopeKey, logicState)}
 
                 ${fork.bone ? `
                   <div class="bone-card">
@@ -2334,6 +2748,7 @@ document.addEventListener('click', (e) => {
 
   if (t.closest('#mode-student')) {
     state.mode = 'student';
+    forkLogicState = {};
     saveState();
     render();
     showToast('已切换到学生体验视角');
@@ -2341,6 +2756,7 @@ document.addEventListener('click', (e) => {
   }
   if (t.closest('#mode-teacher')) {
     state.mode = 'teacher';
+    forkLogicState = {};
     saveState();
     render();
     showToast('已切换到老师审阅模式');
@@ -2349,6 +2765,7 @@ document.addEventListener('click', (e) => {
 
   if (t.closest('#btn-toggle-expand')) {
     state.teacherExpandAll = !state.teacherExpandAll;
+    forkLogicState = {};
     saveState();
     render();
     return;
@@ -2421,6 +2838,31 @@ document.addEventListener('click', (e) => {
   const closeGloss = t.closest('[data-close-gloss]');
   if (closeGloss) {
     activeGloss[closeGloss.dataset.closeGloss] = null;
+    render();
+    return;
+  }
+
+  const logicStepBtn = t.closest('[data-logic-step]');
+  if (logicStepBtn) {
+    const sc = logicStepBtn.dataset.logicScope;
+    const idx = Number(logicStepBtn.dataset.logicStep);
+    forkLogicState[sc] = { mode: 'step', stepIdx: idx };
+    render();
+    return;
+  }
+  const logicModeBtn = t.closest('[data-logic-mode]');
+  if (logicModeBtn) {
+    const sc = logicModeBtn.dataset.logicScope;
+    const cur = getForkLogicState(sc, false);
+    forkLogicState[sc] = { mode: logicModeBtn.dataset.logicMode, stepIdx: cur.stepIdx || 0 };
+    render();
+    return;
+  }
+  const jumpSpan = t.closest('[data-jump-step]');
+  if (jumpSpan) {
+    const sc = jumpSpan.dataset.jumpScope;
+    const idx = Number(jumpSpan.dataset.jumpStep);
+    forkLogicState[sc] = { mode: 'step', stepIdx: idx };
     render();
     return;
   }

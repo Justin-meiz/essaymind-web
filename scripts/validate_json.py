@@ -63,6 +63,7 @@ def validate_sample(json_path):
             md_norm = norm_quote(open(md_file, encoding="utf-8").read())
 
     quote_count = 0
+    span_count = 0
     for fork in data.get("step2", []):
         for p in fork.get("paragraphs", []):
             quote_count += 1
@@ -73,9 +74,20 @@ def validate_sample(json_path):
         for g in fork.get("glossary", []):
             if g["term"] not in fork_text:
                 issues.append(f"GLOSSARY_TERM_NOT_IN_QUOTE ({fork['id']}): '{g['term']}'")
+        for mi, ms in enumerate(fork.get("microSteps", [])):
+            if isinstance(ms, dict):
+                span_count += 1
+                qs = ms.get("quoteSpan", "")
+                if not qs or qs not in fork_text:
+                    issues.append(f"QUOTE_SPAN_MISMATCH ({fork['id']} step {mi+1}): '{qs[:50]}'")
+                for req_k in ("label", "promptBridge", "whyNext", "ifSkipped"):
+                    if not ms.get(req_k):
+                        issues.append(f"MISSING_MICROSTEP_FIELD ({fork['id']} step {mi+1}): {req_k}")
 
     check_banned = list(BANNED_WORDS) + ([] if sid == "sample_03" else ["瞬间"])
     for path, val in walk_strings(data, sid, skip_exact_quote=True):
+        if path.endswith(".quoteSpan"):
+            continue
         m = BACKEND_RE.search(val)
         if m:
             issues.append(f"BACKEND_LEAK at {path}: {m.group(0)}")
@@ -83,20 +95,20 @@ def validate_sample(json_path):
             if w in val:
                 issues.append(f"BANNED_WORD '{w}' at {path}: {val[:50]}")
 
-    return quote_count, issues
+    return quote_count, span_count, issues
 
 def main():
     files = sorted(f for f in os.listdir(SAMPLES_DIR) if f.endswith(".json"))
     all_ok = True
     for fname in files:
-        qcount, issues = validate_sample(os.path.join(SAMPLES_DIR, fname))
+        qcount, scount, issues = validate_sample(os.path.join(SAMPLES_DIR, fname))
         if issues:
             all_ok = False
-            print(f"[FAIL] {fname} (quotes={qcount}): {len(issues)} issues")
+            print(f"[FAIL] {fname} (quotes={qcount}, spans={scount}): {len(issues)} issues")
             for iss in issues:
                 print("   -", iss)
         else:
-            print(f"[PASS] {fname} (quotes={qcount}, bones=3, cards=5, glossary_anchored=100%, clean=100%)")
+            print(f"[PASS] {fname} (quotes={qcount}, logic_spans={scount}, bones=3, cards=5, anchored=100%, clean=100%)")
     sys.exit(0 if all_ok else 1)
 
 if __name__ == "__main__":
