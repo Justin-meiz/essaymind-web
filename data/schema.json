@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "EssayMind Student Guide v4.1 Pack",
+  "title": "EssayMind Student Guide v4.1 Pack (with Sentence Spotlight & Ablation)",
   "type": "object",
   "required": [
     "id", "number", "categoryId", "title", "exam", "badge",
@@ -39,7 +39,87 @@
       "minItems": 3,
       "items": {
         "type": "object",
-        "required": ["id", "title", "question", "options", "paragraphs", "glossary", "analysis"]
+        "required": ["id", "title", "question", "options", "paragraphs", "glossary", "analysis", "microSteps", "ablation"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "leadIn": { "type": "string" },
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["key", "text"],
+              "properties": {
+                "key": { "type": "string" },
+                "text": { "type": "string" },
+                "isAuthorChoice": { "type": "boolean" }
+              }
+            }
+          },
+          "paragraphs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["label", "exact_quote"],
+              "properties": {
+                "label": { "type": "string" },
+                "exact_quote": { "type": "string" }
+              }
+            }
+          },
+          "glossary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["term", "brief", "collectable"],
+              "properties": {
+                "term": { "type": "string", "description": "Must be an exact substring of paragraphs[].exact_quote" },
+                "brief": { "type": "string" },
+                "collectable": { "type": "boolean" },
+                "cardId": { "type": "string" },
+                "readOnlyTip": { "type": "string" }
+              }
+            }
+          },
+          "analysis": { "type": "string" },
+          "microSteps": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["label", "quoteSpan", "promptBridge", "whyNext", "ifSkipped", "isCoreReasoning"],
+              "properties": {
+                "label": { "type": "string" },
+                "quoteSpan": { "type": "string", "description": "Must be an exact verbatim substring of paragraphs[].exact_quote" },
+                "promptBridge": { "type": "string", "description": "Stage 0 progressive disclosure: internal thinking question" },
+                "whyNext": { "type": "string", "description": "Stage 1 progressive disclosure: what this move accomplishes" },
+                "ifSkipped": { "type": "string", "description": "Stage 2 optional disclosure: consequence of skipping this move" },
+                "isCoreReasoning": { "type": "boolean", "description": "If true, struck through in red during Ablation Contrast Experiment" }
+              }
+            }
+          },
+          "ablation": {
+            "type": "object",
+            "required": ["toggleLabel", "degradedLabel", "strippedText", "diagnosis"],
+            "properties": {
+              "toggleLabel": { "type": "string" },
+              "degradedLabel": { "type": "string" },
+              "strippedText": { "type": "string", "description": "Shown first in Ablation Experiment" },
+              "diagnosis": { "type": "string", "description": "Hidden until user clicks Reveal Diagnosis" }
+            }
+          },
+          "bone": {
+            "type": ["object", "null"],
+            "properties": {
+              "index": { "type": "integer" },
+              "knife": { "type": "string" },
+              "text": { "type": "string" }
+            }
+          }
+        }
       }
     },
     "step3": {
