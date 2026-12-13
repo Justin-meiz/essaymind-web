@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>EssayMind · 高中思辨议论文逆向工坊（v4.1 互动样板）</title>
+<meta name="description" content="高中思辨议论文逆向拆解学生端互动样板：逐段猜棋摸骨、原文点词随手译、高频概念与精准动词积累本、双通路仿写实时激活与老师审阅反馈模式。" />
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-soft: #FBF9F5;
+    --surface-tint: #EEF5F5;
+    --border: #E5DFD3;
+    --border-strong: #D2C9B8;
+    --ink: #1F1D1A;
+    --ink-2: #3F3B35;
+    --muted: #6E675E;
+    --primary: #0F5257;
+    --primary-hover: #0A3D41;
+    --primary-soft: #E8F3F3;
+    --amber: #A6520B;
+    --amber-bg: #FEF7EA;
+    --amber-border: #EFD3A1;
+    --success: #1D6A4A;
+    --success-bg: #EAF6F0;
+    --success-border: #B7DEC9;
+    --danger: #9B2C2C;
+    --danger-bg: #FDF2F2;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(31, 29, 26, 0.05);
+    --shadow-md: 0 6px 20px rgba(31, 29, 26, 0.06);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(247, 245, 240, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Segmented Mode Toggle */
+  .mode-switch {
+    display: inline-flex;
+    background: #EAE5DA;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .mode-btn.teacher-active {
+    background: var(--amber);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nb-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .nb-count {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  /* Teacher Global Banner */
+  .teacher-bar {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    color: #6B3608;
+  }
+  .teacher-bar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-amber {
+    background: var(--amber);
+    color: #fff;
+  }
+  .btn-amber:hover { background: #8A4207; }
+  .btn-outline {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+  .btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .btn-sm {
+    padding: 5px 11px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 10px;
+  }
+  .btn-ghost:hover {
+    background: rgba(31, 29, 26, 0.05);
+    color: var(--ink);
+  }
+
+  /* Library Home */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 24px 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 22px;
+  }
+  .hero-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0 0 16px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+  .quick-picks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .quick-pick {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .quick-pick:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .quick-pick-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .quick-pick-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .quick-pick-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Category Filter Strip */
+  .cat-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 6px 13px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cat-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .cat-section {
+    margin-bottom: 22px;
+  }
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .cat-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cat-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+  .sample-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 12px;
+  }
+  .sample-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.16s ease;
+  }
+  .sample-card.ready {
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .sample-card.ready:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .sample-card.queued {
+    background: #F4F1EA;
+    border-style: dashed;
+    opacity: 0.82;
+  }
+  .sample-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .badge-primary { background: var(--primary-soft); color: var(--primary); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-muted { background: #E9E4D9; color: var(--muted); }
+  .sample-card h3 {
+    margin: 4px 0 2px;
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+  .sample-exam {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .sample-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid #F0ECE3;
+    font-size: 12.5px;
+  }
+
+  /* Essay Detail Workspace */
+  .back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .essay-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .essay-header h1 {
+    margin: 8px 0 6px;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.35;
+  }
+  .knives-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+  .knife-pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-tint);
+    color: var(--primary);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .intro-note {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    background: var(--surface-soft);
+    border-left: 3px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0 16px;
+  }
+
+  /* Score Band Selector */
+  .band-box {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 12px;
+  }
+  .band-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .band-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .band-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .band-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .band-result {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--primary-soft);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: #103A3E;
+  }
+
+  /* Step Anchor Bar */
+  .step-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 12px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .step-nav::-webkit-scrollbar { display: none; }
+  .step-link {
+    flex-shrink: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.14s ease;
+  }
+  .step-link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Section Card */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .step-head h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  /* Exam Prompt Box */
+  .prompt-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    line-height: 1.9;
+    white-space: pre-line;
+    margin-bottom: 14px;
+  }
+
+  /* Interactive Glossary Term inside Text */
+  .gloss-term {
+    border-bottom: 2px dashed var(--primary);
+    background: rgba(15, 82, 87, 0.07);
+    padding: 0 2px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    color: inherit;
+  }
+  .gloss-term:hover, .gloss-term.active {
+    background: rgba(15, 82, 87, 0.18);
+  }
+  .gloss-term.readonly {
+    border-bottom-color: var(--amber);
+    background: rgba(166, 82, 11, 0.08);
+  }
+
+  /* Active Glossary Popover Card */
+  .gloss-popover {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #F4F9F9;
+    border: 1px solid #C6DFDF;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    animation: fadeIn 0.18s ease;
+  }
+  .gloss-popover.readonly-pop {
+    background: var(--amber-bg);
+    border-color: var(--amber-border);
+  }
+  .gloss-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .gloss-chip {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px dashed var(--primary);
+    background: var(--surface);
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .gloss-chip.readonly {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .gloss-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-style: solid;
+  }
+  .gloss-chip.readonly.active {
+    background: var(--amber);
+    color: #fff;
+    border-style: solid;
+  }
+
+  /* Think Input */
+  .think-box {
+    background: #FAF8F3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .think-box ul {
+    margin: 6px 0 10px;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .input-line, .textarea-box {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color 0.15s ease;
+  }
+  .input-line:focus, .textarea-box:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 82, 87, 0.12);
+  }
+  .textarea-box {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.75;
+  }
+
+  /* Switches & Pitfalls */
+  .switch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .switch-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 13.5px;
+  }
+  .switch-key {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .real-q {
+    background: var(--primary-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 15px;
+    font-weight: 600;
+    color: #0D3C40;
+    margin: 12px 0 16px;
+  }
+  .quote-block {
+    border-left: 3px solid var(--amber);
+    background: var(--amber-bg);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #5C3008;
+    margin: 10px 0 14px;
+  }
+  .pitfall-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .pitfall-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+  .pitfall-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .pitfall-summary {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .pitfall-detail {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .band-tip {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #F4F1EA;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  /* Fork Interactive Cards */
+  .fork-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 16px;
+    background: var(--surface-soft);
+  }
+  .fork-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fork-lead {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .fork-q {
+    font-weight: 700;
+    font-size: 14.5px;
+    margin: 8px 0 12px;
+    color: var(--primary);
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+    transition: all 0.15s ease;
+  }
+  .option-btn:hover {
+    border-color: var(--primary);
+    background: #F4FAFA;
+  }
+  .option-key {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #EEEAE0;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .option-btn.selected-right {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+  .option-btn.selected-right .option-key {
+    background: var(--success);
+    color: #fff;
+  }
+  .option-btn.selected-other {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+  }
+  .option-btn.selected-other .option-key {
+    background: var(--amber);
+    color: #fff;
+  }
+  .option-btn.author-reveal {
+    border-color: var(--success);
+    background: #F4FBF7;
+  }
+  .option-btn.author-reveal .option-key {
+    background: var(--success);
+    color: #fff;
+  }
+
+  /* Revealed Essay & Bone */
+  .reveal-area {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border-strong);
+    animation: fadeIn 0.22s ease;
+  }
+  .choice-feedback {
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .choice-feedback.hit { background: var(--success-bg); color: var(--success); }
+  .choice-feedback.diff { background: var(--amber-bg); color: var(--amber); }
+
+  .essay-para-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .para-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .para-text {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.95;
+    color: var(--ink);
+    margin: 0;
+  }
+  .analysis-box {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .micro-steps {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .micro-steps li { margin-bottom: 5px; }
+
+  .bone-card {
+    margin-top: 14px;
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .bone-head {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 4px;
+  }
+  .bone-text {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #542906;
+    margin: 0;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 520px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #F4F1EA;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 12.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Notebook Cards */
+  .nb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .card-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.16s ease;
+  }
+  .card-item.saved {
+    border-color: var(--primary);
+    background: #F4FAFA;
+  }
+  .card-item.skipped {
+    opacity: 0.55;
+  }
+  .card-term {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .card-plain {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin: 0 0 8px;
+  }
+  .card-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .verb-diff {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  .verb-before { color: var(--muted); text-decoration: line-through; display: block; }
+  .verb-after { color: var(--primary); font-weight: 700; display: block; margin-top: 2px; }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .card-actions button { flex: 1; }
+
+  /* Practice & Live Activation */
+  .activate-strip {
+    background: #F3F8F8;
+    border: 1px solid #C8DFDF;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin: 12px 0 16px;
+  }
+  .activate-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .activate-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .act-chip {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    transition: all 0.2s ease;
+  }
+  .act-chip.lit {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .path-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .path-slot {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .slot-template {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .half-step-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .half-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+  .half-card.left { background: #FAF9F6; color: var(--muted); }
+  .half-card.right { background: #F4FAFA; border-color: #B8D8D8; color: var(--ink); }
+
+  /* Flaws / De-filter */
+  .flaw-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: var(--surface-soft);
+  }
+  .flaw-title { font-weight: 700; font-size: 14px; margin: 4px 0; }
+  .flaw-detail { font-size: 13.5px; color: var(--ink-2); }
+
+  /* Warmup */
+  .warmup-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--surface-soft);
+  }
+  .warmup-plain {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .warmup-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13.5px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .check-row:hover { background: var(--surface-soft); }
+  .check-row input { margin-top: 4px; accent-color: var(--primary); }
+
+  /* Teacher Review Form */
+  .teacher-panel {
+    background: #FFFDF8;
+    border: 2px solid var(--amber-border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    margin-top: 22px;
+  }
+  .teacher-panel h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: #6B3608;
+  }
+  .rating-group {
+    margin: 14px 0;
+  }
+  .rating-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .rating-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rate-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .rate-pill.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+    font-weight: 700;
+  }
+  .export-box {
+    margin-top: 12px;
+    background: #FAF8F3;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    color: var(--ink-2);
+  }
+
+  /* Notebook Drawer / Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 18, 15, 0.45);
+    z-index: 60;
+    display: none;
+    justify-content: flex-end;
+  }
+  .modal-backdrop.open { display: flex; }
+  .drawer {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px 18px 40px;
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-head h2 { margin: 0; font-size: 18px; }
+
+  .mastery-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #DDD7CB;
+  }
+  .dot.on { background: var(--success); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 80;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Source Footer */
+  .source-list {
+    font-size: 12.5px;
+    color: var(--muted);
+    padding-left: 18px;
+    margin: 8px 0 0;
+  }
+  .source-list li { margin-bottom: 5px; }
+
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--primary);
+    padding: 6px 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 680px) {
+    .quick-picks { grid-template-columns: 1fr; }
+    .half-step-grid { grid-template-columns: 1fr; }
+    .hero, .essay-header, .step-card { padding: 16px; }
+    .hero h1, .essay-header h1 { font-size: 20px; }
+    .para-text { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="btn-home" type="button">
+      <span class="brand-mark">思</span>
+      <span>
+        <span class="brand-title">EssayMind 议论文工坊</span>
+        <span class="brand-sub">v4.1 互动样板 · 0 API 成本</span>
+      </span>
+    </button>
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="浏览模式">
+        <button class="mode-btn active" id="mode-student" type="button">学生体验</button>
+        <button class="mode-btn" id="mode-teacher" type="button">老师审阅</button>
+      </div>
+      <button class="nb-btn" id="btn-open-nb" type="button">
+        <span>我的积累本</span>
+        <span class="nb-count" id="nb-count">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="app"></main>
+
+<!-- Notebook Drawer -->
+<div class="modal-backdrop" id="nb-modal" role="dialog" aria-modal="true" aria-label="我的积累本">
+  <div class="drawer" id="nb-drawer"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* __EMBEDDED_DATA__ */
+
+// Safe storage wrapper (works even in sandboxed iframes without localStorage)
+const SafeStore = (() => {
+  const mem = {};
+  let ok = false;
+  try {
+    const k = '__em_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    ok = true;
+  } catch (e) { ok = false; }
+  return {
+    get(key, fallback) {
+      try {
+        const raw = ok ? localStorage.getItem(key) : mem[key];
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    },
+    set(key, val) {
+      const s = JSON.stringify(val);
+      if (ok) { try { localStorage.setItem(key, s); } catch {} }
+      mem[key] = s;
+    }
+  };
+})();
+
+const STATE_KEY = 'essaymind_v41_state_v1';
+const state = Object.assign({
+  view: 'home',            // 'home' | 'essay'
+  activeSampleId: null,
+  activeCategory: 'all',
+  mode: 'student',         // 'student' | 'teacher'
+  teacherExpandAll: false,
+  notebook: {},            // cardId -> { status: 'saved'|'skipped', mastery: 1|2|3, sampleId, type, card }
+  progress: {},            // sampleId -> { bandIdx, step1Revealed, thinkText, forks: { forkId: optionKey }, path: 'A'|'B', pathA: {}, pathB: '', halfRevealed, flawsRevealed, warmupDone: {}, checks: {} }
+  teacherNotes: {},        // sampleId -> { r1, r2, r3, r4, comment }
+  nbFilter: 'all',
+  nbQuizMode: false
+}, SafeStore.get(STATE_KEY, {}));
+
+// Transient UI state (not persisted)
+let activeGloss = {}; // key -> term string
+let toastTimer = null;
+
+function saveState() {
+  SafeStore.set(STATE_KEY, {
+    mode: state.mode,
+    teacherExpandAll: state.teacherExpandAll,
+    notebook: state.notebook,
+    progress: state.progress,
+    teacherNotes: state.teacherNotes
+  });
+  updateTopbar();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getSampleProgress(sid) {
+  if (!state.progress[sid]) {
+    state.progress[sid] = {
+      bandIdx: 0,
+      step1Revealed: false,
+      thinkText: '',
+      forks: {},
+      path: 'A',
+      pathA: {},
+      pathB: '',
+      halfRevealed: false,
+      flawsRevealed: false,
+      warmupRevealed: {},
+      warmupDone: {},
+      checks: {}
+    };
+  }
+  return state.progress[sid];
+}
+
+function getTeacherNote(sid) {
+  if (!state.teacherNotes[sid]) {
+    state.teacherNotes[sid] = { r1: '', r2: '', r3: '', r4: '', comment: '' };
+  }
+  return state.teacherNotes[sid];
+}
+
+function getAllSampleCards(sample) {
+  const list = [];
+  sample.notebook.concepts.forEach(c => list.push({ type: 'concept', sampleId: sample.id, sampleTitle: sample.title, ...c }));
+  sample.notebook.verbs.forEach(v => list.push({ type: 'verb', sampleId: sample.id, sampleTitle: sample.title, ...v }));
+  return list;
+}
+
+function findCardById(cardId) {
+  for (const sid of Object.keys(SAMPLES)) {
+    const all = getAllSampleCards(SAMPLES[sid]);
+    const found = all.find(c => c.id === cardId);
+    if (found) return found;
+  }
+  return null;
+}
+
+function toggleNotebookCard(cardId, action) {
+  const card = findCardById(cardId);
+  if (!card) return;
+  const cur = state.notebook[cardId];
+  if (action === 'saved') {
+    if (cur && cur.status === 'saved') {
+      delete state.notebook[cardId];
+      showToast(`已从积累本移出「${card.term}」`);
+    } else {
+      state.notebook[cardId] = {
+        status: 'saved',
+        mastery: cur ? Math.max(cur.mastery || 1, 1) : 1,
+        sampleId: card.sampleId,
+        sampleTitle: card.sampleTitle,
+        type: card.type,
+        card
+      };
+      showToast(`已收进我的积累本：「${card.term}」`);
+    }
+  } else if (action === 'skipped') {
+    if (cur && cur.status === 'skipped') {
+      delete state.notebook[cardId];
+    } else {
+      state.notebook[cardId] = {
+        status: 'skipped',
+        mastery: 0,
+        sampleId: card.sampleId,
+        sampleTitle: card.sampleTitle,
+        type: card.type,
+        card
+      };
+      showToast(`已标记「${card.term}」为已会跳过`);
+    }
+  }
+  saveState();
+  render();
+  if (document.getElementById('nb-modal').classList.contains('open')) renderNotebookDrawer();
+}
+
+function savedCount() {
+  return Object.values(state.notebook).filter(x => x.status === 'saved').length;
+}
+
+function updateTopbar() {
+  document.getElementById('nb-count').textContent = savedCount();
+  const sBtn = document.getElementById('mode-student');
+  const tBtn = document.getElementById('mode-teacher');
+  sBtn.className = 'mode-btn' + (state.mode === 'student' ? ' active' : '');
+  tBtn.className = 'mode-btn' + (state.mode === 'teacher' ? ' teacher-active' : '');
+}
+
+// Highlight glossary terms inside a paragraph safely
+function renderParagraphWithGlossary(text, glossary, scopeKey) {
+  if (!glossary || !glossary.length) return esc(text);
+  // Sort longest term first to avoid partial overlap
+  const sorted = [...glossary].sort((a, b) => b.term.length - a.term.length);
+  const tokens = [];
+  let remaining = text;
+
+  // Greedy single-pass tokenization
+  let out = '';
+  let idx = 0;
+  while (idx < text.length) {
+    let matched = null;
+    for (const g of sorted) {
+      if (text.startsWith(g.term, idx)) {
+        matched = g;
+        break;
+      }
+    }
+    if (matched) {
+      const isReadOnly = !!matched.readOnlyTip;
+      const isActive = activeGloss[scopeKey] === matched.term;
+      out += `<span class="gloss-term ${isReadOnly ? 'readonly' : ''} ${isActive ? 'active' : ''}" data-gloss-scope="${esc(scopeKey)}" data-gloss-term="${esc(matched.term)}" title="点击查看随手译">${esc(matched.term)}</span>`;
+      idx += matched.term.length;
+    } else {
+      out += esc(text[idx]);
+      idx += 1;
+    }
+  }
+  return out;
+}
+
+function renderGlossaryPopover(glossary, scopeKey) {
+  const term = activeGloss[scopeKey];
+  if (!term) return '';
+  const g = glossary.find(x => x.term === term);
+  if (!g) return '';
+  const isReadOnly = !!g.readOnlyTip;
+  const saved = g.cardId && state.notebook[g.cardId] && state.notebook[g.cardId].status === 'saved';
+  return `
+    <div class="gloss-popover ${isReadOnly ? 'readonly-pop' : ''}">
+      <div style="flex:1; min-width:200px;">
+        <div style="font-weight:700; margin-bottom:2px;">
+          随手译 · 「${esc(g.term)}」
+          ${isReadOnly ? '<span class="badge badge-amber" style="margin-left:6px;">只看不背</span>' : (g.collectable ? '<span class="badge badge-primary" style="margin-left:6px;">高频可复用</span>' : '')}
+        </div>
+        <div>${esc(g.brief)}</div>
+        ${g.readOnlyTip ? `<div style="font-size:12.5px; color:var(--amber); margin-top:4px;">${esc(g.readOnlyTip)}</div>` : ''}
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        ${g.collectable && g.cardId ? `
+          <button type="button" class="btn btn-sm ${saved ? 'btn-primary' : 'btn-outline'}" data-collect-card="${esc(g.cardId)}">
+            ${saved ? '✓ 已收进积累本' : '+ 收进积累本'}
+          </button>` : ''}
+        <button type="button" class="btn btn-sm btn-ghost" data-close-gloss="${esc(scopeKey)}">收起</button>
+      </div>
+    </div>
+  `;
+}
+
+// Check which cards are matched by student's current practice text
+function getPracticeText(p) {
+  const parts = Object.values(p.pathA || {});
+  parts.push(p.pathB || '');
+  return parts.join(' ');
+}
+
+function checkPracticeActivation(sample) {
+  const p = getSampleProgress(sample.id);
+  const fullText = getPracticeText(p);
+  const cards = getAllSampleCards(sample);
+  let newlyLit = false;
+  cards.forEach(c => {
+    const matched = (c.matchKeywords || [c.term]).some(kw => kw && fullText.includes(kw));
+    if (matched && state.notebook[c.id] && state.notebook[c.id].status === 'saved') {
+      if ((state.notebook[c.id].mastery || 1) < 2) {
+        state.notebook[c.id].mastery = 2;
+        newlyLit = true;
+      }
+    }
+  });
+  if (newlyLit) saveState();
+  return fullText;
+}
+
+function renderTeacherBar(inEssay) {
+  if (state.mode !== 'teacher') return '';
+  return `
+    <div class="teacher-bar">
+      <div>
+        <strong>老师审阅模式已开启</strong>：
+        ${inEssay
+          ? '可一键展开全篇免猜棋速览，并在页面最下方直接勾选教学评价、一键复制反馈发给开发者。'
+          : '点开任意一篇可体验学生视角，或一键展开全文审阅；每篇底部都有快捷教学反馈卡。'}
+      </div>
+      ${inEssay ? `
+        <div class="teacher-bar-actions">
+          <button type="button" class="btn btn-sm ${state.teacherExpandAll ? 'btn-amber' : 'btn-outline'}" id="btn-toggle-expand">
+            ${state.teacherExpandAll ? '✓ 已展开全篇（点此恢复学生遮罩）' : '一键展开全篇（免猜棋速览）'}
+          </button>
+          <a class="btn btn-sm btn-outline" href="#teacher-review-card">直达评价卡 ↓</a>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderHome() {
+  const readySamples = [SAMPLES.sample_02, SAMPLES.sample_03, SAMPLES.sample_18];
+  const cats = CATALOG.categories;
+  const filteredCats = state.activeCategory === 'all' ? cats : cats.filter(c => c.id === state.activeCategory);
+
+  return `
+    ${renderTeacherBar(false)}
+    <section class="hero">
+      <div class="hero-kicker">PHASE 1 · 可交互学生端样板（3 篇代表作先行体验 · 18 篇分 5 类总蓝图）</div>
+      <h1>高中思辨议论文逆向拆解工坊</h1>
+      <p>
+        不背范文、不提前剧透骨架。按<strong>「先看题排雷 → 逐段猜棋摸骨 → 点词随手译 → 一键装进积累本 → 仿写当场点亮」</strong>走一遍。
+        当前已导入 3 篇最具代表性的题型样板供试玩与老师把关，确认手感后可一键导入全部 18 篇。
+      </p>
+      <div class="quick-picks">
+        ${readySamples.map(s => {
+          const p = getSampleProgress(s.id);
+          const doneForks = Object.keys(p.forks || {}).length;
+          return `
+            <button type="button" class="quick-pick" data-open-sample="${s.id}">
+              <div class="quick-pick-top">
+                <span>样本 ${s.number} · ${esc(s.exam)}</span>
+                <span>${doneForks > 0 ? `已猜 ${doneForks}/${s.step2.length}` : '立即体验 →'}</span>
+              </div>
+              <div class="quick-pick-title">《${esc(s.title)}》</div>
+              <div class="quick-pick-meta">${esc(s.badge)}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <div class="cat-tabs" role="tablist">
+      <button type="button" class="cat-tab ${state.activeCategory === 'all' ? 'active' : ''}" data-cat="all">全部 5 大题型（18 篇）</button>
+      ${cats.map(c => `
+        <button type="button" class="cat-tab ${state.activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+          ${c.code} ${esc(c.name)}（${c.samples.length}）
+        </button>
+      `).join('')}
+    </div>
+
+    ${filteredCats.map(c => `
+      <section class="cat-section">
+        <div class="cat-header">
+          <div>
+            <h2 class="cat-title">${c.code} · ${esc(c.name)}</h2>
+            <p class="cat-sub">${esc(c.subtitle)}</p>
+          </div>
+        </div>
+        <div class="sample-grid">
+          ${c.samples.map(item => {
+            const isReady = item.status === 'ready';
+            const p = isReady ? getSampleProgress(item.id) : null;
+            const doneForks = p ? Object.keys(p.forks || {}).length : 0;
+            const totalForks = isReady ? SAMPLES[item.id].step2.length : 0;
+            const hasTeacherNote = state.teacherNotes[item.id] && (state.teacherNotes[item.id].r1 || state.teacherNotes[item.id].comment);
+            return `
+              <div class="sample-card ${isReady ? 'ready' : 'queued'}" ${isReady ? `data-open-sample="${item.id}"` : ''}>
+                <div>
+                  <div class="sample-top">
+                    <span class="badge ${isReady ? 'badge-primary' : 'badge-muted'}">样本 ${item.number} · ${esc(item.score)}</span>
+                    ${isReady
+                      ? (hasTeacherNote && state.mode === 'teacher'
+                          ? '<span class="badge badge-amber">已写老师评价</span>'
+                          : `<span class="badge badge-success">${doneForks > 0 ? `已练 ${doneForks}/${totalForks} 段` : '可交互体验'}</span>`)
+                      : '<span class="badge badge-muted">样板确认后导入</span>'}
+                  </div>
+                  <h3>《${esc(item.title)}》</h3>
+                  <div class="sample-exam">${esc(item.exam)} · ${esc(item.tag)}</div>
+                </div>
+                <div class="sample-foot">
+                  <span style="color:var(--muted);">${isReady ? '含逐段猜棋 + 随手译 + 积累本 + 仿写' : '已完成 v4.1 文档，待编译入库'}</span>
+                  ${isReady ? '<strong style="color:var(--primary);">进入拆解 →</strong>' : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `).join('')}
+  `;
+}
+
+function renderEssay(sample) {
+  const p = getSampleProgress(sample.id);
+  const expandAll = state.mode === 'teacher' && state.teacherExpandAll;
+  const band = sample.scoreNav[p.bandIdx || 0];
+  const practiceText = getPracticeText(p);
+  const allCards = getAllSampleCards(sample);
+
+  const step1Open = expandAll || p.step1Revealed;
+  const halfOpen = expandAll || p.halfRevealed;
+  const flawsOpen = expandAll || p.flawsRevealed;
+
+  return `
+    ${renderTeacherBar(true)}
+    <div class="back-row">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-back-home">← 返回 5 类题库</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${['sample_02', 'sample_03', 'sample_18'].map(sid => `
+          <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : 'btn-outline'}" data-open-sample="${sid}">
+            样本 ${SAMPLES[sid].number}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <section class="essay-header">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="badge badge-primary">样本 ${sample.number}</span>
+        <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
+      </div>
+      <h1>《${esc(sample.title)}》</h1>
+      <div class="knives-row">
+        ${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}
+      </div>
+      ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
+
+      <div class="band-box">
+        <div class="band-label">按你现在的议论文分数，挑一条最省力的路线：</div>
+        <div class="band-pills">
+          ${sample.scoreNav.map((b, i) => `
+            <button type="button" class="band-pill ${i === (p.bandIdx || 0) ? 'active' : ''}" data-band="${i}">
+              ${esc(b.band)}
+            </button>
+          `).join('')}
+        </div>
+        <div class="band-result">
+          <strong>建议先重点看：</strong>${esc(band.focus)}<br/>
+          <span style="font-size:13px;">原因：${esc(band.reason)}</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="step-nav" aria-label="步骤导航">
+      <a class="step-link" href="#step-1">1 审题排雷</a>
+      <a class="step-link" href="#step-2">2 逐段猜棋</a>
+      <a class="step-link" href="#step-3">3 X光回看</a>
+      <a class="step-link" href="#step-nb">积累本（5卡）</a>
+      <a class="step-link" href="#step-4">4 动手仿写</a>
+      <a class="step-link" href="#step-5">5 去滤镜</a>
+      <a class="step-link" href="#step-6">6 隔天热身</a>
+      ${state.mode === 'teacher' ? '<a class="step-link" href="#teacher-review-card" style="border-color:var(--amber);color:var(--amber);">老师评价卡</a>' : ''}
+    </nav>
+
+    <!-- STEP 1 -->
+    <section class="step-card" id="step-1">
+      <div class="step-head">
+        <span class="step-num">第一步</span>
+        <h2>只看题，先别看作文</h2>
+      </div>
+      <div class="prompt-box">${renderParagraphWithGlossary(sample.step1.prompt, sample.step1.promptGlossary, 'prompt')}</div>
+      ${sample.step1.promptGlossary && sample.step1.promptGlossary.length ? `
+        <div class="gloss-chips">
+          <span style="font-size:12px;color:var(--muted);align-self:center;">题干随手译（点词查看）：</span>
+          ${sample.step1.promptGlossary.map(g => `
+            <button type="button" class="gloss-chip ${activeGloss['prompt'] === g.term ? 'active' : ''}" data-gloss-scope="prompt" data-gloss-term="${esc(g.term)}">${esc(g.term)}</button>
+          `).join('')}
+        </div>
+        ${renderGlossaryPopover(sample.step1.promptGlossary, 'prompt')}
+      ` : ''}
+
+      <div class="think-box">
+        <strong>✋ 停一下，先想 30 秒再看对照：</strong>
+        <ul>
+          ${sample.step1.thinkQuestions.map(q => `<li>${esc(q)}</li>`).join('')}
+        </ul>
+        <input type="text" class="input-line" id="step1-think-input" placeholder="在这里随手写一句你的审题判断（不写也能直接揭晓）…" value="${esc(p.thinkText || '')}" />
+        ${!step1Open ? `
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="btn-reveal-step1">我想好了，揭晓题眼开关与排雷 →</button>
+          </div>
+        ` : ''}
+      </div>
+
+      ${step1Open ? `
+        <div class="reveal-area">
+          <h3 style="margin:0 0 8px; font-size:15.5px;">对照：这道题的“开关”在哪（刀 1 · 题眼限定词显微镜）</h3>
+          <div class="switch-grid">
+            ${sample.step1.switches.map(sw => `
+              <div class="switch-item">
+                <div class="switch-key">「${esc(sw.keyword)}」</div>
+                <div>${esc(sw.explain)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="real-q">命题人真正在问的是：${esc(sample.step1.realQuestion)}</div>
+
+          <h3 style="margin:16px 0 6px; font-size:15.5px;">先排雷：同题不同写法的真实结果</h3>
+          <p style="margin:0 0 8px; font-size:13.5px; color:var(--ink-2);">${esc(sample.step1.pitfallIntro)}</p>
+          ${sample.step1.pitfallQuote ? `<div class="quote-block"><strong>官方解析原话：</strong>“${esc(sample.step1.pitfallQuote)}”</div>` : ''}
+          <div class="pitfall-list">
+            ${sample.step1.pitfalls.map(pf => `
+              <div class="pitfall-card">
+                <div class="pitfall-top">
+                  <strong>${esc(pf.label)}</strong>
+                  <span class="badge ${pf.score.includes('59') || pf.score.includes('58') || pf.score.includes('57') ? 'badge-success' : 'badge-amber'}">${esc(pf.score)}</span>
+                </div>
+                <div class="pitfall-summary">${esc(pf.summary)}</div>
+                <div class="pitfall-detail">${esc(pf.detail)}</div>
+              </div>
+            `).join('')}
+          </div>
+          ${sample.step1.pitfallTakeaways.map(t => `<p style="font-size:13.5px; margin:8px 0; color:var(--ink-2);">• ${esc(t)}</p>`).join('')}
+          <div class="band-tip"><strong>给 40–45 分同学的一条：</strong>${esc(sample.step1.bandTip)}</div>
+        </div>
+      ` : ''}
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-card" id="step-2">
+      <div class="step-head">
+        <span class="step-num">第二步</span>
+        <h2>跟着作者走，一段一段猜（点选后揭晓原文与骨头）</h2>
+      </div>
+      <p style="margin:0 0 14px; font-size:13.5px; color:var(--muted);">
+        小提示：展开原文后，带<span style="border-bottom:2px dashed var(--primary); padding:0 2px;">虚线下划线</span>的词都可以直接点开看<strong>「随手译」</strong>，常用词还能原地收进你的积累本。
+      </p>
+
+      ${sample.step2.map((fork, fIdx) => {
+        const chosen = p.forks[fork.id];
+        const revealed = expandAll || !!chosen;
+        const authorOpt = fork.options.find(o => o.isAuthorChoice);
+        const isHit = chosen && authorOpt && chosen === authorOpt.key;
+        const scopeKey = `fork_${fork.id}`;
+        return `
+          <div class="fork-block">
+            <h3 class="fork-title">${esc(fork.title)}</h3>
+            ${fork.leadIn ? `<p class="fork-lead">${esc(fork.leadIn)}</p>` : ''}
+            <div class="fork-q">✋ ${esc(fork.question)}</div>
+            <div class="options-list">
+              ${fork.options.map(opt => {
+                let cls = 'option-btn';
+                if (revealed) {
+                  if (chosen === opt.key && opt.isAuthorChoice) cls += ' selected-right';
+                  else if (chosen === opt.key && !opt.isAuthorChoice) cls += ' selected-other';
+                  else if (opt.isAuthorChoice) cls += ' author-reveal';
+                }
+                return `
+                  <button type="button" class="${cls}" data-fork-id="${fork.id}" data-opt-key="${opt.key}">
+                    <span class="option-key">${opt.key}</span>
+                    <span>
+                      ${esc(opt.text)}
+                      ${revealed && opt.isAuthorChoice ? '<span class="badge badge-success" style="margin-left:6px;">作者选择</span>' : ''}
+                      ${revealed && chosen === opt.key && !opt.isAuthorChoice ? '<span class="badge badge-amber" style="margin-left:6px;">你的选择</span>' : ''}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${revealed ? `
+              <div class="reveal-area">
+                ${chosen ? `
+                  <div class="choice-feedback ${isHit ? 'hit' : 'diff'}">
+                    ${isHit
+                      ? `✓ 和作者想一块去了（选 ${authorOpt.key}）！往下看看作者在段内怎么一步步撑出来的：`
+                      : `你选了 ${chosen}，作者选了 ${authorOpt.key}——正好对比一下“我原本会怎么想”和“高分卷怎么走”的半步之差：`}
+                  </div>
+                ` : ''}
+
+                ${fork.paragraphs.map(para => `
+                  <div class="essay-para-card">
+                    <div class="para-label">
+                      <span>${esc(para.label)}（逐字原文）</span>
+                      <span style="font-weight:400;">点虚线词看随手译</span>
+                    </div>
+                    <p class="para-text">${renderParagraphWithGlossary(para.exact_quote, fork.glossary, scopeKey)}</p>
+                  </div>
+                `).join('')}
+
+                ${fork.glossary && fork.glossary.length ? `
+                  <div class="gloss-chips">
+                    <span style="font-size:12px;color:var(--muted);align-self:center;">本段随手译：</span>
+                    ${fork.glossary.map(g => `
+                      <button type="button" class="gloss-chip ${g.readOnlyTip ? 'readonly' : ''} ${activeGloss[scopeKey] === g.term ? 'active' : ''}" data-gloss-scope="${scopeKey}" data-gloss-term="${esc(g.term)}">
+                        ${esc(g.term)}${g.readOnlyTip ? '（只看不背）' : ''}
+                      </button>
+                    `).join('')}
+                  </div>
+                  ${renderGlossaryPopover(fork.glossary, scopeKey)}
+                ` : ''}
+
+                <div class="analysis-box">
+                  <strong>段内拆细看：</strong>${esc(fork.analysis)}
+                  ${fork.microSteps && fork.microSteps.length ? `
+                    <ol class="micro-steps">
+                      ${fork.microSteps.map(ms => `<li>${esc(ms)}</li>`).join('')}
+                    </ol>
+                  ` : ''}
+                </div>
+
+                ${fork.bone ? `
+                  <div class="bone-card">
+                    <div class="bone-head">🦴 亮出第 ${fork.bone.index} 根骨头（${esc(fork.bone.knife)}）</div>
+                    <p class="bone-text">${esc(fork.bone.text)}</p>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-card" id="step-3">
+      <div class="step-head">
+        <span class="step-num">第三步</span>
+        <h2>${esc(sample.step3.xrayTitle)}</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:95px;">段落</th><th>这段在干什么（一句话）</th><th style="width:85px;">对应骨头</th></tr></thead>
+          <tbody>
+            ${sample.step3.xrayRows.map(r => `
+              <tr><td><strong>${esc(r.para)}</strong></td><td>${esc(r.summary)}</td><td>${esc(r.bone)}</td></tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px; font-size:15.5px;">${esc(sample.step3.compareTitle)}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>${sample.step3.compareHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${sample.step3.compareRows.map(row => `
+              <tr>${row.map((cell, ci) => `<td>${ci === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`).join('')}</tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NOTEBOOK SECTION -->
+    <section class="step-card" id="step-nb">
+      <div class="step-head">
+        <span class="step-num">积累本</span>
+        <h2>收入你的积累本（2 个高频概念 + 3 个精准动词）</h2>
+      </div>
+      <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">${esc(sample.notebook.intro)}</p>
+
+      <h3 style="margin:12px 0 8px; font-size:15px;">1. 高频概念卡（跨题能复用）</h3>
+      <div class="nb-grid">
+        ${sample.notebook.concepts.map(c => {
+          const st = state.notebook[c.id]?.status;
+          return `
+            <div class="card-item ${st === 'saved' ? 'saved' : st === 'skipped' ? 'skipped' : ''}">
+              <div>
+                <div class="card-term">${esc(c.term)}</div>
+                <p class="card-plain">${esc(c.plain)}</p>
+                <div class="card-meta">
+                  <div><strong>适合题型：</strong>${esc(c.scenarios)}</div>
+                  <div><strong>避坑提醒：</strong>${esc(c.pitfall)}</div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-sm ${st === 'saved' ? 'btn-primary' : 'btn-outline'}" data-collect-card="${c.id}">
+                  ${st === 'saved' ? '✓ 已收进积累本' : '+ 收进积累本'}
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" data-skip-card="${c.id}">
+                  ${st === 'skipped' ? '已跳过' : '已会跳过'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="quote-block" style="margin:12px 0 16px;">
+        <strong>只看不背提醒：</strong>${esc(sample.notebook.readOnlyReminder)}
+      </div>
+
+      <h3 style="margin:14px 0 8px; font-size:15px;">2. 精准动词卡（替掉平庸大白话，让判断更有力度）</h3>
+      <div class="nb-grid">
+        ${sample.notebook.verbs.map(v => {
+          const st = state.notebook[v.id]?.status;
+          return `
+            <div class="card-item ${st === 'saved' ? 'saved' : st === 'skipped' ? 'skipped' : ''}">
+              <div>
+                <div class="card-term">${esc(v.term)}</div>
+                <p class="card-plain">${esc(v.plain)}</p>
+                <div class="verb-diff">
+                  <span class="verb-before">${esc(v.before)}</span>
+                  <span class="verb-after">→ ${esc(v.after)}</span>
+                </div>
+                <div class="card-meta"><strong>换题造句：</strong>${esc(v.example)}</div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-sm ${st === 'saved' ? 'btn-primary' : 'btn-outline'}" data-collect-card="${v.id}">
+                  ${st === 'saved' ? '✓ 已收进积累本' : '+ 收进积累本'}
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" data-skip-card="${v.id}">
+                  ${st === 'skipped' ? '已跳过' : '已会跳过'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step-card" id="step-4">
+      <div class="step-head">
+        <span class="step-num">第四步</span>
+        <h2>动手练（写进 1 个刚收的词，实时点亮掌握度）</h2>
+      </div>
+      <div class="prompt-box" style="margin-bottom:12px;">${esc(sample.step4.practicePrompt)}</div>
+
+      <div class="activate-strip">
+        <div class="activate-title">本篇词卡激活雷达（在下面输入框里自然用进任意 1 个，卡片自动变绿点亮 ●●○）：</div>
+        <div class="activate-chips" id="activate-chips">
+          ${allCards.map(c => {
+            const isLit = (c.matchKeywords || [c.term]).some(kw => kw && practiceText.includes(kw));
+            const isSaved = state.notebook[c.id]?.status === 'saved';
+            return `<span class="act-chip ${isLit ? 'lit' : ''}" data-act-card="${c.id}">${isLit ? '✓ 已用上 · ' : (isSaved ? '★ ' : '')}${esc(c.term)}</span>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="path-tabs">
+        <button type="button" class="btn btn-sm ${p.path === 'A' ? 'btn-primary' : 'btn-outline'}" data-path="A">通路 A：三格填空（新手友好）</button>
+        <button type="button" class="btn btn-sm ${p.path === 'B' ? 'btn-primary' : 'btn-outline'}" data-path="B">通路 B：写一段 100–150 字</button>
+      </div>
+
+      ${p.path === 'A' ? `
+        <div>
+          ${sample.step4.pathA.map((slot, idx) => `
+            <div class="path-slot">
+              <div class="slot-head">
+                <span>${esc(slot.label)}</span>
+                <span class="badge badge-amber">${esc(slot.bone)}</span>
+              </div>
+              <div class="slot-template">参考句架：${esc(slot.template)}</div>
+              <input type="text" class="input-line practice-input" data-slot-idx="${idx}" placeholder="照着上面的句架写出你自己的这一句…" value="${esc((p.pathA && p.pathA[idx]) || '')}" />
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="path-slot">
+          <div style="font-size:13.5px; font-weight:600; margin-bottom:8px;">${esc(sample.step4.pathBPrompt)}</div>
+          <textarea class="textarea-box practice-textarea" id="practice-path-b" placeholder="在这里写下你的 100–150 字段落，试着顺手用上上面 1 个词…">${esc(p.pathB || '')}</textarea>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; text-align:right;" id="path-b-count">当前字数：${(p.pathB || '').length} 字</div>
+        </div>
+      `}
+
+      <details style="margin:12px 0;">
+        <summary>卡住了？点开 3 条救急提示</summary>
+        <ul style="margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-2);">
+          ${sample.step4.stuckHelp.map(h => `<li style="margin-bottom:6px;"><strong>${esc(h.issue)}</strong> → ${esc(h.hint)}</li>`).join('')}
+        </ul>
+      </details>
+
+      <h3 style="margin:18px 0 6px; font-size:15.5px;">写完后：半步对比</h3>
+      <p style="margin:0 0 8px; font-size:13.5px; color:var(--ink-2);">${esc(sample.step4.halfStepContext)}</p>
+      <div class="half-step-grid">
+        <div class="half-card left">
+          <div style="font-weight:700; margin-bottom:6px;">常见写法（左）</div>
+          ${esc(sample.step4.halfStepLeft)}
+        </div>
+        <div class="half-card right">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">多走半步（右）</div>
+          ${esc(sample.step4.halfStepRight)}
+        </div>
+      </div>
+      <div style="font-size:13.5px; font-weight:600; color:var(--primary); margin-top:8px;">✋ ${esc(sample.step4.halfStepQuestion)}</div>
+      ${!halfOpen ? `
+        <button type="button" class="btn btn-outline btn-sm" id="btn-reveal-half" style="margin-top:8px;">核对参考解析</button>
+      ` : `
+        <div class="band-tip" style="margin-top:8px;"><strong>参考解析：</strong>${esc(sample.step4.halfStepAnswer)}</div>
+      `}
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step-card" id="step-5">
+      <div class="step-head">
+        <span class="step-num">第五步</span>
+        <h2>去滤镜：${esc(sample.step5.title)}</h2>
+      </div>
+      ${!flawsOpen ? `
+        <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">
+          高分卷不是没有毛病。先把前面 3 根骨头学到手，再点开看这篇的真实瑕疵（已区分转写错字和考生原病）：
+        </p>
+        <button type="button" class="btn btn-outline" id="btn-reveal-flaws">点开去滤镜：看看这篇高分卷的毛病</button>
+      ` : `
+        <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">${esc(sample.step5.intro)}</p>
+        ${sample.step5.flaws.map(f => `
+          <div class="flaw-item">
+            <span class="badge ${f.tag.includes('转写') ? 'badge-muted' : 'badge-amber'}">${esc(f.tag)}</span>
+            <div class="flaw-title">${esc(f.title)}</div>
+            <div class="flaw-detail">${esc(f.detail)}</div>
+          </div>
+        `).join('')}
+      `}
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="step-card" id="step-6">
+      <div class="step-head">
+        <span class="step-num">第六步</span>
+        <h2>3 天后、7 天后，换个题再写</h2>
+      </div>
+      <h3 style="margin:0 0 8px; font-size:15px;">先做 10 秒「积累本热身」（不翻前文）</h3>
+      ${sample.step6.warmup.map((w, wi) => {
+        const rev = expandAll || !!p.warmupRevealed[wi];
+        const done = !!p.warmupDone[wi];
+        return `
+          <div class="warmup-item">
+            <div class="warmup-plain">${wi + 1}. ${esc(w.plain)}</div>
+            <div class="warmup-hint">提示：${esc(w.hint)}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-sm btn-outline" data-warmup-rev="${wi}">${rev ? '隐藏参考' : '核对参考答案'}</button>
+              ${rev ? `
+                <button type="button" class="btn btn-sm ${done ? 'btn-primary' : 'btn-outline'}" data-warmup-done="${wi}">
+                  ${done ? '✓ 已巩固（推进至 ●●●）' : '我答对了，标记已巩固'}
+                </button>
+              ` : ''}
+            </div>
+            ${rev ? `<div style="margin-top:8px; font-size:13.5px; color:var(--primary); font-weight:700;">参考：${esc(w.answer)}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+
+      <h3 style="margin:18px 0 8px; font-size:15px;">再做 10 分钟换壳列提纲</h3>
+      <div class="pitfall-card" style="margin-bottom:8px;">
+        <span class="badge badge-primary">第 3 天换壳题</span>
+        <div style="margin-top:5px; font-size:14px;">${esc(sample.step6.day3)}</div>
+      </div>
+      <div class="pitfall-card">
+        <span class="badge badge-primary">第 7 天换壳题</span>
+        <div style="margin-top:5px; font-size:14px;">${esc(sample.step6.day7)}</div>
+      </div>
+
+      <h3 style="margin:16px 0 4px; font-size:14.5px;">写完后自查 4 个问题：</h3>
+      <div class="checklist">
+        ${sample.step6.selfCheck.map((q, qi) => `
+          <label class="check-row">
+            <input type="checkbox" data-self-check="${qi}" ${p.checks && p.checks[qi] ? 'checked' : ''} />
+            <span>${esc(q)}</span>
+          </label>
+        `).join('')}
+      </div>
+
+      <details style="margin-top:16px; border-top:1px solid var(--border); padding-top:10px;">
+        <summary>附：这份材料的来源与局限（点开查看）</summary>
+        <ul class="source-list">
+          ${sample.sourceMeta.map(m => `<li><strong>${esc(m.label)}：</strong>${esc(m.detail)}</li>`).join('')}
+        </ul>
+      </details>
+    </section>
+
+    ${state.mode === 'teacher' ? renderTeacherReviewCard(sample) : ''}
+  `;
+}
+
+function renderTeacherReviewCard(sample) {
+  const tn = getTeacherNote(sample.id);
+  const questions = [
+    { key: 'r1', label: '1. 审题与边界尺度（有没有带偏学生？）', opts: ['很准，贴合高考阅卷尺度', '整体准确，个别表述偏严/偏松', '有硬伤，需要修改'] },
+    { key: 'r2', label: '2. 3 根骨头与段内拆解对学生的难易度', opts: ['刚好够得着，适合高二/高三', '对 45 分学生偏深，需再讲白一点', '偏浅，可再挖深半步'] },
+    { key: 'r3', label: '3. 随手译与积累本词卡的考场实用性', opts: ['很实用，平时批改学生正缺这些', '一般，有些词偏书面', '部分词需要替换'] },
+    { key: 'r4', label: '4. 互动节奏（猜棋 + 仿写点亮）教学意愿', opts: ['可以直接发给学生试玩', '按下面意见微调后愿意发给学生', '目前形态暂不适合学生'] }
+  ];
+
+  return `
+    <section class="teacher-panel" id="teacher-review-card">
+      <h2>老师教学评价卡 · 样本 ${sample.number}《${esc(sample.title)}》</h2>
+      <p style="margin:0 0 12px; font-size:13.5px; color:#6B3608;">
+        勾选后会自动保存在本地浏览器，点下方按钮即可一键复制成微信文字发给开发者。
+      </p>
+      ${questions.map(q => `
+        <div class="rating-group">
+          <div class="rating-label">${q.label}</div>
+          <div class="rating-options">
+            ${q.opts.map(opt => `
+              <button type="button" class="rate-pill ${tn[q.key] === opt ? 'active' : ''}" data-tn-key="${q.key}" data-tn-val="${esc(opt)}">${esc(opt)}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+
+      <div class="rating-group">
+        <div class="rating-label">5. 具体修改建议（哪一段、哪个词卡、哪道练手题觉得别扭，直接写在这里）：</div>
+        <textarea class="textarea-box" id="teacher-comment-box" placeholder="例如：第 2 段的随手译很好，但第 4 步练习题偏难，建议换成……">${esc(tn.comment || '')}</textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-amber" id="btn-copy-this-review">一键复制本篇评价（发微信）</button>
+        <button type="button" class="btn btn-outline" id="btn-copy-all-reviews">一键复制已评全部篇目</button>
+      </div>
+      <div id="teacher-export-fallback"></div>
+    </section>
+  `;
+}
+
+function formatTeacherFeedback(sampleIds) {
+  const lines = ['【EssayMind 样板 · 老师审阅反馈】'];
+  let count = 0;
+  sampleIds.forEach(sid => {
+    const s = SAMPLES[sid];
+    const tn = state.teacherNotes[sid];
+    if (!s || !tn) return;
+    if (!tn.r1 && !tn.r2 && !tn.r3 && !tn.r4 && !tn.comment) return;
+    count++;
+    lines.push(`\n■ 样本 ${s.number}《${s.title}》（${s.exam}）`);
+    if (tn.r1) lines.push(`- 审题与边界尺度：${tn.r1}`);
+    if (tn.r2) lines.push(`- 难易度判断：${tn.r2}`);
+    if (tn.r3) lines.push(`- 积累本实用性：${tn.r3}`);
+    if (tn.r4) lines.push(`- 试用推荐度：${tn.r4}`);
+    if (tn.comment) lines.push(`- 具体修改意见：${tn.comment}`);
+  });
+  if (count === 0) return '（还没有勾选任何评价项或填写意见，请先在上方勾选至少一项。）';
+  return lines.join('\n');
+}
+
+function copyTextWithFallback(text) {
+  const fb = document.getElementById('teacher-export-fallback');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('反馈已复制，可直接粘贴到微信发给开发者！');
+      if (fb) fb.innerHTML = `<div class="export-box">${esc(text)}</div>`;
+    }).catch(() => {
+      if (fb) fb.innerHTML = `<div class="export-box">${esc(text)}</div>`;
+      showToast('已生成反馈文本，请长按下方文字框复制');
+    });
+  } else {
+    if (fb) fb.innerHTML = `<div class="export-box">${esc(text)}</div>`;
+    showToast('已生成反馈文本，请长按下方文字框复制');
+  }
+}
+
+function renderNotebookDrawer() {
+  const drawer = document.getElementById('nb-drawer');
+  const saved = Object.values(state.notebook).filter(x => x.status === 'saved');
+  const filtered = state.nbFilter === 'all' ? saved : saved.filter(x => x.type === state.nbFilter);
+
+  drawer.innerHTML = `
+    <div class="drawer-head">
+      <div>
+        <h2>我的积累本（${saved.length}）</h2>
+        <div style="font-size:12px; color:var(--muted);">自动保存在当前浏览器，不用注册账号</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-close-nb">关闭</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm ${state.nbFilter === 'all' ? 'btn-primary' : 'btn-outline'}" data-nb-filter="all">全部 (${saved.length})</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === 'concept' ? 'btn-primary' : 'btn-outline'}" data-nb-filter="concept">概念</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === 'verb' ? 'btn-primary' : 'btn-outline'}" data-nb-filter="verb">动词</button>
+      </div>
+      <button type="button" class="btn btn-sm ${state.nbQuizMode ? 'btn-amber' : 'btn-outline'}" id="btn-nb-quiz">
+        ${state.nbQuizMode ? '退出遮罩自测' : '遮住释义自测'}
+      </button>
+    </div>
+
+    ${filtered.length === 0 ? `
+      <div class="step-card" style="text-align:center; padding:32px 18px;">
+        <div style="font-weight:700; margin-bottom:6px;">积累本还是空的</div>
+        <div style="font-size:13.5px; color:var(--muted);">
+          去任意一篇里点开原文里的虚线词，或滑到「收入你的积累本」勾选你觉得好用的词卡，就会自动存到这里。
+        </div>
+      </div>
+    ` : filtered.map(item => {
+      const m = item.mastery || 1;
+      const mLabel = m >= 3 ? '已巩固' : m === 2 ? '仿写已用' : '已收藏';
+      return `
+        <div class="card-item saved" style="margin-bottom:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <span class="badge ${item.type === 'concept' ? 'badge-primary' : 'badge-amber'}">${item.type === 'concept' ? '高频概念' : '精准动词'}</span>
+              <span class="mastery-dots">
+                <span class="dot ${m >= 1 ? 'on' : ''}"></span>
+                <span class="dot ${m >= 2 ? 'on' : ''}"></span>
+                <span class="dot ${m >= 3 ? 'on' : ''}"></span>
+                <span>${mLabel}</span>
+              </span>
+            </div>
+            <div class="card-term">${esc(item.card.term)}</div>
+            ${state.nbQuizMode ? `
+              <details>
+                <summary>想一想意思和用法，点此掀开核对</summary>
+                <p class="card-plain" style="margin-top:6px;">${esc(item.card.plain)}</p>
+                ${item.type === 'verb'
+                  ? `<div class="card-meta"><strong>造句：</strong>${esc(item.card.example)}</div>`
+                  : `<div class="card-meta"><strong>适用题：</strong>${esc(item.card.scenarios)}</div>`}
+              </details>
+            ` : `
+              <p class="card-plain">${esc(item.card.plain)}</p>
+              ${item.type === 'verb'
+                ? `<div class="verb-diff"><span class="verb-before">${esc(item.card.before)}</span><span class="verb-after">→ ${esc(item.card.after)}</span></div>
+                   <div class="card-meta"><strong>造句：</strong>${esc(item.card.example)}</div>`
+                : `<div class="card-meta"><div><strong>适用题：</strong>${esc(item.card.scenarios)}</div><div><strong>避坑：</strong>${esc(item.card.pitfall)}</div></div>`}
+            `}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid rgba(0,0,0,0.06); font-size:12px;">
+            <span style="color:var(--muted);">来自《${esc(item.sampleTitle)}》</span>
+            <button type="button" class="btn btn-sm btn-ghost" data-collect-card="${item.card.id}">移出</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function render() {
+  updateTopbar();
+  const app = document.getElementById('app');
+  if (state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId]) {
+    app.innerHTML = renderEssay(SAMPLES[state.activeSampleId]);
+  } else {
+    state.view = 'home';
+    app.innerHTML = renderHome();
+  }
+}
+
+// Event delegation
+document.addEventListener('click', (e) => {
+  const t = e.target;
+
+  if (t.closest('#btn-home') || t.closest('#btn-back-home')) {
+    state.view = 'home';
+    activeGloss = {};
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (t.closest('#mode-student')) {
+    state.mode = 'student';
+    saveState();
+    render();
+    showToast('已切换到学生体验视角');
+    return;
+  }
+  if (t.closest('#mode-teacher')) {
+    state.mode = 'teacher';
+    saveState();
+    render();
+    showToast('已切换到老师审阅模式');
+    return;
+  }
+
+  if (t.closest('#btn-toggle-expand')) {
+    state.teacherExpandAll = !state.teacherExpandAll;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-open-nb')) {
+    renderNotebookDrawer();
+    document.getElementById('nb-modal').classList.add('open');
+    return;
+  }
+  if (t.closest('#btn-close-nb') || t.id === 'nb-modal') {
+    document.getElementById('nb-modal').classList.remove('open');
+    return;
+  }
+
+  const catBtn = t.closest('[data-cat]');
+  if (catBtn) {
+    state.activeCategory = catBtn.dataset.cat;
+    render();
+    return;
+  }
+
+  const openSample = t.closest('[data-open-sample]');
+  if (openSample) {
+    const sid = openSample.dataset.openSample;
+    if (SAMPLES[sid]) {
+      state.view = 'essay';
+      state.activeSampleId = sid;
+      activeGloss = {};
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+
+  const bandBtn = t.closest('[data-band]');
+  if (bandBtn && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.bandIdx = Number(bandBtn.dataset.band);
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-reveal-step1') && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.step1Revealed = true;
+    saveState();
+    render();
+    return;
+  }
+
+  const optBtn = t.closest('[data-fork-id]');
+  if (optBtn && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.forks[optBtn.dataset.forkId] = optBtn.dataset.optKey;
+    saveState();
+    render();
+    return;
+  }
+
+  const glossEl = t.closest('[data-gloss-term]');
+  if (glossEl) {
+    const sc = glossEl.dataset.glossScope;
+    const term = glossEl.dataset.glossTerm;
+    activeGloss[sc] = activeGloss[sc] === term ? null : term;
+    render();
+    return;
+  }
+  const closeGloss = t.closest('[data-close-gloss]');
+  if (closeGloss) {
+    activeGloss[closeGloss.dataset.closeGloss] = null;
+    render();
+    return;
+  }
+
+  const colBtn = t.closest('[data-collect-card]');
+  if (colBtn) {
+    toggleNotebookCard(colBtn.dataset.collectCard, 'saved');
+    return;
+  }
+  const skipBtn = t.closest('[data-skip-card]');
+  if (skipBtn) {
+    toggleNotebookCard(skipBtn.dataset.skipCard, 'skipped');
+    return;
+  }
+
+  const pathBtn = t.closest('[data-path]');
+  if (pathBtn && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).path = pathBtn.dataset.path;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-reveal-half') && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).halfRevealed = true;
+    saveState();
+    render();
+    return;
+  }
+  if (t.closest('#btn-reveal-flaws') && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).flawsRevealed = true;
+    saveState();
+    render();
+    return;
+  }
+
+  const wRev = t.closest('[data-warmup-rev]');
+  if (wRev && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    const wi = wRev.dataset.warmupRev;
+    p.warmupRevealed[wi] = !p.warmupRevealed[wi];
+    saveState();
+    render();
+    return;
+  }
+  const wDone = t.closest('[data-warmup-done]');
+  if (wDone && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    const wi = wDone.dataset.warmupDone;
+    p.warmupDone[wi] = !p.warmupDone[wi];
+    // Upgrade saved cards from this sample to mastery 3
+    if (p.warmupDone[wi]) {
+      const sample = SAMPLES[state.activeSampleId];
+      getAllSampleCards(sample).forEach(c => {
+        if (state.notebook[c.id] && state.notebook[c.id].status === 'saved') {
+          state.notebook[c.id].mastery = 3;
+        }
+      });
+      showToast('热身已巩固，本篇已收藏词卡掌握度推进至 ●●●');
+    }
+    saveState();
+    render();
+    return;
+  }
+
+  const tnBtn = t.closest('[data-tn-key]');
+  if (tnBtn && state.activeSampleId) {
+    const tn = getTeacherNote(state.activeSampleId);
+    tn[tnBtn.dataset.tnKey] = tnBtn.dataset.tnVal;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-copy-this-review') && state.activeSampleId) {
+    copyTextWithFallback(formatTeacherFeedback([state.activeSampleId]));
+    return;
+  }
+  if (t.closest('#btn-copy-all-reviews')) {
+    copyTextWithFallback(formatTeacherFeedback(['sample_02', 'sample_03', 'sample_18']));
+    return;
+  }
+
+  const nbFilterBtn = t.closest('[data-nb-filter]');
+  if (nbFilterBtn) {
+    state.nbFilter = nbFilterBtn.dataset.nbFilter;
+    renderNotebookDrawer();
+    return;
+  }
+  if (t.closest('#btn-nb-quiz')) {
+    state.nbQuizMode = !state.nbQuizMode;
+    renderNotebookDrawer();
+    return;
+  }
+});
+
+// Input & checkbox listeners (without re-rendering entire DOM to preserve cursor!)
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!state.activeSampleId) return;
+  const sample = SAMPLES[state.activeSampleId];
+  const p = getSampleProgress(state.activeSampleId);
+
+  if (t.id === 'step1-think-input') {
+    p.thinkText = t.value;
+    saveState();
+    return;
+  }
+  if (t.classList.contains('practice-input')) {
+    p.pathA[t.dataset.slotIdx] = t.value;
+    saveState();
+    refreshActivationChips(sample);
+    return;
+  }
+  if (t.id === 'practice-path-b') {
+    p.pathB = t.value;
+    const cnt = document.getElementById('path-b-count');
+    if (cnt) cnt.textContent = `当前字数：${t.value.length} 字`;
+    saveState();
+    refreshActivationChips(sample);
+    return;
+  }
+  if (t.id === 'teacher-comment-box') {
+    getTeacherNote(state.activeSampleId).comment = t.value;
+    saveState();
+    return;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.selfCheck !== undefined && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.checks[t.dataset.selfCheck] = t.checked;
+    saveState();
+  }
+});
+
+function refreshActivationChips(sample) {
+  const fullText = checkPracticeActivation(sample);
+  const allCards = getAllSampleCards(sample);
+  allCards.forEach(c => {
+    const chip = document.querySelector(`[data-act-card="${c.id}"]`);
+    if (!chip) return;
+    const isLit = (c.matchKeywords || [c.term]).some(kw => kw && fullText.includes(kw));
+    const isSaved = state.notebook[c.id]?.status === 'saved';
+    const wasLit = chip.classList.contains('lit');
+    chip.className = `act-chip ${isLit ? 'lit' : ''}`;
+    chip.textContent = `${isLit ? '✓ 已用上 · ' : (isSaved ? '★ ' : '')}${c.term}`;
+    if (isLit && !wasLit) {
+      showToast(`太棒了！你刚在句子里用上了「${c.term}」`);
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>EssayMind · 高中思辨议论文逆向工坊（v4.1 互动样板）</title>
+<meta name="description" content="高中思辨议论文逆向拆解学生端互动样板：逐段猜棋摸骨、原文点词随手译、高频概念与精准动词积累本、双通路仿写实时激活与老师审阅反馈模式。" />
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-soft: #FBF9F5;
+    --surface-tint: #EEF5F5;
+    --border: #E5DFD3;
+    --border-strong: #D2C9B8;
+    --ink: #1F1D1A;
+    --ink-2: #3F3B35;
+    --muted: #6E675E;
+    --primary: #0F5257;
+    --primary-hover: #0A3D41;
+    --primary-soft: #E8F3F3;
+    --amber: #A6520B;
+    --amber-bg: #FEF7EA;
+    --amber-border: #EFD3A1;
+    --success: #1D6A4A;
+    --success-bg: #EAF6F0;
+    --success-border: #B7DEC9;
+    --danger: #9B2C2C;
+    --danger-bg: #FDF2F2;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(31, 29, 26, 0.05);
+    --shadow-md: 0 6px 20px rgba(31, 29, 26, 0.06);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --font-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(247, 245, 240, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    text-align: left;
+    color: var(--ink);
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Segmented Mode Toggle */
+  .mode-switch {
+    display: inline-flex;
+    background: #EAE5DA;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .mode-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .mode-btn.teacher-active {
+    background: var(--amber);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nb-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .nb-count {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  /* Teacher Global Banner */
+  .teacher-bar {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    color: #6B3608;
+  }
+  .teacher-bar-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-amber {
+    background: var(--amber);
+    color: #fff;
+  }
+  .btn-amber:hover { background: #8A4207; }
+  .btn-outline {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+  .btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .btn-sm {
+    padding: 5px 11px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 10px;
+  }
+  .btn-ghost:hover {
+    background: rgba(31, 29, 26, 0.05);
+    color: var(--ink);
+  }
+
+  /* Library Home */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px 24px 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 22px;
+  }
+  .hero-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0 0 16px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+  }
+  .quick-picks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .quick-pick {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .quick-pick:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    transform: translateY(-1px);
+  }
+  .quick-pick-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .quick-pick-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .quick-pick-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Category Filter Strip */
+  .cat-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 6px 13px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cat-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .cat-section {
+    margin-bottom: 22px;
+  }
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .cat-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cat-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+  .sample-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 12px;
+  }
+  .sample-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.16s ease;
+  }
+  .sample-card.ready {
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .sample-card.ready:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .sample-card.queued {
+    background: #F4F1EA;
+    border-style: dashed;
+    opacity: 0.82;
+  }
+  .sample-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .badge-primary { background: var(--primary-soft); color: var(--primary); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-muted { background: #E9E4D9; color: var(--muted); }
+  .sample-card h3 {
+    margin: 4px 0 2px;
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+  .sample-exam {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .sample-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px solid #F0ECE3;
+    font-size: 12.5px;
+  }
+
+  /* Essay Detail Workspace */
+  .back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .essay-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .essay-header h1 {
+    margin: 8px 0 6px;
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.35;
+  }
+  .knives-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+  .knife-pill {
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--surface-tint);
+    color: var(--primary);
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .intro-note {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    background: var(--surface-soft);
+    border-left: 3px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0 16px;
+  }
+
+  /* Score Band Selector */
+  .band-box {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 12px;
+  }
+  .band-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .band-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .band-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .band-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .band-result {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--primary-soft);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: #103A3E;
+  }
+
+  /* Step Anchor Bar */
+  .step-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 0 12px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .step-nav::-webkit-scrollbar { display: none; }
+  .step-link {
+    flex-shrink: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.14s ease;
+  }
+  .step-link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Section Card */
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .step-num {
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .step-head h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  /* Exam Prompt Box */
+  .prompt-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    line-height: 1.9;
+    white-space: pre-line;
+    margin-bottom: 14px;
+  }
+
+  /* Interactive Glossary Term inside Text */
+  .gloss-term {
+    border-bottom: 2px dashed var(--primary);
+    background: rgba(15, 82, 87, 0.07);
+    padding: 0 2px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    color: inherit;
+  }
+  .gloss-term:hover, .gloss-term.active {
+    background: rgba(15, 82, 87, 0.18);
+  }
+  .gloss-term.readonly {
+    border-bottom-color: var(--amber);
+    background: rgba(166, 82, 11, 0.08);
+  }
+
+  /* Active Glossary Popover Card */
+  .gloss-popover {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: #F4F9F9;
+    border: 1px solid #C6DFDF;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    animation: fadeIn 0.18s ease;
+  }
+  .gloss-popover.readonly-pop {
+    background: var(--amber-bg);
+    border-color: var(--amber-border);
+  }
+  .gloss-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .gloss-chip {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px dashed var(--primary);
+    background: var(--surface);
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .gloss-chip.readonly {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .gloss-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-style: solid;
+  }
+  .gloss-chip.readonly.active {
+    background: var(--amber);
+    color: #fff;
+    border-style: solid;
+  }
+
+  /* Think Input */
+  .think-box {
+    background: #FAF8F3;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .think-box ul {
+    margin: 6px 0 10px;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .input-line, .textarea-box {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color 0.15s ease;
+  }
+  .input-line:focus, .textarea-box:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 82, 87, 0.12);
+  }
+  .textarea-box {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.75;
+  }
+
+  /* Switches & Pitfalls */
+  .switch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .switch-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 13.5px;
+  }
+  .switch-key {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .real-q {
+    background: var(--primary-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 15px;
+    font-weight: 600;
+    color: #0D3C40;
+    margin: 12px 0 16px;
+  }
+  .quote-block {
+    border-left: 3px solid var(--amber);
+    background: var(--amber-bg);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #5C3008;
+    margin: 10px 0 14px;
+  }
+  .pitfall-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .pitfall-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+  .pitfall-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .pitfall-summary {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .pitfall-detail {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .band-tip {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: #F4F1EA;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  /* Fork Interactive Cards */
+  .fork-block {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 16px;
+    background: var(--surface-soft);
+  }
+  .fork-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fork-lead {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .fork-q {
+    font-weight: 700;
+    font-size: 14.5px;
+    margin: 8px 0 12px;
+    color: var(--primary);
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+    transition: all 0.15s ease;
+  }
+  .option-btn:hover {
+    border-color: var(--primary);
+    background: #F4FAFA;
+  }
+  .option-key {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #EEEAE0;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .option-btn.selected-right {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+  .option-btn.selected-right .option-key {
+    background: var(--success);
+    color: #fff;
+  }
+  .option-btn.selected-other {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+  }
+  .option-btn.selected-other .option-key {
+    background: var(--amber);
+    color: #fff;
+  }
+  .option-btn.author-reveal {
+    border-color: var(--success);
+    background: #F4FBF7;
+  }
+  .option-btn.author-reveal .option-key {
+    background: var(--success);
+    color: #fff;
+  }
+
+  /* Revealed Essay & Bone */
+  .reveal-area {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border-strong);
+    animation: fadeIn 0.22s ease;
+  }
+  .choice-feedback {
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .choice-feedback.hit { background: var(--success-bg); color: var(--success); }
+  .choice-feedback.diff { background: var(--amber-bg); color: var(--amber); }
+
+  .essay-para-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .para-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .para-text {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.95;
+    color: var(--ink);
+    margin: 0;
+  }
+  .analysis-box {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .micro-steps {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .micro-steps li { margin-bottom: 5px; }
+
+  .bone-card {
+    margin-top: 14px;
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .bone-head {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--amber);
+    margin-bottom: 4px;
+  }
+  .bone-text {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #542906;
+    margin: 0;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 520px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #F4F1EA;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 12.5px;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Notebook Cards */
+  .nb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .card-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.16s ease;
+  }
+  .card-item.saved {
+    border-color: var(--primary);
+    background: #F4FAFA;
+  }
+  .card-item.skipped {
+    opacity: 0.55;
+  }
+  .card-term {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 4px;
+  }
+  .card-plain {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin: 0 0 8px;
+  }
+  .card-meta {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .verb-diff {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  .verb-before { color: var(--muted); text-decoration: line-through; display: block; }
+  .verb-after { color: var(--primary); font-weight: 700; display: block; margin-top: 2px; }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+  }
+  .card-actions button { flex: 1; }
+
+  /* Practice & Live Activation */
+  .activate-strip {
+    background: #F3F8F8;
+    border: 1px solid #C8DFDF;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin: 12px 0 16px;
+  }
+  .activate-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .activate-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .act-chip {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    transition: all 0.2s ease;
+  }
+  .act-chip.lit {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+
+  .path-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .path-slot {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .slot-template {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .half-step-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .half-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+  .half-card.left { background: #FAF9F6; color: var(--muted); }
+  .half-card.right { background: #F4FAFA; border-color: #B8D8D8; color: var(--ink); }
+
+  /* Flaws / De-filter */
+  .flaw-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: var(--surface-soft);
+  }
+  .flaw-title { font-weight: 700; font-size: 14px; margin: 4px 0; }
+  .flaw-detail { font-size: 13.5px; color: var(--ink-2); }
+
+  /* Warmup */
+  .warmup-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 10px;
+    background: var(--surface-soft);
+  }
+  .warmup-plain {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .warmup-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 13.5px;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .check-row:hover { background: var(--surface-soft); }
+  .check-row input { margin-top: 4px; accent-color: var(--primary); }
+
+  /* Teacher Review Form */
+  .teacher-panel {
+    background: #FFFDF8;
+    border: 2px solid var(--amber-border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    margin-top: 22px;
+  }
+  .teacher-panel h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: #6B3608;
+  }
+  .rating-group {
+    margin: 14px 0;
+  }
+  .rating-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .rating-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rate-pill {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .rate-pill.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+    font-weight: 700;
+  }
+  .export-box {
+    margin-top: 12px;
+    background: #FAF8F3;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    color: var(--ink-2);
+  }
+
+  /* Notebook Drawer / Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 18, 15, 0.45);
+    z-index: 60;
+    display: none;
+    justify-content: flex-end;
+  }
+  .modal-backdrop.open { display: flex; }
+  .drawer {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px 18px 40px;
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-head h2 { margin: 0; font-size: 18px; }
+
+  .mastery-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #DDD7CB;
+  }
+  .dot.on { background: var(--success); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 80;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Source Footer */
+  .source-list {
+    font-size: 12.5px;
+    color: var(--muted);
+    padding-left: 18px;
+    margin: 8px 0 0;
+  }
+  .source-list li { margin-bottom: 5px; }
+
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--primary);
+    padding: 6px 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 680px) {
+    .quick-picks { grid-template-columns: 1fr; }
+    .half-step-grid { grid-template-columns: 1fr; }
+    .hero, .essay-header, .step-card { padding: 16px; }
+    .hero h1, .essay-header h1 { font-size: 20px; }
+    .para-text { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="brand" id="btn-home" type="button">
+      <span class="brand-mark">思</span>
+      <span>
+        <span class="brand-title">EssayMind 议论文工坊</span>
+        <span class="brand-sub">v4.1 互动样板 · 0 API 成本</span>
+      </span>
+    </button>
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="浏览模式">
+        <button class="mode-btn active" id="mode-student" type="button">学生体验</button>
+        <button class="mode-btn" id="mode-teacher" type="button">老师审阅</button>
+      </div>
+      <button class="nb-btn" id="btn-open-nb" type="button">
+        <span>我的积累本</span>
+        <span class="nb-count" id="nb-count">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="app"></main>
+
+<!-- Notebook Drawer -->
+<div class="modal-backdrop" id="nb-modal" role="dialog" aria-modal="true" aria-label="我的积累本">
+  <div class="drawer" id="nb-drawer"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATALOG = {"version": "v4.1", "categories": [{"id": "cat_01", "code": "01", "name": "二元思辨与立场边界类", "subtitle": "面对“哪个更重要 / 难以兼顾 / 必定……吗”，分清主次、划清底线边界、反守为攻", "samples": [{"id": "sample_02", "number": 2, "title": "将心比心，和谐发展", "exam": "2024 广州一模", "score": "59/60", "tag": "7:3 主次 + 划边界", "status": "ready"}, {"id": "sample_06", "number": 6, "title": "无用之用，铸国家之魂", "exam": "2026 深圳二模", "score": "59/60", "tag": "工具理性 vs 价值理性", "status": "queued"}, {"id": "sample_08", "number": 8, "title": "“主见”是如何炼成的", "exam": "2026 湖衢丽联考", "score": "老师示范文", "tag": "两难张力不和稀泥", "status": "queued"}, {"id": "sample_05", "number": 5, "title": "文以载道，传世流芳", "exam": "2025 上海高考", "score": "老师示范文", "tag": "条件辩驳", "status": "queued"}, {"id": "sample_15", "number": 15, "title": "以“教”促“学”，以“学”悟“教”", "exam": "2026 广东综测", "score": "58/60", "tag": "甲骨文二元互动", "status": "queued"}]}, {"id": "cat_02", "code": "02", "name": "当代现象归因与认知突破类", "subtitle": "告别“浮躁/偷懒/少刷手机”，往深一层挖机制、把后果推到公共层面", "samples": [{"id": "sample_03", "number": 3, "title": "走出戏剧幕厅，触摸真实生活", "exam": "2026 深圳一模", "score": "58/60", "tag": "五档对照 · 因果一一对应", "status": "ready"}, {"id": "sample_11", "number": 11, "title": "“没意思”，何以有意思", "exam": "2026 宝安一模", "score": "58/60", "tag": "短视频算法反思", "status": "queued"}, {"id": "sample_12", "number": 12, "title": "成长不停，想象不息", "exam": "2025 佛山二模", "score": "1 号标杆", "tag": "删例仍剩 946 字", "status": "queued"}, {"id": "sample_13", "number": 13, "title": "从“后半句”中，找回全面理解的智慧", "exam": "2026 广州一模", "score": "58/60", "tag": "语言流失本质分析", "status": "queued"}, {"id": "sample_16", "number": 16, "title": "命定局限尽在，接力突破常生", "exam": "2026 广州调研", "score": "58/60", "tag": "单人破局→群体接力", "status": "queued"}]}, {"id": "cat_03", "code": "03", "name": "跨学科隐喻与物象迁移类", "subtitle": "拆清几何/寓言/物象的真实机制，选定唯一本体逐节点迁移，防跑偏防掉书袋", "samples": [{"id": "sample_07", "number": 7, "title": "合理分割散压力，加强节点促稳定", "exam": "2026 佛山一模", "score": "58/60", "tag": "几何变形迁移", "status": "queued"}, {"id": "sample_14", "number": 14, "title": "洞穴外的阳光", "exam": "2026 南京盐城一模", "score": "1 号头卷", "tag": "井底之蛙新解", "status": "queued"}, {"id": "sample_17", "number": 17, "title": "做坚韧不断的扁担", "exam": "2026 广州二模", "score": "1 号标杆", "tag": "竹→扁担→长征三阶", "status": "queued"}]}, {"id": "cat_04", "code": "04", "name": "多则材料与正向自足类", "subtitle": "把跨领域多材料拧成一根结构线；给结论已说满的正向题找出由实入虚的新台阶", "samples": [{"id": "sample_04", "number": 4, "title": "无声处敛惊雷，危难时耀星火", "exam": "2025 全国一卷", "score": "老师示范文", "tag": "三则历史多材料", "status": "queued"}, {"id": "sample_09", "number": 9, "title": "期待的份量", "exam": "2026 南京二模", "score": "56/60", "tag": "跨领域双材料结构", "status": "queued"}, {"id": "sample_10", "number": 10, "title": "看见一种绿色的情怀", "exam": "2027 广州十校", "score": "55/60", "tag": "正向自足题三层释放", "status": "queued"}]}, {"id": "cat_05", "code": "05", "name": "个人成长与主体在场类", "subtitle": "同一道高考真题双解对照：议论性散文 60 分 vs 纯议论文 58+ 分，不把“我”写丢", "samples": [{"id": "sample_01", "number": 1, "title": "我的心，略大于这个世界", "exam": "2026 广东高考", "score": "60/60", "tag": "议论性散文路线", "status": "queued"}, {"id": "sample_18", "number": 18, "title": "为理性赋以人性之光", "exam": "2026 全国一卷", "score": "58+ 范文", "tag": "纯议论文路线 · 同题对照", "status": "ready"}]}]};
+const SAMPLES = {"sample_02": {"id": "sample_02", "number": 2, "categoryId": "cat_01", "title": "将心比心，和谐发展", "exam": "2024 届广州一模", "badge": "1 号标杆卷 · 59/60（20+19+20）", "isTeacherDemo": false, "knives": ["刀 1 · 题眼限定词显微镜", "刀 3 · 事实→价值升维（价值排序）", "刀 4 · 自我设障"], "introNote": "这道题是典型的「观点选择性二元题」——拆清“无边界和稀泥 / 5:5 场景划界 / 7:3 主次划界”三档真实得分分水岭。", "scoreNav": [{"band": "40–45 分", "focus": "第一步 + 岔路① + 随手译", "reason": "遇到二选一题，最容易两边都夸、谁也不得罪，直接掉档"}, {"band": "46–52 分", "focus": "岔路② + 岔路③ + 积累本", "reason": "常见问题是立场站了，但理由停在“换位思考真好”这种空话上"}, {"band": "53 分以上", "focus": "岔路④ + 第五步", "reason": "差距常在让步段：怎么承认另一边重要，又不把自己的立场让丢"}], "step1": {"prompt": "最好的“相处之道”，是站在对方的立场考虑问题；也有人说，相处时，守住自己的立场最重要。\n这引发了你怎样的联想和思考？请明确立场观点，写一篇文章。", "promptGlossary": [], "thinkQuestions": ["圈出你觉得最关键的 2–3 个词。", "用一句话写下：“命题人其实在问我＿＿＿＿。”"], "switches": [{"keyword": "最好 / 最重要", "explain": "都是最高级。最高级只能有一个，不能两个都排第一。"}, {"keyword": "请明确立场观点", "explain": "直接下了指令，要求你表态，不准骑墙。"}, {"keyword": "相处之道", "explain": "限定了场景——说的是人与人、群体与群体怎么相处，不是泛泛谈“做人要有原则”。"}], "realQuestion": "在相处中，站在对方立场和守住自己立场，哪一个更重要？为什么？", "pitfallIntro": "很多同学会问：这道题属于二元思辨题，能不能两个都写、写清楚边界？先看这场考试的官方解析原话与 4 篇真实标杆卷：", "pitfallQuote": "考生可以认同‘站在对方的立场考虑问题’；也可以支持‘守住自己的立场才是最重要的’；还可以围绕‘人与人的相处之道’辩证指出，最好的相处之道要根据不同的对象和具体的情境进行理性、周详的分析和判断。但是‘二选一’的明确观点，要给最高分。", "pitfalls": [{"label": "4 号《站在两种立场上自立立人》", "score": "52 分", "summary": "5:5 分场景划边界：集体协作靠对方，突围自我守自己，不排谁第一", "detail": "官方先肯定了边界（观点具体明确），但随即指出“全文平均用力，没有凸显‘最好’或‘最重要’等核心要素”，发展等级只打在“丰富”。"}, {"label": "3 号《换位思考促包容，坚守自我立边界》", "score": "55 分", "summary": "7:3 主次 + 划边界：明确站换位思考，第 4 段划出守底线的边界", "detail": "发展等级打在“深刻”；主要扣在个别素材不够具体、论述张力稍弱。"}, {"label": "2 号《坚定守好立场，积极理解他人》", "score": "57 分", "summary": "7:3 主次 + 划边界：明确选守住自己立场最重要，第 5 段划出理解他人的边界", "detail": "发展等级打在“深刻”；主要扣在字句稍拖沓。"}, {"label": "1 号《将心比心，和谐发展》（本篇）", "score": "59 分", "summary": "7:3 主次 + 划边界：明确选站在对方立场更重要，第 5 段划出“涉底线守己”边界", "detail": "发展等级打在“深刻”；官方称其辩证段为“全文最关键的文段”。"}], "pitfallTakeaways": ["不是不能同时写两个、不能写边界——1 / 2 / 3 号高分卷全都两个都写了，也都划清了边界；而且正反两方都能拿高分，不用猜所谓“标准答案”。", "真正拉开 52 分和 57–59 分差距的，是边界怎么划：4 号文划成了 5:5 并列分场景，忘了回答“最好 / 最重要”；1、2、3 号文划成了 7:3 分主次 + 底线边界。"], "bandTip": "遇到带“最好 / 最重要 / 请明确立场观点”的观点选择性二元题，用 7:3 主次划边界——先明确谁排第一，再用让步段划清另一边的底线边界；只有遇到没有最高级、没有逼你选边的普通二元思辨题，5:5 分场景划边界才不会吃亏。"}, "step2": [{"id": "fork_1", "title": "岔路①：第一段，怎么亮明立场？", "leadIn": "（注：原文摘自网络转载稿，文中存在多处明显的识别/转写错字，这里保留原样，第五步会单独说明。）", "question": "选定了“站在对方立场更重要”，第一段你会怎么说？", "options": [{"key": "A", "text": "直接宣布：“站在对方立场考虑问题是最好的相处之道，每个人都应该这样做。”"}, {"key": "B", "text": "先承认两种说法都存在，再给自己的选择加一个现实背景（“在当今这样的社会里……”）", "isAuthorChoice": true}, {"key": "C", "text": "先说“既要站在对方立场，又要守住自己立场，两者相辅相成”"}], "paragraphs": [{"label": "原文第 1 段", "exact_quote": "在社群中，恰当的相处之道有利于我们构建和维持良好的社会关系，扮演着润滑剂、粘合剂的重要角色；有人把站在对方的立场考虑问题作为最好的相处之道，亦有人把坚守立场奉为圭臬。而我认为，在目前人与人、社群与社群的联系日益紧密、合作的作用日益突出的社会中，站在对方的立场考虑问题更为重要。"}], "glossary": [{"term": "社群", "brief": "由共同生活圈、工作或兴趣连在一起的人群，比“社会”更贴近日常相处。", "collectable": false, "readOnlyTip": ""}, {"term": "奉为圭臬", "brief": "把某种说法当成最高准则，绝不动摇。", "collectable": false, "readOnlyTip": "只看不背提醒：读懂即可，平时用“奉为准则”更自然。"}], "analysis": "作者选的是 B。C 就是上面 52 分的骑墙路子；A 虽然表态了，但显得武断，容易被人反问“那原则不要了吗？”。把排序放进具体时代背景里，立意一下子就稳住了。", "microSteps": ["先定功能：相处之道是构建社会关系的润滑剂、粘合剂", "并列双方观点：不偏心复述题干里的两种看法", "垫一个现实背景再站队：联系日益紧密、合作日益突出 → 站在对方立场更为重要"], "bone": {"index": 1, "knife": "刀 1 · 题眼限定词显微镜 + 刀 3 · 价值排序", "text": "面对“最好 / 最重要”，明确排出主次，并把主次放在一个具体的时代前提下，不空口表态，也不两边平均用力。"}}, {"id": "fork_2", "title": "岔路②：第二、三段，怎么论证“站在对方立场更重要”？", "leadIn": "", "question": "接下来要讲为什么它更重要，你会怎么写？", "options": [{"key": "A", "text": "直接讲大道理：“因为换位思考是传统美德，能让人与人更和谐。”"}, {"key": "B", "text": "先交代社会变了——以前是熟人社会，现在是背景差异巨大的陌生人/弱关系社会，不换位就容易起冲突", "isAuthorChoice": true}, {"key": "C", "text": "连续举三个古人换位思考的故事（比如廉颇蔺相如、六尺巷）"}], "paragraphs": [{"label": "原文第 2 段", "exact_quote": "站在对方的立场考虑问题有助于打破壁垒，化解矛盾。昔日的乡土社会中，人们的交往圈学较为狭窄，彼此间往往心意相通；而现代社会发达的交通与媒体大大拉近了人们的距离，在人与人士间构建了更为错练复杂的弱关系。关系两端的交往者可能出自不同的家族环境，接受着不同的文化熏陶，有着参差的经济水平；此时若一味从自己的立场出发而不充分了解他人的处境，就可能引发矛盾冲突，前些日沸沸扬扬的李佳琦事件便是由于他不能从买家，广大的普通群众的角度思考问题，一味从自己的立场出发而祸从口出，为我们敲响警钟。"}, {"label": "原文第 3 段", "exact_quote": "“已所不欲，勿施于人”“莫以己度人”的古训带着千年的温度迢递而来，告诫着我们要在交往时了解并理解他人的处境。某些大学站在贫困学生的立场，利用大数据为其校园卡充值，既完成资助又维护自尊，这样将心比心的行为避免了矛盾，赢得了广泛好评。"}], "glossary": [{"term": "打破壁垒", "brief": "拆掉挡在彼此之间看不见的墙。", "collectable": true, "cardId": "s02_v1", "readOnlyTip": ""}, {"term": "乡土社会", "brief": "费孝通《乡土中国》里的核心概念——过去人一辈子住在熟人村落里，彼此知根知底。", "collectable": true, "cardId": "s02_c1", "readOnlyTip": ""}, {"term": "弱关系", "brief": "社会学概念——不像亲人死党那么亲密，但因交通、网络、消费频繁打交道的普通熟人或陌生人。", "collectable": true, "cardId": "s02_c1", "readOnlyTip": ""}, {"term": "莫以己度人", "brief": "不要只拿自己的处境和想法去猜别人。", "collectable": false, "readOnlyTip": ""}, {"term": "大数据", "brief": "用海量日常记录（如食堂消费记录）自动分析规律的技术。学校悄悄筛出困难学生直接打钱，避免公开申请伤自尊。", "collectable": true, "cardId": "s02_c2", "readOnlyTip": ""}], "analysis": "作者选的是 B。一反一正两个当代真实案例，把“站在对方立场”从客套礼貌变成了避免冲突的刚需，避开了鸡汤味。", "microSteps": ["历史对比：乡土熟人社会 → 现代复杂弱关系社会（直接调用课本里的《乡土中国》）", "拆开差异：关系两端的人可能家庭、文化、经济水平完全不同", "推出冲突：只站自己角度就会引发摩擦", "落到真案例：反面举主播脱离普通买家处境祸从口出，第 3 段正面举大学用大数据隐形资助"], "bone": null}, {"id": "fork_3", "title": "岔路③：第四段，说完了“化解矛盾”，还能往哪推一步？", "leadIn": "", "question": "第 2、3 段已经写了“能减少冲突”，第 4 段你会写什么？", "options": [{"key": "A", "text": "再举两个减少冲突的例子，加强一下"}, {"key": "B", "text": "换个角度，开始夸“守住自己立场”也很重要"}, {"key": "C", "text": "往前递进一层：不只是“不吵架”，还能找到共同利益、达成合作，并从小到大展开", "isAuthorChoice": true}], "paragraphs": [{"label": "原文第 4 段", "exact_quote": "更进一步地，站在对方的立场考虑问题可以求同存异，增进合作。人之间的差异客现存在，追求的目标也不尽相同，但只要我们从对方的立场出发，找到彼山约利益契合点，便可以由此出发构建关系，开展合作。小到个体，生活中为处境危要急的陌生人伸出援手，服务者与被服务者直相体谅、互相方便的现象屡见不解；大到社会乃至国家。淄博、哈尔滨寻城市站在来自全国各地旅游者的视立场考虎问题，抓住不同的人之间对良好旅游体验的相同需求，写就了城市与游客“双向奔赴”的佳话，新中国成立之初我们放下意识形态之异，在其他国家的立场上谋求其携手发展之同，“求同存异”方针大大促进了彼此的发展。由此观之，站在对方立场有利双方的互意互利。"}], "glossary": [{"term": "利益契合点", "brief": "双方各自想要的刚好重合的那一块。", "collectable": true, "cardId": "s02_v3", "readOnlyTip": ""}, {"term": "意识形态", "brief": "不同国家或群体背后的政治观念与价值体系。", "collectable": false, "readOnlyTip": "只看不背提醒：读懂即可，普通人际/校园题不必硬塞。"}], "analysis": "作者选的是 C。把第 2–4 段连起来看，有一个清楚的递进台阶：第 2–3 段“防坏事”（打破壁垒，化解矛盾）→ 第 4 段“成好事”（找到共同需求，增进合作）。", "microSteps": ["个体层面：陌生人伸出援手、服务者与被服务者互相体谅", "城市层面：淄博、哈尔滨站在游客立场，实现城市与游客“双向奔赴”", "国家层面：新中国外交放下分歧、“求同存异”，层层放大而不重复"], "bone": {"index": 2, "knife": "刀 3 · 事实 → 价值升维", "text": "给自己的立场垫一个现实前提（乡土熟人 → 现代弱关系），再按“消冲突 → 促合作”搭两级台阶，让观点从空泛美德变成现实刚需。"}}, {"id": "fork_4", "title": "岔路④：第五、六段，别人反驳“那底线不要了吗”怎么办？", "leadIn": "前面一直站在“对方立场”这边，阅卷老师一定会挑刺：“那遇到坏人、遇到原则问题，你也顺着对方吗？”", "question": "到第 5 段，你会怎么处理“守住自己立场”？", "options": [{"key": "A", "text": "不提，装作没这回事，直接结尾"}, {"key": "B", "text": "承认“守住立场也很重要，所以我们既要站在对方立场，又要守住自己立场”"}, {"key": "C", "text": "先划出一条清楚的界线——涉及底线时必须守住自己；再把话锋转回来——在多数日常与和平发展的场域里，还是站在对方立场更关键", "isAuthorChoice": true}], "paragraphs": [{"label": "原文第 5 段", "exact_quote": "诚然，坚守立场也是重要的品质，当交往过程中涉及底线问题时，我们不应从对方的立场出发一味迁就，而应当守好自己的立场，捍卫自己的正确观点和行为，避免成为墙头草一般随浪逐流的枝机者甚至小人。但是，在和平与发展仍为时代生旋律，社会风气稳步向好的当下，站在对方的立场思考问题仍然是大多数情况下最好的“相处之道”是在流动的社会中避免因广泛存在的经济、文化乃至意识形态的差异引起争端，同时寻找共同需求，开展不同群体之间广泛而持久的合作的不二法门。"}, {"label": "原文第 6 段", "exact_quote": "只有将心比心，才能维护和谐，促进发展。我们当主动站在别人的立场上考虑问题，携手奔向共同的目标。"}], "glossary": [{"term": "底线问题", "brief": "涉及法律、良知、核心原则、绝不能让步的红线。", "collectable": false, "readOnlyTip": ""}, {"term": "一味迁就", "brief": "不讲原则、只顾顺着对方退让。", "collectable": true, "cardId": "s02_v2", "readOnlyTip": ""}, {"term": "不二法门", "brief": "最关键、不可替代的办法。", "collectable": false, "readOnlyTip": ""}], "analysis": "作者选的是 C。官方评语专门把这一段挑出来，称它是“全文最关键的文段”（注：官方评语里称其为“第四段”，可能是阅卷原文将上文第 2、3 段合为了一段，这里按转载版段落编号）。", "microSteps": ["诚然（给对方合法地盘）：把“坚守立场”圈定在“涉及底线问题时”，洗掉一味迁就、当墙头草的嫌疑", "但是（拉回现实大盘）：多数日常相处并不是你死我活的底线冲突", "拿回主立场：重申“在大多数情况下”，站在对方立场依然是化解差异、促成合作的首选"], "bone": {"index": 3, "knife": "刀 4 · 自我设障", "text": "让步段不是投降，而是按“诚然（圈出例外底线）→ 但是（拉回多数日常）→ 重申主立场”三步，稳稳拿回主导权。"}}], "step3": {"xrayTitle": "X 光回看——你刚才拼出来的整篇骨架", "xrayRows": [{"para": "第 1 段", "summary": "给出“联系紧密、合作突出”的时代前提，明确站“站在对方立场更重要”", "bone": "🦴 1"}, {"para": "第 2–3 段", "summary": "第一层（消冲突）：乡土社会 → 现代弱关系，差异参差，不换位易起矛盾", "bone": "🦴 2"}, {"para": "第 4 段", "summary": "第二层（促合作）：个体 → 城市 → 国家，找利益契合点，求同存异", "bone": "🦴 2"}, {"para": "第 5 段", "summary": "让步并反收：涉底线时须守己；但多数日常与时代大势下，仍以换位为主", "bone": "🦴 3"}, {"para": "第 6 段", "summary": "简短收束，呼应标题", "bone": "—"}], "compareTitle": "同一道题，四个分数，差在哪一步", "compareHeaders": ["分数", "立场与边界写法", "做到了", "没做到 / 扣分点"], "compareRows": [["52（4 号）", "5:5 场景划边界", "申明了前提条件，不跑题，例子齐全", "全文平均用力，没凸显“最好”“最重要”"], ["55（3 号）", "7:3 站对方 + 守底线边界", "审题精准、思路清、立住“边界”意识", "个别素材不够具体，论述张力稍弱"], ["57（2 号）", "7:3 站守己 + 理解他人边界", "立场明确、前提自洽、能顾及另一面", "字句稍拖沓（另有一处托名名言）"], ["59（1 号）", "7:3 站对方 + 涉底线守己边界", "三根骨头齐全，结合时代收得稳", "局部长句略显拗口，结尾略偏口号"]]}, "notebook": {"intro": "不用全背。下面只挑出换到别的题也能用的词，勾选后带进第四步“动手练”，马上用掉 1 个。", "readOnlyReminder": "原文的「奉为圭臬」「意识形态」读懂就行；日常校园或生活类议论文里硬塞，容易显得拗口或拔太高。", "concepts": [{"id": "s02_c1", "term": "乡土社会 vs 弱关系社会", "matchKeywords": ["乡土社会", "弱关系"], "plain": "过去是知根知底的熟人村落，现在是背景差异大、靠交通与网络连起来的陌生人社会", "scenarios": "人际沟通、信任、邻居/社区、网络争吵、代沟", "pitfall": "别只甩两个词，要顺手接一句“背景与处境差异变大了”"}, {"id": "s02_c2", "term": "大数据（的精准运用）", "matchKeywords": ["大数据"], "plain": "靠分析海量日常行为记录来发现规律或精准匹配需求", "scenarios": "科技温度、隐私边界、算法推荐、社会治理", "pitfall": "既可写它“隐形资助”的温度，也可写它“信息茧房”的隐患，看题选用"}], "verbs": [{"id": "s02_v1", "term": "打破壁垒", "matchKeywords": ["打破壁垒", "打破", "壁垒"], "plain": "拆掉挡在彼此之间看不见的墙", "before": "让双方互相理解、不再有隔阂", "after": "有助于打破壁垒，化解矛盾", "example": "愿意先听完对方的话，往往就能打破沟通的壁垒。"}, {"id": "s02_v2", "term": "一味迁就", "matchKeywords": ["一味迁就"], "plain": "不讲原则、只顾顺着对方退让", "before": "总是听别人的、不敢坚持自己", "after": "不应从对方立场出发一味迁就", "example": "包容不等于一味迁就，涉及原则时必须亮出底线。"}, {"id": "s02_v3", "term": "找到契合点", "matchKeywords": ["契合点"], "plain": "在不同诉求里找出双方都想要的那一块", "before": "找到大家共同的好处一起合作", "after": "找到彼此的利益契合点", "example": "团队分歧时，与其互相说服，不如先找到目标的契合点。"}]}, "step4": {"practicePrompt": "有人说，团队合作中，最重要的是“各司其职”，把自己分内的事做到位；也有人说，最重要的是“主动补位”，看到漏洞就顶上去。\n这引发了你怎样的联想和思考？请明确立场观点。", "suggestedTerms": ["一味迁就", "打破壁垒", "找到契合点"], "pathA": [{"label": "① 定前提 + 排主次", "bone": "🦴 1", "template": "在当下＿＿＿＿的团队环境里，我认为＿＿＿＿比＿＿＿＿更重要。"}, {"label": "② 搭两级台阶", "bone": "🦴 2", "template": "它先能解决＿＿＿＿的问题；更进一步，还能促成＿＿＿＿。"}, {"label": "③ 划边界 + 拿回来", "bone": "🦴 3", "template": "诚然，当遇到＿＿＿＿情况时，必须靠另一边；但大多数时候，＿＿＿＿仍是底盘。"}], "pathBPrompt": "把第 ③ 格（让步段）写成一段 100–150 字完整的话：先承认另一边在什么具体条件下不可缺，再用“但是”把自己的主立场拿回来。", "stuckHelp": [{"issue": "不知道选哪边", "hint": "随便选你更容易举出例子的一边。选“各司其职”可以想分工不清导致的互相推诿；选“主动补位”可以想突发状况下没人管事。只要排清主次，两边都能写好。"}, {"issue": "想不出“时代前提”", "hint": "想想你熟悉的场景：现在的班级活动、小组课题、社团分工，和一个人单干有什么区别？"}, {"issue": "让步段一写就滑成“两者都重要”", "hint": "用这个句式：“诚然，当＿＿＿＿（具体例外）时，不能只靠 A，必须守住 B；但把视野放回多数日常，A 依然是＿＿＿＿的前提。”"}], "halfStepContext": "下面以站“各司其职更重要”为例，同一立场，右边只比左边多走了半步：", "halfStepLeft": "诚然，主动补位也很重要，团队里不能太冷漠。但各司其职同样关键，所以两者缺一不可，要结合起来。", "halfStepRight": "诚然，遇上成员临时生病或突发意外时，不能死守分工袖手旁观，主动补位能及时打破壁垒、兜住局面。但把视线放回日常运转，如果每个人先守不住自己的责任田，靠别人一味迁就着天天补位，补得越多，整个团队越乱——所以多数情况下，各司其职才是合作能撑下去的底盘。", "halfStepQuestion": "右边比左边多做了哪一步？（留意“打破壁垒”和“一味迁就”这两个动词起了什么作用。）再看看你自己写的，更像左边还是右边？", "halfStepAnswer": "右边没有说“两者缺一不可”，而是把“主动补位”圈定在“临时突发意外”这个边界里，并用打破壁垒承认它的价值、用一味迁就点破无底线补位的弊端，把主立场稳稳拿了回来。这就是第 3 根骨头。"}, "step5": {"title": "这篇 59 分作文的毛病", "intro": "这篇得了 59 分，但读原文时你会看到一堆错别字，也会看到几处真正值得留意的写作问题。这里分清楚：", "flaws": [{"tag": "转写错字（非考生问题）", "title": "大量错字几乎可以确定是网页转写/识别错误", "detail": "原文里的「交往圈学」（圈子）、「错练复杂」（错综复杂）、「已所不欲」（己所不欲）、「彼山约」（彼此的）、「考虎问题」（考虑问题）、「互意互利」（互惠互利）、「枝机者」（投机者）、「时代生旋律」（主旋律）等，字形都很像光学识别出错。不要把这些当成“考场随便写错字也能拿 59 分”的理由。"}, {"tag": "官方评语指出", "title": "局部长句偏拗口", "detail": "官方评语提到，这篇“长句表达的稍显勉强”（比如第 5 段“但是……”后面一口气连了两个“是……”，中间定语塞得太满，读起来喘不过气）。平时写完长句，默读一遍，一口气念不完就拆成两句。"}, {"tag": "我们的看法", "title": "结尾略偏口号", "detail": "第 6 段“我们当主动……携手奔向共同的目标”比较像常见套话，前面五段已经把道理讲透了，结尾其实可以收得更朴素。（这一条是我们的看法，不是阅卷组评语。）"}, {"tag": "顺带避坑（同场 57 分 2 号卷）", "title": "不确定出处的托名名言，宁可不写", "detail": "2 号卷引用了网传托名康德的“我尊重一切独立的灵魂……”，在康德原著里查不到出处。相比之下，1 号卷用的“己所不欲，勿施于人”出自《论语·颜渊》，出处扎实（注意写对“己”字，别写成“已”）。"}]}, "step6": {"warmup": [{"plain": "现在的陌生人社区不像以前大家住一个村子那样互相熟悉了。", "hint": "用上“乡土社会”和“弱关系”", "answer": "现代社会早已从熟人往来的乡土社会，变成了背景各异的弱关系社会。"}, {"plain": "遇到原则问题时，不能总是顺着对方、放弃底线。", "hint": "换一个 4 字动词短语", "answer": "一味迁就"}], "day3": "有人说，好朋友之间最重要的是“坦诚直说”；也有人说，最重要的是“留有分寸”。请明确你的立场，列一个提纲。", "day7": "面对快速变化的时代，有人认为“守住定力”更关键，有人认为“顺势而变”更关键。请明确立场，谈谈你的思考。", "selfCheck": ["我有没有明确说出谁更重要，而不是写成“两者结合”？", "我有没有给自己的选择垫一个具体的现实前提，而不是空夸？", "我的让步段有没有按“诚然（例外）→ 但是（多数日常）→ 主立场”把主导权拿回来？", "我有没有顺手用对至少 1 个积累本里的概念或精准动词？"]}, "sourceMeta": [{"label": "作文原文、分数、官方评语", "detail": "来自搜狐教育转载的《2024 届广州一模官方解析与标杆作文全集》。这是地市模拟考的阅卷资料，不是高考。"}, {"label": "对照样本", "detail": "57 分 2 号卷、55 分 3 号卷和 52 分 4 号卷本文只用到了摘要和官方评语摘录，没有逐字引用全文。"}, {"label": "段落编号差异", "detail": "官方评语称辩证段为“第四段”，但转载原文中该段位于第 5 段，很可能是转载时把原第 2 段拆成了两段。"}, {"label": "“三根骨头”与积累本词卡", "detail": "是我们根据原文和评语整理出的读法与提炼，帮你理解文章思路并迁移到写作中；它不是阅卷标准，作者本人考场上也未必按这三步来想。"}]}, "sample_03": {"id": "sample_03", "number": 3, "categoryId": "cat_02", "title": "走出戏剧幕厅，触摸真实生活", "exam": "2026 届深圳一模", "badge": "1 号标杆卷 · 58/60（19+19+20）", "isTeacherDemo": false, "knives": ["刀 1 · 题眼限定词显微镜", "刀 2 · 概念切分（追问原因）", "刀 3 · 事实 → 价值升维"], "introNote": "最推荐新手首读的样板篇：附 5 个真实分数档（47 / 48 / 55 / 56 / 58）官方对照，一眼看懂高分和普通作文差在哪半步。", "scoreNav": [{"band": "40–45 分", "focus": "第一步 + 岔路① + 随手译", "reason": "最常见的问题是读题读偏、核心词被悄悄换掉，或被高阶词绊住读不透"}, {"band": "46–52 分", "focus": "岔路② + 岔路③ + 积累本", "reason": "常见问题是原因说得浅、后果推不到社会层面、动词表达偏平淡"}, {"band": "53 分以上", "focus": "岔路④ + 第五步", "reason": "差距多在后半段有没有翻出新价值、结尾收不收得住，以及避开标杆卷自带的小毛病"}], "step1": {"prompt": "许多人都偏爱“戏剧性的瞬间”。比如，虽然他们常常被告知，科学发现往往要经历无数人的殚精竭虑、接续努力，这一过程复杂而缓慢；但是他们更愿意相信：牛顿被苹果砸到脑袋而发现万有引力，阿基米德某次坐进浴缸时发现浮力定律……\n这种心理普遍存在于社会生活的各个领域，并对人们的认知与行动产生影响。\n以上材料引发了你怎样的联想和思考？请写一篇文章。", "promptGlossary": [{"term": "戏剧性的瞬间", "brief": "像演戏一样突然反转、充满偶然和看点的那一刻（对应后面“被苹果砸到”“坐进浴缸”）。"}, {"term": "殚精竭虑", "brief": "耗尽心思和精力，强调过程又苦又慢。"}], "thinkQuestions": ["圈出你觉得最关键的 2–3 个词。", "用一句话写下：“命题人其实在问我＿＿＿＿。”"], "switches": [{"keyword": "虽然……但是……", "explain": "人们被告知了真相（过程复杂缓慢），但是仍然选择相信苹果的故事。"}, {"keyword": "更愿意相信", "explain": "不是“不知道”，是“知道了也更愿意信另一个版本”。"}, {"keyword": "许多人", "explain": "不是“所有人”，写的时候别扩大成“人们总是……”。"}, {"keyword": "认知与行动", "explain": "题目已经提示你，这种心理有后果，可以往这两个方向想。"}], "realQuestion": "人为什么明知过程很慢，却还偏爱“一瞬间成功”的故事？这种偏爱会带来什么？", "pitfallIntro": "同一场考试里，有两篇不跑题、语言也通顺的作文，却停在了 47–48 分：", "pitfallQuote": "", "pitfalls": [{"label": "《一步登天不实际，脚踏实地方能成》", "score": "48 分", "summary": "把“偏爱戏剧性瞬间”悄悄换成了“想一步登天”", "detail": "题目说的是“相信什么样的故事”，作文写成了“想不想走捷径”，核心词被悄悄换了。原因也只说到“人都想偷懒”。"}, {"label": "《不只关注“瞬间”，用心享受过程》", "score": "47 分", "summary": "“享受”和材料里的“殚精竭虑、复杂而缓慢”感情色彩打架", "detail": "科研的过程很难说是“享受”。一个词的感情色彩用错，整篇的立场就软了。"}], "pitfallTakeaways": ["如果你第一反应是“成功靠不靠坚持”，别急着否定自己——这是最常见的第一反应，但容易停在 47–48 分。"], "bandTip": "写之前把你的中心句和题目里的原词放在一起对一遍。题目说“偏爱戏剧性的瞬间”，你的中心句里有没有被换成“走捷径”“一步登天”“急功近利”？换了，就往回改。"}, "step2": [{"id": "fork_1", "title": "岔路①：第一段，亮什么观点？", "leadIn": "", "question": "如果是你，开头会选哪个方向？", "options": [{"key": "A", "text": "成功没有捷径，不能指望一步登天"}, {"key": "B", "text": "不要只盯着高光时刻，要享受奋斗的过程"}, {"key": "C", "text": "人们偏爱精彩的“戏剧”，但真实生活靠的是枯燥而稳定的必然", "isAuthorChoice": true}], "paragraphs": [{"label": "原文第 1 段", "exact_quote": "相较于平常甚至无聊的事实，人们总是更倾向于相信被编造出的精彩“戏剧”。然而，真实生活并不总如大家期待的，充满戏剧性的偶然。我们应学会走出“戏剧”的幕厅，在枯燥却坚定的必然中把握生活的奥义。"}], "glossary": [{"term": "幕厅", "brief": "剧场里坐着看戏的大厅。这里用来比喻让人沉迷其中的虚构故事，呼应标题《走出戏剧幕厅》。", "collectable": false, "readOnlyTip": ""}], "analysis": "作者选的是 C。A 和 B 就是上面 48 分、47 分两篇的方向。（第一段也有一个小问题，放到第五步“这篇的毛病”里说。）", "microSteps": ["把具体故事提炼成一对词：没停在“苹果和浴缸”，而是提炼成“偶然” vs “必然”，搭好讨论框架", "主动承认“枯燥”：不硬夸过程多好玩，老实承认真实生活确实“平常甚至无聊”“枯燥”——为第 5 段翻折埋伏笔"], "bone": null}, {"id": "fork_2", "title": "岔路②：第二段，写什么？", "leadIn": "", "question": "开头说完“人们偏爱戏剧”，第二段你会怎么写？", "options": [{"key": "A", "text": "举几个例子说明戏剧性瞬间是假的（比如牛顿的苹果其实是传说）"}, {"key": "B", "text": "列举生活里的各种“戏剧性”现象：彩票暴富、短剧逆袭、一夜爆红……"}, {"key": "C", "text": "分析人们为什么偏爱戏剧性瞬间", "isAuthorChoice": true}], "paragraphs": [{"label": "原文第 2 段", "exact_quote": "人们对“戏剧性瞬间”的偏爱，指向人对更简单、更有趣地解释世界的追求，仿佛只要能够解构生活的严肃、复杂，就可以躲避困难、享受愉悦。比起相信万有引力理论发现之艰辛，人们更喜欢“苹果”与一瞬灵感，因为这可以将懒于努力等待灵光乍现合理化；比起探查网络传闻的真相，人们更偏好被编排出来吸引注意力的版本，因为这回应了人寻求精神刺激的天性。这种偏爱广泛存在，亦对人的认知和选择产生深远影响。"}], "glossary": [{"term": "解构", "brief": "把原本严肃、复杂的事拆碎，当成轻松热闹的段子来看。", "collectable": false, "readOnlyTip": "只看不背提醒：属于小众学术词，读懂意思即可，没吃透不建议往考场硬塞。"}, {"term": "合理化", "brief": "给原本理亏或偷懒的做法，找一个听着顺耳的理由。", "collectable": true, "cardId": "s03_v1", "readOnlyTip": ""}], "analysis": "作者选的是 C。同场 56 分卷选了 B（彩票、霸总短剧），但阅卷老师总评指出“成因分析的深刻性、社会影响剖析的充分度稍稍逊色”。现象列得多，不等于想得深。", "microSteps": ["原因①（给“不努力”找理由）：48 分卷只说到“人都想偷懒”；这篇多问一层——苹果故事把偷懒“合理化”了", "原因②（人天生想要刺激）：剪裁加工过的版本比平淡真相更好看，打开了更广的心理动因", "两组“比起……人们更喜欢……”悄悄完成转场：第一组扣题干“牛顿苹果”，第二组跨到“网络传闻”，给第 4 段互联网流量埋伏笔"], "bone": {"index": 1, "knife": "刀 1 + 刀 2", "text": "读出“明知道还偏爱”，把题目从“要不要坚持”变成“为什么偏爱”；再对“偷懒”这种大词追问一层：这种故事怎么把偷懒合理化了？"}}, {"id": "fork_3", "title": "岔路③：有了两个原因，第三、四段怎么安排？", "leadIn": "", "question": "你会怎么安排接下来两段？", "options": [{"key": "A", "text": "第 3 段写“对认知的影响”，第 4 段写“对行动的影响”（正好对应题目里的“认知与行动”）"}, {"key": "B", "text": "让第 2 段的两个原因各自往下推出一个后果，而且第二个后果从个人推到社会", "isAuthorChoice": true}], "paragraphs": [{"label": "原文第 3 段", "exact_quote": "如果在潜意识中，偶然灵感带来成功的逻辑占了上风，那么人们易于受其迷惑，选择性忽略了生活简洁而必然的定律：唯有踏实付出，方能收获成果。人们看见了厚积薄发的成功结果，却没有看见日积月累、潜心伏首。于是，在面临标志着枯燥、艰辛的路径时更容易选择退缩和半途而废，因为他们忘记了生活的真实本非戏剧，有趣并不是常态，生活要求我们从漫长的艰苦努力中发掘美好。"}, {"label": "原文第 4 段", "exact_quote": "而如果总是习惯于刺激和有趣，人们就会无法忍受虚假的趣味和真实的普通之间的落差，从而沉溺于他人蓄意制造的虚假。被称为“中国最后的原始部族”的翁丁人本来生活平和有序，却被追逐流量者扭曲历史文化，编造出猎奇怪诞的传统，而网民对此的青睐进一步将虚假故事贴成了翁丁的标签。互联网“流量为王”的逻辑下，这样的指鹿为马层出不穷。注意力不断被争夺的我们亦当思考，脱离真相的戏剧性，难道值得追捧吗？在一次次真相与流量的对撞中，我们的错误选择是否使整个社会陷于后真相困境？"}], "glossary": [{"term": "潜意识", "brief": "自己平时没察觉，却悄悄左右判断的念头。", "collectable": false, "readOnlyTip": ""}, {"term": "选择性忽略", "brief": "不是看不见，而是下意识把不想看的那部分自动过滤掉。", "collectable": true, "cardId": "s03_v2", "readOnlyTip": ""}, {"term": "翁丁人", "brief": "云南沧源一个佤族原始村落的居民，曾因网红打卡、猎奇传播引发争议。", "collectable": false, "readOnlyTip": ""}, {"term": "扭曲", "brief": "把原本的样子拧歪。", "collectable": true, "cardId": "s03_v3", "readOnlyTip": ""}, {"term": "流量为王", "brief": "平台和博主把点击量、关注度当成最高标准，能引围观就推，不管真假。", "collectable": false, "readOnlyTip": ""}, {"term": "后真相困境", "brief": "情绪和精彩故事压过了客观事实，大家越来越分不清真假。", "collectable": true, "cardId": "s03_c1", "readOnlyTip": ""}], "analysis": "作者选的是 B：原因①（给不努力找理由）→ 第 3 段个人后果；原因②（天生想要刺激）→ 第 4 段社会后果。同场 55 分卷按 A 切成“认知/行动”两块，互不勾连。", "microSteps": ["第 3 段内 3 小步（把“认知”和“行动”扣在一起）：潜意识信了“靠灵感” → 选择性忽略长期付出（想歪了）→ 一遇枯燥就退缩半途而废（走偏了）", "第 4 段内 4 小步（从“刷手机”推到“整个社会”）：忍不了真实平淡 → 博主迎合胃口扭曲翁丁古寨 → 网民爱看把假故事贴成标签 → 流量压过真相，社会滑向“后真相困境”"], "bone": {"index": 2, "knife": "刀 2 · 概念切分", "text": "每个原因各推出一个后果，前后一一对应；段内按“想法变歪 → 行为变偏 / 群体合谋”一层层推，把第二个后果从个人推到社会。"}}, {"id": "fork_4", "title": "岔路④：批评完了，怎么收？", "leadIn": "前四段一直在说“偏爱戏剧不好”。", "question": "第 5 段，你会写什么？", "options": [{"key": "A", "text": "号召大家：所以我们要脚踏实地、拒绝诱惑"}, {"key": "B", "text": "补一句：当然，戏剧性瞬间也不是完全没有价值"}, {"key": "C", "text": "回答一个更难的问题：既然真实生活这么枯燥，它凭什么值得过？", "isAuthorChoice": true}], "paragraphs": [{"label": "原文第 5 段", "exact_quote": "正如尼采所言，生活的本质就是了解其痛苦却仍选择热爱。我们拨开迷雾，走出戏厅的五光十色之后，才能看清生活的必然，困难永在，障碍始终横于前路，而翻越障碍不能只靠一瞬间。但这真相并不昭示苦难，而是指向一套公平的奖惩机制，即在不断的奋斗、挑战、跌倒、重来中，我们会收获能力的淬炼、精神的成长。只有保持独立思考和对真相的不懈追寻，我们才是脚踏实地的生活者，能够不为人所惑，把握自我主体性。"}, {"label": "原文第 6 段", "exact_quote": "且让我们放下对简单有趣的戏剧偶然的偏爱，用双眼凝视生活本真，用双手触摸生命纹路。因为知其本质，所以更具勇气，在泥泞中跋涉，仍然步履不停。"}], "glossary": [{"term": "奖惩机制", "brief": "一套清楚的规则——付出就给回报，偷懒就得承担代价。", "collectable": false, "readOnlyTip": ""}, {"term": "淬炼", "brief": "原指打铁时把烧红的铁放进冷水里让它变硬，这里指在困难中把能力磨得更结实。", "collectable": false, "readOnlyTip": ""}, {"term": "自我主体性", "brief": "不被热搜、流量和别人编好的剧本牵着走，能自己判断、自己做选择。", "collectable": true, "cardId": "s03_c2", "readOnlyTip": ""}], "analysis": "作者选的是 C。B 是同场 55 分卷在最后一段“为了辩证而辩证”的做法；A 不算错，但说服不了人。第 1 段主动承认的“枯燥”，到这里被重新解释成了“公平的代价”。", "microSteps": ["翻折句式“并不……而是指向……”：先挡掉读者最怕听到的词（“苦难”），再换成读者愿意接受的词（“公平的奖惩机制”）", "给出正面理由：不是“你应该吃苦”，而是“真实的路虽然慢，但它不骗人——付出多少，能力就长多少”"], "bone": {"index": 3, "knife": "刀 3 · 事实 → 价值升维", "text": "批评完以后，用“并不……而是指向……”回答“真实生活凭什么值得过”——把“真实 = 苦”重新解释成“真实 = 公平”。"}}], "step3": {"xrayTitle": "X 光回看——你刚才拼出来的整篇骨架", "xrayRows": [{"para": "第 1 段", "summary": "把“戏剧/努力”提炼成“偶然 vs 必然”，主动承认真实生活枯燥", "bone": "—"}, {"para": "第 2 段", "summary": "挖出两层原因：① 把不努力合理化 ② 天生想要刺激（前接题干，后埋互联网伏笔）", "bone": "🦴 1"}, {"para": "第 3 段", "summary": "原因①的后果：信灵感 → 选择性忽略过程 → 遇枯燥退缩（个人）", "bone": "🦴 2"}, {"para": "第 4 段", "summary": "原因②的后果：忍不了平淡 → 博主扭曲编造 + 网民贴标签 → 社会后真相困境（社会）", "bone": "🦴 2"}, {"para": "第 5 段", "summary": "价值翻折：真实生活并不只是苦难，而是一套公平的奖惩机制", "bone": "🦴 3"}, {"para": "第 6 段", "summary": "收束：走出幕厅，凝视真实", "bone": "—"}], "compareTitle": "同一道题，五个分数，差在哪一步", "compareHeaders": ["分数", "做到了", "没做到"], "compareRows": [["47 分", "不跑题", "关键词色彩用错（“享受”配“殚精竭虑”）"], ["48 分", "不跑题", "核心概念被换成“一步登天”；原因只说到“偷懒”"], ["55 分", "有亮眼的句子和转折", "认知 / 行动两块互不相连；辩证放到最后才补"], ["56 分", "例子新鲜、现象丰富", "原因挖得不够深，社会影响说得不透，结尾偏口号"], ["58 分", "三根骨头都有，段内推演完整", "也有毛病，见第五步"]]}, "notebook": {"intro": "不用全背。下面只挑出考场上换到别的题也能用的词；勾选后带进第四步“动手练”，马上用掉 1 个，用过才算真正收进手里。", "readOnlyReminder": "原文第 2 段的「解构」属于小众学术词，读懂意思即可，考场没完全吃透时不建议硬塞，以免显得装腔。", "concepts": [{"id": "s03_c1", "term": "后真相困境", "matchKeywords": ["后真相困境", "后真相"], "plain": "情绪和好听的故事压过了事实，大家分不清真假", "scenarios": "短视频、热搜反转、AI 造假、网红营销、舆论偏见", "pitfall": "别只甩词；前面要先写出“情绪/流量怎么盖过事实”"}, {"id": "s03_c2", "term": "自我主体性", "matchKeywords": ["自我主体性", "主体性"], "plain": "不被流量、算法或他人标准牵着走，自己能做判断", "scenarios": "刷手机上瘾、AI 代写、盲目跟风、自我成长", "pitfall": "用在结尾立意很稳，别空喊，前面要交代“怎么独立思考”"}], "verbs": [{"id": "s03_v1", "term": "将……合理化", "matchKeywords": ["合理化"], "plain": "给原本理亏或偷懒的做法找顺耳理由", "before": "让人觉得不努力也没关系", "after": "将懒于努力合理化", "example": "各种“暴富神话”，常常把人对捷径的幻想合理化。"}, {"id": "s03_v2", "term": "选择性忽略", "matchKeywords": ["选择性忽略"], "plain": "不是没看见，而是下意识把不想看的过滤掉", "before": "只看成功不看过程", "after": "选择性忽略了漫长的付出", "example": "面对复杂争论时，我们很容易选择性忽略不支持自己立场的证据。"}, {"id": "s03_v3", "term": "扭曲 + 贴成标签", "matchKeywords": ["扭曲", "贴成标签", "贴上标签", "标签"], "plain": "把原本的样子拧歪，再固定成唯一印象", "before": "把古寨乱改了一通让大家都信了", "after": "扭曲历史文化，将虚假故事贴成标签", "example": "几秒钟的恶意剪辑，就可能扭曲一个普通人的真实处境，给他贴上洗不掉的标签。"}]}, "step4": {"practicePrompt": "很多人爱看“逆袭”故事。虽然大家都知道，成绩的提高往往靠长期一点一点地积累，但是更愿意相信：“某个同学突然开窍，一个月冲进年级前十。”这种心理在学习、工作、创业等领域都很常见。\n以上材料引发了你怎样的联想和思考？", "suggestedTerms": ["合理化", "选择性忽略", "后真相困境"], "pathA": [{"label": "① 题眼", "bone": "🦴 1", "template": "人们不是不知道＿＿＿＿，而是明知＿＿＿＿，却更愿意相信＿＿＿＿。"}, {"label": "② 原因 → 后果", "bone": "🦴 2", "template": "原因＿＿＿＿，会让个人＿＿＿＿；原因＿＿＿＿，放大到社会会＿＿＿＿。"}, {"label": "③ 翻过来", "bone": "🦴 3", "template": "一点点积累并不只是辛苦，它其实指向＿＿＿＿。"}], "pathBPrompt": "把三格合成一段 100–150 字的话。不求完整，能把“为什么偏爱 → 后果”说通就行。", "stuckHelp": [{"issue": "想不出原因", "hint": "二选一：人们爱看逆袭故事，更像是因为 (a) 它把“我现在还没努力”合理化了，还是 (b) 它比“每天刷题”有看头？两个都选也行，那就是两个原因。"}, {"issue": "没有例子", "hint": "不用找名人。你身边有没有“等开窍”的同学，或者你自己有没有过“等状态来了再学”的时候？"}, {"issue": "原因和后果连不上", "hint": "用这个句式：“如果在潜意识里＿＿＿＿占了上风，那么＿＿＿＿；于是＿＿＿＿。”"}], "halfStepContext": "下面是同一个立场的两句话，右边只比左边多走了半步：", "halfStepLeft": "人们喜欢逆袭故事是因为想走捷径，只看结果不看过程，这是不对的。", "halfStepRight": "人们偏爱逆袭故事，是因为它能将“现在还没开始努力”的拖延合理化——反正开窍总会来。一旦这种念头占了上风，人就会选择性忽略日复一日的错题整理，把每天的积累当成等待奇迹前的无聊过场，半途而废也就不奇怪了。", "halfStepQuestion": "右边比左边多做了哪一步？（留意“合理化”和“选择性忽略”两个动词起了什么作用。）再看看你自己写的，更像左边还是右边？", "halfStepAnswer": "右边做对了两件事——① 把“想走捷径”拆成了具体心理并推出后果；② 用合理化和选择性忽略替换了松散的“想走捷径、只看结果不看过程”，判断一下子变紧了。"}, "step5": {"title": "这篇 58 分作文的毛病", "intro": "阅卷组给 58 分，不是因为它没有毛病，而是因为三根骨头都立住了。学它的结构和动词，别照搬它的全部句子。", "flaws": [{"tag": "考场硬伤提醒", "title": "名言出处有误", "detail": "第 5 段“正如尼采所言，生活的本质就是了解其痛苦却仍选择热爱”——查不到尼采有这句话，更像网传的罗曼·罗兰《米开朗琪罗传》名言。考场建议：记不准出处，就不要署名，用自己的话说出意思即可。"}, {"tag": "审题范围偏差", "title": "第 1 段说得太满", "detail": "题目说“许多人”，作文写成“人们总是更倾向于”；题目说“更愿意相信”，作文写成“相信被编造出的”——牛顿的苹果更多是被简化、传说化，说成“编造”重了一些。"}, {"tag": "我们的看法", "title": "结尾仍有口号的影子", "detail": "“且让我们放下……”是号召式写法。阅卷总评批评 56 分卷“结尾偏口号”，这篇的结尾其实也有类似倾向，只是前面论证扎实，撑住了。（这一条是我们的看法，不是阅卷组评语。）"}]}, "step6": {"warmup": [{"plain": "很多人刷视频时只愿意看自己认同的那一面，把反面证据都当没看见。", "hint": "换一个 5 字动词短语", "answer": "选择性忽略"}, {"plain": "情绪盖过了事实，大家跟着热搜反转，越来越分不清真假。", "hint": "换一个 5 字概念词", "answer": "后真相困境"}], "day3": "比起读完一本讲清道理的书，很多人更愿意转发“一句话改变人生”的短视频。对此你怎么看？", "day7": "有人说：“简单的解释，往往比正确的解释传播得更快。”谈谈你的思考。", "selfCheck": ["我有没有读出题目里“明知还偏爱”这类转折？", "我的每个后果，能不能指出它是从哪个原因推出来的，且段内有清楚的小台阶？", "批评完之后，我有没有用“并不……而是指向……”回答“正确的做法凭什么值得”？", "我有没有顺手用对至少 1 个积累本里的精准动词或高频概念（不硬塞、用得自然）？"]}, "sourceMeta": [{"label": "作文原文、分数、评语", "detail": "来自搜狐教育转载的《2026 深圳一模作文导写与五档范文》，以及深语老葛、宝安区教科院刘仕坚老师的点评。这是地市模拟考的阅卷资料，不是高考。"}, {"label": "47、48、55、56 分卷", "detail": "本文只用到了这几篇的评语和要点摘要，没有逐字引用全文。"}, {"label": "“三根骨头”与积累本词卡", "detail": "是我们根据原文和评语整理出的读法与提炼，帮你理解思路并迁移到写作中；它不是阅卷标准，作者本人考场上也未必按这三步来想。"}]}, "sample_18": {"id": "sample_18", "number": 18, "categoryId": "cat_05", "title": "为理性赋以人性之光", "exam": "2026 全国新高考Ⅰ卷", "badge": "《语文月刊》58+ 范文 · 纯议论文同题对照", "isTeacherDemo": false, "knives": ["刀 1 · 题眼限定词显微镜", "刀 2 · 概念切分（劈开“理性”两面）", "刀 3 · 事实 → 价值升维"], "introNote": "与 60 分议论性散文（样本 1）同题对照：回答很多同学最关心的问题——遇到带 4 个“你”的成长题，坚持写纯议论文怎么拿 58+ 高分？又差哪半步到 60 分？", "scoreNav": [{"band": "40–45 分", "focus": "第一步 + 岔路① + 随手译", "reason": "遇“词语理解变化”题，坚持写议论文最容易写成静态科普（“理性很重要”），漏掉“变化过程”"}, {"band": "46–52 分", "focus": "岔路② + 岔路③ + 积累本", "reason": "重点学怎么把“初识 → 再品 → 深思”变成认知三阶跳，用“工具理性 vs 价值理性”把一个词劈开"}, {"band": "53 分以上", "focus": "岔路④ + 第五步", "reason": "重点对照样本 1（60 分）：看懂纯议论文怎么补进个人体验、怎么避开呼吁式口号尾冲满分"}], "step1": {"prompt": "词语是表达思想情感的载体，也是展现社会生活变化的窗口。当前，世界之变、时代之变、历史之变正以前所未有的方式展开。青年是常为新的，在你的成长过程中，你对哪一个词语的理解发生了变化？这变化有你成长的印记，对你有特殊的意义……\n以上材料引发了你怎样的联想和思考？请写一篇文章。", "promptGlossary": [], "thinkQuestions": ["如果你决定写纯议论文，选一个抽象词（比如“理性”“自由”“成功”“公平”），怎么在三段主体里写出“理解发生了变化”？", "用一句话写下：“过去我以为这个词只是＿＿＿＿；后来我发现它还应该包含＿＿＿＿。”"], "switches": [{"keyword": "4 个“你” + 成长的印记", "explain": "不能站在外面替别人讲道理，必须把“我”的真实生活切片嵌进去。"}, {"keyword": "理解发生了变化", "explain": "纯议论文没有长篇故事，必须靠清晰的时间/认知推进路标（初识 → 再品 → 深思），让词义真正裂变升级。"}, {"keyword": "世界之变、时代之变", "explain": "个人体悟不能停在私事里，最后要接回今天的时代现场（如国际冲突、AI 发展）。"}], "realQuestion": "在时代变化中，你对某个核心词语的理解经历了怎样的动态升级？它为什么对你个人有特殊意义？", "pitfallIntro": "纯议论文写“四个你”成长题，最常见的两种踩坑写法：", "pitfallQuote": "", "pitfalls": [{"label": "静态话题作文写法", "score": "常见失分", "summary": "通篇写“理性很重要：① 让人冷静；② 推动科学；③ 保持理性”", "detail": "写成了静态的“话题作文”，既没有“理解前后的变化”，也没有“我”的成长印记。"}, {"label": "第三人称时事评论写法", "score": "常见失分", "summary": "写了“初识—再品—深思”外壳，但全篇只有启蒙运动、秦始皇、国际新闻，半句没提自己", "detail": "沦为第三人称时评，和题目里 4 个“你”脱节，像站在外面替别人讲道理。"}], "pitfallTakeaways": ["纯议论文完全可以拿 58+ 高分，关键是做到两件事：有清晰的认知升级阶梯 + 嵌入真实的高中生生活切片。"], "bandTip": "写成长变化类纯议论文，先给三个主体段安上推进路标（初识：我曾以为它是 A → 再品：遇到某事发现 A 不够 → 深思：原来它还必须有 B），再强迫自己至少嵌入 1 个真实的高中生家庭/校园场景。"}, "step2": [{"id": "fork_1", "title": "岔路①：第一、二段，选了“理性”一词，怎么起笔、怎么写“旧理解”？", "leadIn": "", "question": "开头亮完观点后，第 2 段写“初识理性（旧理解）”，你会怎么写？", "options": [{"key": "A", "text": "直接把“旧理解”贬成大错特错：“小时候我很无知，以为理性就是冷酷无情。”"}, {"key": "B", "text": "开头用“绝非只是……而是……”定总调；第 2 段老老实实肯定“初识理性”的合理之处——客观冷静、破除陋习、面对热搜不盲从", "isAuthorChoice": true}, {"key": "C", "text": "先抄一段词典里对“理性”的哲学定义"}], "paragraphs": [{"label": "原文第 1 段", "exact_quote": "自启蒙运动以来，“理性”就在现代思想宝库中占有重要一席。它代表着人内心的客观冷静、利弊取舍，堪称社会与科学不断向前的动能。在我看来，理性绝非只是趋利避害的冰冷演算，而是根植人性温情，兼具人间清醒的思考与担当。"}, {"label": "原文第 2 段", "exact_quote": "初识理性，我曾将其视作现代生活的评判标尺。理性是人区分于动物，依托客观事实分辨是非的能力。依托理性的力量，缠足陋习、君主世袭、封建礼教等先后退出历史舞台：面对矛盾冲突，人们也不再一味被情绪裹挟，而能依托事实冷静分析。依靠理性，我们能够辨别互联网舆论场中哪怕一边倒的不实言论；在情绪上头时，我们经常会被劝“理性点”，以便作出更周全的决策……长久以来，理性让我们养成了重科学、看事实、权衡利弊后再做抉择的习惯，我们也常以是否理性来评判社会事件是否合理、“科学”。"}], "glossary": [{"term": "启蒙运动", "brief": "17–18 世纪欧洲兴起的思想解放运动，高举“理性与科学”反对盲从与迷信。", "collectable": false, "readOnlyTip": "只看不背提醒：属于历史背景定位，写个人成长题不必强行从欧洲历史起笔。"}, {"term": "趋利避害的冰冷演算", "brief": "凡事只按划不划算、赚不赚钱、有没有风险来做数学题一样的冷冰冰计算。", "collectable": false, "readOnlyTip": ""}], "analysis": "作者选的是 B。注意这一步和样本 1 暗合的共同规律：绝不把“旧理解”写成愚蠢的错！正因为旧理解本来就很合理，下一段发现它的局限时，转折才更有冲击力。", "microSteps": ["第 1 段总领：用“绝非只是……而是……”提前埋下全篇升级方向", "第 2 段认真托底：从历史破陋习到今天辨别互联网不实言论，给足旧理解的分量"], "bone": {"index": 1, "knife": "刀 1 · 题眼限定词显微镜", "text": "纯议论文写“理解变化”，先用“初识 → 再品 → 深思”搭出动态阶梯，并在第一阶认真承认旧理解的合理分量，不把过去的自己简单贬成无知。"}}, {"id": "fork_2", "title": "岔路②：第三段，怎么发现“旧理解”失灵了、怎么劈开“理性”？", "leadIn": "第 2 段把“看事实、算利弊”夸得这么好，第 3 段怎么转折？", "question": "你会怎么拆穿“只算利弊的理性”的局限？", "options": [{"key": "A", "text": "泛泛说：“有时候人不能太理性，还是要讲一点感情的。”"}, {"key": "B", "text": "摆出三个让“算利弊”失灵的现场（秦亡六国 / 放假不回家父母暗自神伤 / 修高原铁路），顺势把“理性”劈成“工具理性 vs 价值理性”", "isAuthorChoice": true}, {"key": "C", "text": "批评资本家太理性、太冷血"}], "paragraphs": [{"label": "原文第 3 段", "exact_quote": "再品理性，我才察觉理性之局限。有人或问：如果理性只是依托客观事实判断对错，那世间是否存在并行成立的多个事实?又是否有比得失更为珍贵的事物?答案是肯定的。秦亡六国的原因是“六国破灭，弊在赂秦”，还是“当时之士虑疏见浅，未识天下之势”?二者各执其理，难以简单判定谁更具理性；与父母争执时，我们用一套有理有据的说辞阐述“放假不回家好处更大”，却不明白他们为何暗自神伤。放眼国家层面，以经济发展为要的政府为何要花大量财力修建通往人烟稀少高原的铁路?一般意义的理性计算显然失效了。之所以出现认知偏差，是因为我们割裂了理性的完整内涵：理性既有利弊测算的工具理性，也有人性温情的价值理性。节省成本放假不回家是工具理性，回家陪伴父母则是价值理性。修铁路促经济发展是工具理性，修高原铁路保边疆民生则是价值理性。理性的价值，不仅在于利弊的大小，更在于始终留存的人性温度。"}], "glossary": [{"term": "并行成立的多个事实", "brief": "复杂事情不止一种合理角度，不同角度各有各的道理，没法像数学题一样算出唯一解。", "collectable": true, "cardId": "s18_c1", "readOnlyTip": ""}, {"term": "割裂", "brief": "把本来是一体的两面生生切开、只认其中一面。", "collectable": true, "cardId": "s18_v1", "readOnlyTip": ""}, {"term": "工具理性", "brief": "只管“算利弊、省成本、高效率”的理性。", "collectable": false, "readOnlyTip": ""}, {"term": "价值理性", "brief": "守住“爱、尊严、民生与人性温度”的理性。", "collectable": false, "readOnlyTip": ""}], "analysis": "作者选的是 B！这是整篇文章最精彩的一段：用三层失灵现场逼出问题，再一刀劈开概念，紧接着两两对照落地，抽象哲学词马上人人看得懂。", "microSteps": ["三层例子由史入己再入国：秦亡六国（历史多解）→ 放假不回家父母暗自神伤（高中生最戳心的真实切片）→ 修高原铁路（国家民生）", "一刀劈开核心词：点破偏差是因为“割裂了理性的完整内涵”——劈成工具理性 vs 价值理性", "两两对照落地：把个人回家与高原铁路立刻填进两个框里对照"], "bone": {"index": 2, "knife": "刀 2 · 概念切分", "text": "用“历史 + 个人生活 + 国家决策”三组失灵现场，逼出单一概念的局限，顺势一刀劈开它的两重内涵（工具理性 vs 价值理性），让词义完成真正的认知裂变。"}}, {"id": "fork_3", "title": "岔路③：第四段，确立“新理解”后，怎么接回“世界之变、时代之变”？", "leadIn": "题干第二句交代了“世界之变、时代之变、历史之变”。第 3 段拆完两面，第 4 段要给出完整的新理解并接住当下。", "question": "第 4 段你会怎么写“深思理性”？", "options": [{"key": "A", "text": "再重复举两个感人的亲情故事，证明人性温暖很重要"}, {"key": "B", "text": "确立“人性是理性的底色”，瞄准国际战争与“鼓吹 AI 取代一切”两个当代病症，落到“善用工具理性、更用价值理性关照人的尊严”", "isAuthorChoice": true}, {"key": "C", "text": "建议学校多开心理健康和哲学课"}], "paragraphs": [{"label": "原文第 4 段", "exact_quote": "深思理性的真谛，我终明白人性是理性的底色。完整的理性既要保有独立思考、客观求实的能力，更要坚守人性正义。当今世界某些国家出于私利挑动战争、涂炭生灵，可谓理性的泯灭；人工智能迅速发展的当下，有些人鼓吹AI取代一切，同样是理性的异化。我们既要善用工具理性计算利弊得失，更要用价值理性关照人的情感、尊严。这样才能发挥理性最大作用，带领我们实现最终目标：一个理智、温暖、和平、对话的美好世界。"}], "glossary": [{"term": "泯灭", "brief": "原本该有的良知与底线完全消失磨灭。", "collectable": false, "readOnlyTip": ""}, {"term": "理性的异化", "brief": "本该服务于人的理性与科技，脱离了人性底线后，反过来压迫或试图取代人。", "collectable": true, "cardId": "s18_c2", "readOnlyTip": ""}, {"term": "关照", "brief": "温柔而清醒地看见、照顾到人的情感与尊严。", "collectable": true, "cardId": "s18_v2", "readOnlyTip": ""}], "analysis": "作者选的是 B。不踩死工具理性，而是用“既要善用……更要用……关照……”划出主次分明的关系（和样本 2 一样不走极端）。", "microSteps": ["先立新结论：人性是理性的底色", "反面直指当代两处真阴影：私利战争 + 鼓吹 AI 取代一切", "正面排定主次：善用工具理性算利弊，更用价值理性关照人的情感与尊严"], "bone": null}, {"id": "fork_4", "title": "岔路④：第五段，怎么收束全文？", "leadIn": "最后一段，看看这位考生怎么收尾，同时对比一下样本 1 的 50 字私人确认式结尾。", "question": "你会怎么收束这篇纯议论文？", "options": [{"key": "A", "text": "青年视角回扣标题《为理性赋以人性之光》，发出共同呼吁（作者实际写法）", "isAuthorChoice": true}, {"key": "B", "text": "收回到“我”的私人确认：“从那以后，每当我算计得失时，总会问自己……”（冲 60 分的进阶思路）"}], "paragraphs": [{"label": "原文第 5 段", "exact_quote": "身为新时代青年，我们在接受“理性”教育的时候，始终应当谨记：理性从来不是凌驾于人性之上的冰冷标尺，而是包裹着人性温度、懂得换位思考的清醒与担当。唯有为理性赋以人性之光，我们的思考与抉择，才兼具分寸与温度。"}], "glossary": [{"term": "凌驾于人性之上", "brief": "高高在上地压住、盖过人性。", "collectable": false, "readOnlyTip": ""}, {"term": "赋以", "brief": "主动把原本没有的东西注入进去（呼应标题：理性本身冰冷，需要人主动给它注入人性温度）。", "collectable": true, "cardId": "s18_v3", "readOnlyTip": ""}], "analysis": "作者选的是 A：点题严密、回扣标题非常工整，稳拿 58+。但对照样本 1 的“是我在场的证明”，这里“身为新时代青年，我们应当谨记……”显得偏群体呼吁，第五步会细拆这个 58 → 60 的分水岭。", "microSteps": ["用“从来不是……而是……”再次收束核心定义", "末句原词回扣标题《为理性赋以人性之光》"], "bone": {"index": 3, "knife": "刀 3 · 事实 → 价值升维", "text": "把新理解定锚在“人性是理性的底色”上，瞄准国际冲突与 AI 替代两个当代议题完成时代呼应，确立“善用工具、更守价值”的主次秩序。"}}], "step3": {"xrayTitle": "X 光回看——同题双解对照（58+ 纯议论文 vs 60 分议论性散文）", "xrayRows": [{"para": "第 1 段", "summary": "定位“理性”，用“绝非只是……而是……”亮明主旨", "bone": "—"}, {"para": "第 2 段", "summary": "初识理性（旧理解）：肯定客观冷静、辨别真假与权衡利弊的价值", "bone": "🦴 1"}, {"para": "第 3 段", "summary": "再品理性（认知裂变）：秦亡六国 / 放假不回家 / 高原铁路 → 劈开工具理性与价值理性", "bone": "🦴 2"}, {"para": "第 4 段", "summary": "深思理性（新理解 + 时代）：人性是底色，直指战争与 AI 取代一切的理性异化", "bone": "🦴 3"}, {"para": "第 5 段", "summary": "青年视角回扣标题《为理性赋以人性之光》收束", "bone": "🦴 3"}], "compareTitle": "同一道 2026 全国一卷，两篇顶尖范文对照", "compareHeaders": ["对比维度", "样本 1《我的心，略大于这个世界》（60 分）", "样本 18《为理性赋以人性之光》（58+ 分）"], "compareRows": [["文体路线", "议论性散文", "纯正思辨议论文"], ["“四个你”怎么落", "每一段都有“我”的真实坐标（频繁搬家、读史、做团支书）", "只有第 3 段“放假不回家”简短几行是个人体验，其余偏宏观例证"], ["胜在什么", "个人体温贯穿全篇，结尾 50 字私人确认余韵极强", "概念切分犀利（工具/价值理性），“初识—再品—深思”骨架好迁移"], ["给学生的启示", "擅长写个人细节的同学学样本 1", "擅长议论文的同学学本篇骨架，再把每段补进一点真实个人体验，就能冲满分"]]}, "notebook": {"intro": "这篇的词特别适合写“科技与人文、理性与情感、效率与温度、AI 时代人的位置”等高频考题。勾选后带进第四步“动手练”，马上用掉 1 个。", "readOnlyReminder": "原文开头的「启蒙运动」属于历史背景定位，平时写个人成长类议论文不必强行从欧洲历史起笔，直接从自己身边的一个真实片段起笔反而更自然。", "concepts": [{"id": "s18_c1", "term": "多事实并行", "matchKeywords": ["多事实并行", "并行成立"], "plain": "复杂问题往往同时存在好几个各有道理的侧面，没法像算术题一样用单一标准定死对错", "scenarios": "理性与偏见、换位思考、公共争议、历史评价", "pitfall": "用来反驳“非黑即白、觉得自己掌握唯一真理”特别好用"}, {"id": "s18_c2", "term": "理性的异化", "matchKeywords": ["理性的异化", "异化"], "plain": "本该造福人的理性计算或科技进步，一旦丢掉人性底线，反过来变成伤害或取代人的冷冰冰力量", "scenarios": "人工智能取代人类、算法压榨外卖员、唯分数/唯效率论", "pitfall": "用之前先点出它丢掉了什么（如情感、尊严、公平）"}], "verbs": [{"id": "s18_v1", "term": "割裂", "matchKeywords": ["割裂"], "plain": "把本来完整相连的两面硬生生劈断，只看一面", "before": "把理性和感情分开了、只看一半", "after": "因为我们割裂了理性的完整内涵", "example": "把速度与质量强行割裂开来，往往只能换来返工与焦虑。"}, {"id": "s18_v2", "term": "关照", "matchKeywords": ["关照"], "plain": "温柔、清醒地看见并顾及人的真实处境与尊严", "before": "要多关心普通人的感受和想法", "after": "更要用价值理性关照人的情感、尊严", "example": "真正有温度的城市更新，懂得在追求现代化的同时关照老街坊的生活习惯。"}, {"id": "s18_v3", "term": "赋以（温度 / 意义）", "matchKeywords": ["赋以"], "plain": "主动把原本冰冷或抽象的东西注入人的温度和价值", "before": "让冰冷的理性变得有人情味", "after": "唯有为理性赋以人性之光", "example": "机器可以生成工整的段落，却只有亲身经历过悲欢的人，才能为文字赋以真实的体温。"}]}, "step4": {"practicePrompt": "在你的成长过程中，你对“效率”（或“成熟”“独立”）这个词语的理解发生了怎样的变化？请用纯议论文的“初识 → 再品 → 深思”骨架写一段核心推演，并嵌入 1 个你自己的真实生活切片。", "suggestedTerms": ["割裂", "关照", "赋以", "理性的异化"], "pathA": [{"label": "① 初识（先肯定旧理解）", "bone": "🦴 1", "template": "初识“效率”，我曾把它视作＿＿＿＿的标尺，它的确帮我＿＿＿＿。"}, {"label": "② 再品（嵌个人切片 + 劈开概念）", "bone": "🦴 2", "template": "直到那次＿＿＿＿（真实小事），我才发现只算快慢其实是割裂了效率的完整内涵——它既有＿＿＿＿，也该关照＿＿＿＿。"}, {"label": "③ 深思（落回时代 + 私人收尾）", "bone": "🦴 3", "template": "如今在 AI 追求秒级产出的时代，我更明白：＿＿＿＿；对我而言，往后面对选择时，我会＿＿＿＿。"}], "pathBPrompt": "把第 ② 格（“再品”转折段）扩写成 100–150 字：故意补强原范文的短板——用你自己亲身遇到过的一次具体小事，自然引出概念的两面，而不是凭空跳出理论名词。", "stuckHelp": [{"issue": "想不出“效率失灵”的个人小事", "hint": "二选一：想想 (a) 你为了省时间用 2 倍速看剧、扫 3 分钟解说代替读原著，看完却什么都没记住；还是 (b) 你嫌爸妈说话慢、急着给他们算最优方案，却没听出他们其实只是想跟你多聊两句？"}, {"issue": "不会从个人小事过渡到劈开概念", "hint": "用这个句式：“那一刻，我才察觉旧理解的局限——之所以产生偏差，是因为我割裂了它的完整内涵：它既包含＿＿＿＿，更应关照＿＿＿＿。”"}, {"issue": "结尾怕滑回呼吁口号", "hint": "删掉“身为新时代青年，我们应当……”，改成“从那以后，每当我……我总会先问自己一句……”。"}], "halfStepContext": "下面针对“对‘效率’的再品转折”，同一立场，右边只比左边多走了半步：", "halfStepLeft": "后来我发现效率太高也不一定好，人不能只追求快，还要注意质量，否则就会变得焦虑浮躁。", "halfStepRight": "直到高二那次月考前，我按精确到分钟的计划表猛刷了一周题，连同桌问我一道错题都嫌耽误进度，冷冷递过答案了事——成绩虽涨了几分，心里却空落落的。那一刻我才察觉，自己割裂了“效率”的完整内涵：它不该只剩下赶进度的冷冰冰算计，更该关照人在成长里的思考与人情。如果只顾着追赶速度，效率就会滑向理性的异化——唯有为它赋以从容的温度，快才真正通向远方。", "halfStepQuestion": "右边比左边多做了哪一步？（对比原范文，看看右边把个人切片放进议论文之后，活人感强了多少？）再看看你自己写的，更像左边还是右边？", "halfStepAnswer": "右边没有空喊“不要浮躁”，而是把高二按分钟刷题、冷落同桌的真实切片焊进了议论文里，再自然长出割裂、关照、理性的异化、赋以，既有思辨锋芒又有真实“我”的体温。"}, "step5": {"title": "这篇 58+ 范文的毛病（对比样本 1 的 60 分，差在哪半步？）", "intro": "《语文月刊》肯定了它扎实的议论文功底，但葛福安老师在再评析中精准指出了它停在 58 没冲到 60 分的三处短板：", "flaws": [{"tag": "葛老师再评析", "title": "“我”更像一个“思辨者”，而不是亲身经历的“体验者”", "detail": "全文写启蒙运动、秦亡六国、高原铁路、国际战争、AI，格局很大，但唯一真正属于“我”的个人经验——“放假不回家让父母暗自神伤”——只占了短短一行字，立刻被理论框架盖过去了。"}, {"tag": "葛老师再评析", "title": "第 2 段到第 3 段缺少具体“触发事件”", "detail": "第 3 段用“有人或问”这种古文设问引出转折，更像书房里推演出来的结论，少了“因为哪一件事，我对这个词的看法突然变了”的真实触动。"}, {"tag": "对比样本 1（60 分）", "title": "结尾是“群体呼吁式”，不是“私人确认式”", "detail": "第 5 段写“身为新时代青年，我们应当谨记”，面向的是所有人；对照样本 1 的“是我在场的证明”，把最后一句话从“我们应当”改成“于我而言”，立刻贴紧“对你有特殊的意义”。"}]}, "step6": {"warmup": [{"plain": "把工具的效率和人的感受硬生生分成两半、只看一半，就会出问题。", "hint": "换一个 2 字精准动词替“硬生生分成两半”", "answer": "割裂"}, {"plain": "好的科技设计，应该看见并照顾到老年人不会用智能手机的真实处境。", "hint": "换一个 2 字精准动词替“看见并照顾到”", "answer": "关照"}], "day3": "如果用纯议论文写“成长过程中你对‘懂事’（或‘胜利’）一词理解的变化”，请按“初识（肯定旧义）→ 再品（嵌入 1 件自己经历的小事 + 劈开概念）→ 深思（接时代 + 私人收尾）”列一个提纲。", "day7": "有人说：“算法越算越精明，但人最怕的，是活成了算法本身。”谈谈你的思考。", "selfCheck": ["我有没有借“初识 → 再品 → 深思”写出词义的真正裂变，而不是写静态的“某某很重要”？", "我有没有在议论文里嵌入至少 1 个具体的个人经历，避免全篇只靠外部名人与宏大时事撑场？", "结尾我有没有从“我们青年应当……”改回属于“我”的私人确认？", "我有没有顺手用对至少 1 个积累本里的概念或精准动词？"]}, "sourceMeta": [{"label": "原题、58+ 范文全文与再评析", "detail": "来自深语老葛 2026 年 8 月发表的《题目里有四个“你”，给议论文写作出了个难题——〈语文月刊〉2026 年第 8 期“范文点评”〈为理性赋以人性之光〉再评》。据《语文月刊》主编说明，该栏目录选范文均为 58 分以上考场真卷。"}, {"label": "核心局限", "detail": "原资料未标出该篇确切分数（仅明示 58 分以上），也未附同题低分纯议论文原稿；同题对照直接关联本库样本 1（60 分）。"}, {"label": "“三根骨头”与积累本词卡", "detail": "是我们结合原文与葛老师再评析整理出的读法与提炼，帮你把“纯议论文怎么破成长题”迁移到自己的写作中。"}]}};
+
+// Safe storage wrapper (works even in sandboxed iframes without localStorage)
+const SafeStore = (() => {
+  const mem = {};
+  let ok = false;
+  try {
+    const k = '__em_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    ok = true;
+  } catch (e) { ok = false; }
+  return {
+    get(key, fallback) {
+      try {
+        const raw = ok ? localStorage.getItem(key) : mem[key];
+        return raw ? JSON.parse(raw) : fallback;
+      } catch { return fallback; }
+    },
+    set(key, val) {
+      const s = JSON.stringify(val);
+      if (ok) { try { localStorage.setItem(key, s); } catch {} }
+      mem[key] = s;
+    }
+  };
+})();
+
+const STATE_KEY = 'essaymind_v41_state_v1';
+const state = Object.assign({
+  view: 'home',            // 'home' | 'essay'
+  activeSampleId: null,
+  activeCategory: 'all',
+  mode: 'student',         // 'student' | 'teacher'
+  teacherExpandAll: false,
+  notebook: {},            // cardId -> { status: 'saved'|'skipped', mastery: 1|2|3, sampleId, type, card }
+  progress: {},            // sampleId -> { bandIdx, step1Revealed, thinkText, forks: { forkId: optionKey }, path: 'A'|'B', pathA: {}, pathB: '', halfRevealed, flawsRevealed, warmupDone: {}, checks: {} }
+  teacherNotes: {},        // sampleId -> { r1, r2, r3, r4, comment }
+  nbFilter: 'all',
+  nbQuizMode: false
+}, SafeStore.get(STATE_KEY, {}));
+
+// Transient UI state (not persisted)
+let activeGloss = {}; // key -> term string
+let toastTimer = null;
+
+function saveState() {
+  SafeStore.set(STATE_KEY, {
+    mode: state.mode,
+    teacherExpandAll: state.teacherExpandAll,
+    notebook: state.notebook,
+    progress: state.progress,
+    teacherNotes: state.teacherNotes
+  });
+  updateTopbar();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getSampleProgress(sid) {
+  if (!state.progress[sid]) {
+    state.progress[sid] = {
+      bandIdx: 0,
+      step1Revealed: false,
+      thinkText: '',
+      forks: {},
+      path: 'A',
+      pathA: {},
+      pathB: '',
+      halfRevealed: false,
+      flawsRevealed: false,
+      warmupRevealed: {},
+      warmupDone: {},
+      checks: {}
+    };
+  }
+  return state.progress[sid];
+}
+
+function getTeacherNote(sid) {
+  if (!state.teacherNotes[sid]) {
+    state.teacherNotes[sid] = { r1: '', r2: '', r3: '', r4: '', comment: '' };
+  }
+  return state.teacherNotes[sid];
+}
+
+function getAllSampleCards(sample) {
+  const list = [];
+  sample.notebook.concepts.forEach(c => list.push({ type: 'concept', sampleId: sample.id, sampleTitle: sample.title, ...c }));
+  sample.notebook.verbs.forEach(v => list.push({ type: 'verb', sampleId: sample.id, sampleTitle: sample.title, ...v }));
+  return list;
+}
+
+function findCardById(cardId) {
+  for (const sid of Object.keys(SAMPLES)) {
+    const all = getAllSampleCards(SAMPLES[sid]);
+    const found = all.find(c => c.id === cardId);
+    if (found) return found;
+  }
+  return null;
+}
+
+function toggleNotebookCard(cardId, action) {
+  const card = findCardById(cardId);
+  if (!card) return;
+  const cur = state.notebook[cardId];
+  if (action === 'saved') {
+    if (cur && cur.status === 'saved') {
+      delete state.notebook[cardId];
+      showToast(`已从积累本移出「${card.term}」`);
+    } else {
+      state.notebook[cardId] = {
+        status: 'saved',
+        mastery: cur ? Math.max(cur.mastery || 1, 1) : 1,
+        sampleId: card.sampleId,
+        sampleTitle: card.sampleTitle,
+        type: card.type,
+        card
+      };
+      showToast(`已收进我的积累本：「${card.term}」`);
+    }
+  } else if (action === 'skipped') {
+    if (cur && cur.status === 'skipped') {
+      delete state.notebook[cardId];
+    } else {
+      state.notebook[cardId] = {
+        status: 'skipped',
+        mastery: 0,
+        sampleId: card.sampleId,
+        sampleTitle: card.sampleTitle,
+        type: card.type,
+        card
+      };
+      showToast(`已标记「${card.term}」为已会跳过`);
+    }
+  }
+  saveState();
+  render();
+  if (document.getElementById('nb-modal').classList.contains('open')) renderNotebookDrawer();
+}
+
+function savedCount() {
+  return Object.values(state.notebook).filter(x => x.status === 'saved').length;
+}
+
+function updateTopbar() {
+  document.getElementById('nb-count').textContent = savedCount();
+  const sBtn = document.getElementById('mode-student');
+  const tBtn = document.getElementById('mode-teacher');
+  sBtn.className = 'mode-btn' + (state.mode === 'student' ? ' active' : '');
+  tBtn.className = 'mode-btn' + (state.mode === 'teacher' ? ' teacher-active' : '');
+}
+
+// Highlight glossary terms inside a paragraph safely
+function renderParagraphWithGlossary(text, glossary, scopeKey) {
+  if (!glossary || !glossary.length) return esc(text);
+  // Sort longest term first to avoid partial overlap
+  const sorted = [...glossary].sort((a, b) => b.term.length - a.term.length);
+  const tokens = [];
+  let remaining = text;
+
+  // Greedy single-pass tokenization
+  let out = '';
+  let idx = 0;
+  while (idx < text.length) {
+    let matched = null;
+    for (const g of sorted) {
+      if (text.startsWith(g.term, idx)) {
+        matched = g;
+        break;
+      }
+    }
+    if (matched) {
+      const isReadOnly = !!matched.readOnlyTip;
+      const isActive = activeGloss[scopeKey] === matched.term;
+      out += `<span class="gloss-term ${isReadOnly ? 'readonly' : ''} ${isActive ? 'active' : ''}" data-gloss-scope="${esc(scopeKey)}" data-gloss-term="${esc(matched.term)}" title="点击查看随手译">${esc(matched.term)}</span>`;
+      idx += matched.term.length;
+    } else {
+      out += esc(text[idx]);
+      idx += 1;
+    }
+  }
+  return out;
+}
+
+function renderGlossaryPopover(glossary, scopeKey) {
+  const term = activeGloss[scopeKey];
+  if (!term) return '';
+  const g = glossary.find(x => x.term === term);
+  if (!g) return '';
+  const isReadOnly = !!g.readOnlyTip;
+  const saved = g.cardId && state.notebook[g.cardId] && state.notebook[g.cardId].status === 'saved';
+  return `
+    <div class="gloss-popover ${isReadOnly ? 'readonly-pop' : ''}">
+      <div style="flex:1; min-width:200px;">
+        <div style="font-weight:700; margin-bottom:2px;">
+          随手译 · 「${esc(g.term)}」
+          ${isReadOnly ? '<span class="badge badge-amber" style="margin-left:6px;">只看不背</span>' : (g.collectable ? '<span class="badge badge-primary" style="margin-left:6px;">高频可复用</span>' : '')}
+        </div>
+        <div>${esc(g.brief)}</div>
+        ${g.readOnlyTip ? `<div style="font-size:12.5px; color:var(--amber); margin-top:4px;">${esc(g.readOnlyTip)}</div>` : ''}
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        ${g.collectable && g.cardId ? `
+          <button type="button" class="btn btn-sm ${saved ? 'btn-primary' : 'btn-outline'}" data-collect-card="${esc(g.cardId)}">
+            ${saved ? '✓ 已收进积累本' : '+ 收进积累本'}
+          </button>` : ''}
+        <button type="button" class="btn btn-sm btn-ghost" data-close-gloss="${esc(scopeKey)}">收起</button>
+      </div>
+    </div>
+  `;
+}
+
+// Check which cards are matched by student's current practice text
+function getPracticeText(p) {
+  const parts = Object.values(p.pathA || {});
+  parts.push(p.pathB || '');
+  return parts.join(' ');
+}
+
+function checkPracticeActivation(sample) {
+  const p = getSampleProgress(sample.id);
+  const fullText = getPracticeText(p);
+  const cards = getAllSampleCards(sample);
+  let newlyLit = false;
+  cards.forEach(c => {
+    const matched = (c.matchKeywords || [c.term]).some(kw => kw && fullText.includes(kw));
+    if (matched && state.notebook[c.id] && state.notebook[c.id].status === 'saved') {
+      if ((state.notebook[c.id].mastery || 1) < 2) {
+        state.notebook[c.id].mastery = 2;
+        newlyLit = true;
+      }
+    }
+  });
+  if (newlyLit) saveState();
+  return fullText;
+}
+
+function renderTeacherBar(inEssay) {
+  if (state.mode !== 'teacher') return '';
+  return `
+    <div class="teacher-bar">
+      <div>
+        <strong>老师审阅模式已开启</strong>：
+        ${inEssay
+          ? '可一键展开全篇免猜棋速览，并在页面最下方直接勾选教学评价、一键复制反馈发给开发者。'
+          : '点开任意一篇可体验学生视角，或一键展开全文审阅；每篇底部都有快捷教学反馈卡。'}
+      </div>
+      ${inEssay ? `
+        <div class="teacher-bar-actions">
+          <button type="button" class="btn btn-sm ${state.teacherExpandAll ? 'btn-amber' : 'btn-outline'}" id="btn-toggle-expand">
+            ${state.teacherExpandAll ? '✓ 已展开全篇（点此恢复学生遮罩）' : '一键展开全篇（免猜棋速览）'}
+          </button>
+          <a class="btn btn-sm btn-outline" href="#teacher-review-card">直达评价卡 ↓</a>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderHome() {
+  const readySamples = [SAMPLES.sample_02, SAMPLES.sample_03, SAMPLES.sample_18];
+  const cats = CATALOG.categories;
+  const filteredCats = state.activeCategory === 'all' ? cats : cats.filter(c => c.id === state.activeCategory);
+
+  return `
+    ${renderTeacherBar(false)}
+    <section class="hero">
+      <div class="hero-kicker">PHASE 1 · 可交互学生端样板（3 篇代表作先行体验 · 18 篇分 5 类总蓝图）</div>
+      <h1>高中思辨议论文逆向拆解工坊</h1>
+      <p>
+        不背范文、不提前剧透骨架。按<strong>「先看题排雷 → 逐段猜棋摸骨 → 点词随手译 → 一键装进积累本 → 仿写当场点亮」</strong>走一遍。
+        当前已导入 3 篇最具代表性的题型样板供试玩与老师把关，确认手感后可一键导入全部 18 篇。
+      </p>
+      <div class="quick-picks">
+        ${readySamples.map(s => {
+          const p = getSampleProgress(s.id);
+          const doneForks = Object.keys(p.forks || {}).length;
+          return `
+            <button type="button" class="quick-pick" data-open-sample="${s.id}">
+              <div class="quick-pick-top">
+                <span>样本 ${s.number} · ${esc(s.exam)}</span>
+                <span>${doneForks > 0 ? `已猜 ${doneForks}/${s.step2.length}` : '立即体验 →'}</span>
+              </div>
+              <div class="quick-pick-title">《${esc(s.title)}》</div>
+              <div class="quick-pick-meta">${esc(s.badge)}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <div class="cat-tabs" role="tablist">
+      <button type="button" class="cat-tab ${state.activeCategory === 'all' ? 'active' : ''}" data-cat="all">全部 5 大题型（18 篇）</button>
+      ${cats.map(c => `
+        <button type="button" class="cat-tab ${state.activeCategory === c.id ? 'active' : ''}" data-cat="${c.id}">
+          ${c.code} ${esc(c.name)}（${c.samples.length}）
+        </button>
+      `).join('')}
+    </div>
+
+    ${filteredCats.map(c => `
+      <section class="cat-section">
+        <div class="cat-header">
+          <div>
+            <h2 class="cat-title">${c.code} · ${esc(c.name)}</h2>
+            <p class="cat-sub">${esc(c.subtitle)}</p>
+          </div>
+        </div>
+        <div class="sample-grid">
+          ${c.samples.map(item => {
+            const isReady = item.status === 'ready';
+            const p = isReady ? getSampleProgress(item.id) : null;
+            const doneForks = p ? Object.keys(p.forks || {}).length : 0;
+            const totalForks = isReady ? SAMPLES[item.id].step2.length : 0;
+            const hasTeacherNote = state.teacherNotes[item.id] && (state.teacherNotes[item.id].r1 || state.teacherNotes[item.id].comment);
+            return `
+              <div class="sample-card ${isReady ? 'ready' : 'queued'}" ${isReady ? `data-open-sample="${item.id}"` : ''}>
+                <div>
+                  <div class="sample-top">
+                    <span class="badge ${isReady ? 'badge-primary' : 'badge-muted'}">样本 ${item.number} · ${esc(item.score)}</span>
+                    ${isReady
+                      ? (hasTeacherNote && state.mode === 'teacher'
+                          ? '<span class="badge badge-amber">已写老师评价</span>'
+                          : `<span class="badge badge-success">${doneForks > 0 ? `已练 ${doneForks}/${totalForks} 段` : '可交互体验'}</span>`)
+                      : '<span class="badge badge-muted">样板确认后导入</span>'}
+                  </div>
+                  <h3>《${esc(item.title)}》</h3>
+                  <div class="sample-exam">${esc(item.exam)} · ${esc(item.tag)}</div>
+                </div>
+                <div class="sample-foot">
+                  <span style="color:var(--muted);">${isReady ? '含逐段猜棋 + 随手译 + 积累本 + 仿写' : '已完成 v4.1 文档，待编译入库'}</span>
+                  ${isReady ? '<strong style="color:var(--primary);">进入拆解 →</strong>' : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `).join('')}
+  `;
+}
+
+function renderEssay(sample) {
+  const p = getSampleProgress(sample.id);
+  const expandAll = state.mode === 'teacher' && state.teacherExpandAll;
+  const band = sample.scoreNav[p.bandIdx || 0];
+  const practiceText = getPracticeText(p);
+  const allCards = getAllSampleCards(sample);
+
+  const step1Open = expandAll || p.step1Revealed;
+  const halfOpen = expandAll || p.halfRevealed;
+  const flawsOpen = expandAll || p.flawsRevealed;
+
+  return `
+    ${renderTeacherBar(true)}
+    <div class="back-row">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-back-home">← 返回 5 类题库</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${['sample_02', 'sample_03', 'sample_18'].map(sid => `
+          <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : 'btn-outline'}" data-open-sample="${sid}">
+            样本 ${SAMPLES[sid].number}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <section class="essay-header">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="badge badge-primary">样本 ${sample.number}</span>
+        <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
+      </div>
+      <h1>《${esc(sample.title)}》</h1>
+      <div class="knives-row">
+        ${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}
+      </div>
+      ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
+
+      <div class="band-box">
+        <div class="band-label">按你现在的议论文分数，挑一条最省力的路线：</div>
+        <div class="band-pills">
+          ${sample.scoreNav.map((b, i) => `
+            <button type="button" class="band-pill ${i === (p.bandIdx || 0) ? 'active' : ''}" data-band="${i}">
+              ${esc(b.band)}
+            </button>
+          `).join('')}
+        </div>
+        <div class="band-result">
+          <strong>建议先重点看：</strong>${esc(band.focus)}<br/>
+          <span style="font-size:13px;">原因：${esc(band.reason)}</span>
+        </div>
+      </div>
+    </section>
+
+    <nav class="step-nav" aria-label="步骤导航">
+      <a class="step-link" href="#step-1">1 审题排雷</a>
+      <a class="step-link" href="#step-2">2 逐段猜棋</a>
+      <a class="step-link" href="#step-3">3 X光回看</a>
+      <a class="step-link" href="#step-nb">积累本（5卡）</a>
+      <a class="step-link" href="#step-4">4 动手仿写</a>
+      <a class="step-link" href="#step-5">5 去滤镜</a>
+      <a class="step-link" href="#step-6">6 隔天热身</a>
+      ${state.mode === 'teacher' ? '<a class="step-link" href="#teacher-review-card" style="border-color:var(--amber);color:var(--amber);">老师评价卡</a>' : ''}
+    </nav>
+
+    <!-- STEP 1 -->
+    <section class="step-card" id="step-1">
+      <div class="step-head">
+        <span class="step-num">第一步</span>
+        <h2>只看题，先别看作文</h2>
+      </div>
+      <div class="prompt-box">${renderParagraphWithGlossary(sample.step1.prompt, sample.step1.promptGlossary, 'prompt')}</div>
+      ${sample.step1.promptGlossary && sample.step1.promptGlossary.length ? `
+        <div class="gloss-chips">
+          <span style="font-size:12px;color:var(--muted);align-self:center;">题干随手译（点词查看）：</span>
+          ${sample.step1.promptGlossary.map(g => `
+            <button type="button" class="gloss-chip ${activeGloss['prompt'] === g.term ? 'active' : ''}" data-gloss-scope="prompt" data-gloss-term="${esc(g.term)}">${esc(g.term)}</button>
+          `).join('')}
+        </div>
+        ${renderGlossaryPopover(sample.step1.promptGlossary, 'prompt')}
+      ` : ''}
+
+      <div class="think-box">
+        <strong>✋ 停一下，先想 30 秒再看对照：</strong>
+        <ul>
+          ${sample.step1.thinkQuestions.map(q => `<li>${esc(q)}</li>`).join('')}
+        </ul>
+        <input type="text" class="input-line" id="step1-think-input" placeholder="在这里随手写一句你的审题判断（不写也能直接揭晓）…" value="${esc(p.thinkText || '')}" />
+        ${!step1Open ? `
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="btn-reveal-step1">我想好了，揭晓题眼开关与排雷 →</button>
+          </div>
+        ` : ''}
+      </div>
+
+      ${step1Open ? `
+        <div class="reveal-area">
+          <h3 style="margin:0 0 8px; font-size:15.5px;">对照：这道题的“开关”在哪（刀 1 · 题眼限定词显微镜）</h3>
+          <div class="switch-grid">
+            ${sample.step1.switches.map(sw => `
+              <div class="switch-item">
+                <div class="switch-key">「${esc(sw.keyword)}」</div>
+                <div>${esc(sw.explain)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="real-q">命题人真正在问的是：${esc(sample.step1.realQuestion)}</div>
+
+          <h3 style="margin:16px 0 6px; font-size:15.5px;">先排雷：同题不同写法的真实结果</h3>
+          <p style="margin:0 0 8px; font-size:13.5px; color:var(--ink-2);">${esc(sample.step1.pitfallIntro)}</p>
+          ${sample.step1.pitfallQuote ? `<div class="quote-block"><strong>官方解析原话：</strong>“${esc(sample.step1.pitfallQuote)}”</div>` : ''}
+          <div class="pitfall-list">
+            ${sample.step1.pitfalls.map(pf => `
+              <div class="pitfall-card">
+                <div class="pitfall-top">
+                  <strong>${esc(pf.label)}</strong>
+                  <span class="badge ${pf.score.includes('59') || pf.score.includes('58') || pf.score.includes('57') ? 'badge-success' : 'badge-amber'}">${esc(pf.score)}</span>
+                </div>
+                <div class="pitfall-summary">${esc(pf.summary)}</div>
+                <div class="pitfall-detail">${esc(pf.detail)}</div>
+              </div>
+            `).join('')}
+          </div>
+          ${sample.step1.pitfallTakeaways.map(t => `<p style="font-size:13.5px; margin:8px 0; color:var(--ink-2);">• ${esc(t)}</p>`).join('')}
+          <div class="band-tip"><strong>给 40–45 分同学的一条：</strong>${esc(sample.step1.bandTip)}</div>
+        </div>
+      ` : ''}
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step-card" id="step-2">
+      <div class="step-head">
+        <span class="step-num">第二步</span>
+        <h2>跟着作者走，一段一段猜（点选后揭晓原文与骨头）</h2>
+      </div>
+      <p style="margin:0 0 14px; font-size:13.5px; color:var(--muted);">
+        小提示：展开原文后，带<span style="border-bottom:2px dashed var(--primary); padding:0 2px;">虚线下划线</span>的词都可以直接点开看<strong>「随手译」</strong>，常用词还能原地收进你的积累本。
+      </p>
+
+      ${sample.step2.map((fork, fIdx) => {
+        const chosen = p.forks[fork.id];
+        const revealed = expandAll || !!chosen;
+        const authorOpt = fork.options.find(o => o.isAuthorChoice);
+        const isHit = chosen && authorOpt && chosen === authorOpt.key;
+        const scopeKey = `fork_${fork.id}`;
+        return `
+          <div class="fork-block">
+            <h3 class="fork-title">${esc(fork.title)}</h3>
+            ${fork.leadIn ? `<p class="fork-lead">${esc(fork.leadIn)}</p>` : ''}
+            <div class="fork-q">✋ ${esc(fork.question)}</div>
+            <div class="options-list">
+              ${fork.options.map(opt => {
+                let cls = 'option-btn';
+                if (revealed) {
+                  if (chosen === opt.key && opt.isAuthorChoice) cls += ' selected-right';
+                  else if (chosen === opt.key && !opt.isAuthorChoice) cls += ' selected-other';
+                  else if (opt.isAuthorChoice) cls += ' author-reveal';
+                }
+                return `
+                  <button type="button" class="${cls}" data-fork-id="${fork.id}" data-opt-key="${opt.key}">
+                    <span class="option-key">${opt.key}</span>
+                    <span>
+                      ${esc(opt.text)}
+                      ${revealed && opt.isAuthorChoice ? '<span class="badge badge-success" style="margin-left:6px;">作者选择</span>' : ''}
+                      ${revealed && chosen === opt.key && !opt.isAuthorChoice ? '<span class="badge badge-amber" style="margin-left:6px;">你的选择</span>' : ''}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${revealed ? `
+              <div class="reveal-area">
+                ${chosen ? `
+                  <div class="choice-feedback ${isHit ? 'hit' : 'diff'}">
+                    ${isHit
+                      ? `✓ 和作者想一块去了（选 ${authorOpt.key}）！往下看看作者在段内怎么一步步撑出来的：`
+                      : `你选了 ${chosen}，作者选了 ${authorOpt.key}——正好对比一下“我原本会怎么想”和“高分卷怎么走”的半步之差：`}
+                  </div>
+                ` : ''}
+
+                ${fork.paragraphs.map(para => `
+                  <div class="essay-para-card">
+                    <div class="para-label">
+                      <span>${esc(para.label)}（逐字原文）</span>
+                      <span style="font-weight:400;">点虚线词看随手译</span>
+                    </div>
+                    <p class="para-text">${renderParagraphWithGlossary(para.exact_quote, fork.glossary, scopeKey)}</p>
+                  </div>
+                `).join('')}
+
+                ${fork.glossary && fork.glossary.length ? `
+                  <div class="gloss-chips">
+                    <span style="font-size:12px;color:var(--muted);align-self:center;">本段随手译：</span>
+                    ${fork.glossary.map(g => `
+                      <button type="button" class="gloss-chip ${g.readOnlyTip ? 'readonly' : ''} ${activeGloss[scopeKey] === g.term ? 'active' : ''}" data-gloss-scope="${scopeKey}" data-gloss-term="${esc(g.term)}">
+                        ${esc(g.term)}${g.readOnlyTip ? '（只看不背）' : ''}
+                      </button>
+                    `).join('')}
+                  </div>
+                  ${renderGlossaryPopover(fork.glossary, scopeKey)}
+                ` : ''}
+
+                <div class="analysis-box">
+                  <strong>段内拆细看：</strong>${esc(fork.analysis)}
+                  ${fork.microSteps && fork.microSteps.length ? `
+                    <ol class="micro-steps">
+                      ${fork.microSteps.map(ms => `<li>${esc(ms)}</li>`).join('')}
+                    </ol>
+                  ` : ''}
+                </div>
+
+                ${fork.bone ? `
+                  <div class="bone-card">
+                    <div class="bone-head">🦴 亮出第 ${fork.bone.index} 根骨头（${esc(fork.bone.knife)}）</div>
+                    <p class="bone-text">${esc(fork.bone.text)}</p>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step-card" id="step-3">
+      <div class="step-head">
+        <span class="step-num">第三步</span>
+        <h2>${esc(sample.step3.xrayTitle)}</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:95px;">段落</th><th>这段在干什么（一句话）</th><th style="width:85px;">对应骨头</th></tr></thead>
+          <tbody>
+            ${sample.step3.xrayRows.map(r => `
+              <tr><td><strong>${esc(r.para)}</strong></td><td>${esc(r.summary)}</td><td>${esc(r.bone)}</td></tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:18px 0 8px; font-size:15.5px;">${esc(sample.step3.compareTitle)}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>${sample.step3.compareHeaders.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${sample.step3.compareRows.map(row => `
+              <tr>${row.map((cell, ci) => `<td>${ci === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`).join('')}</tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NOTEBOOK SECTION -->
+    <section class="step-card" id="step-nb">
+      <div class="step-head">
+        <span class="step-num">积累本</span>
+        <h2>收入你的积累本（2 个高频概念 + 3 个精准动词）</h2>
+      </div>
+      <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">${esc(sample.notebook.intro)}</p>
+
+      <h3 style="margin:12px 0 8px; font-size:15px;">1. 高频概念卡（跨题能复用）</h3>
+      <div class="nb-grid">
+        ${sample.notebook.concepts.map(c => {
+          const st = state.notebook[c.id]?.status;
+          return `
+            <div class="card-item ${st === 'saved' ? 'saved' : st === 'skipped' ? 'skipped' : ''}">
+              <div>
+                <div class="card-term">${esc(c.term)}</div>
+                <p class="card-plain">${esc(c.plain)}</p>
+                <div class="card-meta">
+                  <div><strong>适合题型：</strong>${esc(c.scenarios)}</div>
+                  <div><strong>避坑提醒：</strong>${esc(c.pitfall)}</div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-sm ${st === 'saved' ? 'btn-primary' : 'btn-outline'}" data-collect-card="${c.id}">
+                  ${st === 'saved' ? '✓ 已收进积累本' : '+ 收进积累本'}
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" data-skip-card="${c.id}">
+                  ${st === 'skipped' ? '已跳过' : '已会跳过'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="quote-block" style="margin:12px 0 16px;">
+        <strong>只看不背提醒：</strong>${esc(sample.notebook.readOnlyReminder)}
+      </div>
+
+      <h3 style="margin:14px 0 8px; font-size:15px;">2. 精准动词卡（替掉平庸大白话，让判断更有力度）</h3>
+      <div class="nb-grid">
+        ${sample.notebook.verbs.map(v => {
+          const st = state.notebook[v.id]?.status;
+          return `
+            <div class="card-item ${st === 'saved' ? 'saved' : st === 'skipped' ? 'skipped' : ''}">
+              <div>
+                <div class="card-term">${esc(v.term)}</div>
+                <p class="card-plain">${esc(v.plain)}</p>
+                <div class="verb-diff">
+                  <span class="verb-before">${esc(v.before)}</span>
+                  <span class="verb-after">→ ${esc(v.after)}</span>
+                </div>
+                <div class="card-meta"><strong>换题造句：</strong>${esc(v.example)}</div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-sm ${st === 'saved' ? 'btn-primary' : 'btn-outline'}" data-collect-card="${v.id}">
+                  ${st === 'saved' ? '✓ 已收进积累本' : '+ 收进积累本'}
+                </button>
+                <button type="button" class="btn btn-sm btn-ghost" data-skip-card="${v.id}">
+                  ${st === 'skipped' ? '已跳过' : '已会跳过'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step-card" id="step-4">
+      <div class="step-head">
+        <span class="step-num">第四步</span>
+        <h2>动手练（写进 1 个刚收的词，实时点亮掌握度）</h2>
+      </div>
+      <div class="prompt-box" style="margin-bottom:12px;">${esc(sample.step4.practicePrompt)}</div>
+
+      <div class="activate-strip">
+        <div class="activate-title">本篇词卡激活雷达（在下面输入框里自然用进任意 1 个，卡片自动变绿点亮 ●●○）：</div>
+        <div class="activate-chips" id="activate-chips">
+          ${allCards.map(c => {
+            const isLit = (c.matchKeywords || [c.term]).some(kw => kw && practiceText.includes(kw));
+            const isSaved = state.notebook[c.id]?.status === 'saved';
+            return `<span class="act-chip ${isLit ? 'lit' : ''}" data-act-card="${c.id}">${isLit ? '✓ 已用上 · ' : (isSaved ? '★ ' : '')}${esc(c.term)}</span>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="path-tabs">
+        <button type="button" class="btn btn-sm ${p.path === 'A' ? 'btn-primary' : 'btn-outline'}" data-path="A">通路 A：三格填空（新手友好）</button>
+        <button type="button" class="btn btn-sm ${p.path === 'B' ? 'btn-primary' : 'btn-outline'}" data-path="B">通路 B：写一段 100–150 字</button>
+      </div>
+
+      ${p.path === 'A' ? `
+        <div>
+          ${sample.step4.pathA.map((slot, idx) => `
+            <div class="path-slot">
+              <div class="slot-head">
+                <span>${esc(slot.label)}</span>
+                <span class="badge badge-amber">${esc(slot.bone)}</span>
+              </div>
+              <div class="slot-template">参考句架：${esc(slot.template)}</div>
+              <input type="text" class="input-line practice-input" data-slot-idx="${idx}" placeholder="照着上面的句架写出你自己的这一句…" value="${esc((p.pathA && p.pathA[idx]) || '')}" />
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="path-slot">
+          <div style="font-size:13.5px; font-weight:600; margin-bottom:8px;">${esc(sample.step4.pathBPrompt)}</div>
+          <textarea class="textarea-box practice-textarea" id="practice-path-b" placeholder="在这里写下你的 100–150 字段落，试着顺手用上上面 1 个词…">${esc(p.pathB || '')}</textarea>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px; text-align:right;" id="path-b-count">当前字数：${(p.pathB || '').length} 字</div>
+        </div>
+      `}
+
+      <details style="margin:12px 0;">
+        <summary>卡住了？点开 3 条救急提示</summary>
+        <ul style="margin:6px 0 0; padding-left:18px; font-size:13.5px; color:var(--ink-2);">
+          ${sample.step4.stuckHelp.map(h => `<li style="margin-bottom:6px;"><strong>${esc(h.issue)}</strong> → ${esc(h.hint)}</li>`).join('')}
+        </ul>
+      </details>
+
+      <h3 style="margin:18px 0 6px; font-size:15.5px;">写完后：半步对比</h3>
+      <p style="margin:0 0 8px; font-size:13.5px; color:var(--ink-2);">${esc(sample.step4.halfStepContext)}</p>
+      <div class="half-step-grid">
+        <div class="half-card left">
+          <div style="font-weight:700; margin-bottom:6px;">常见写法（左）</div>
+          ${esc(sample.step4.halfStepLeft)}
+        </div>
+        <div class="half-card right">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">多走半步（右）</div>
+          ${esc(sample.step4.halfStepRight)}
+        </div>
+      </div>
+      <div style="font-size:13.5px; font-weight:600; color:var(--primary); margin-top:8px;">✋ ${esc(sample.step4.halfStepQuestion)}</div>
+      ${!halfOpen ? `
+        <button type="button" class="btn btn-outline btn-sm" id="btn-reveal-half" style="margin-top:8px;">核对参考解析</button>
+      ` : `
+        <div class="band-tip" style="margin-top:8px;"><strong>参考解析：</strong>${esc(sample.step4.halfStepAnswer)}</div>
+      `}
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step-card" id="step-5">
+      <div class="step-head">
+        <span class="step-num">第五步</span>
+        <h2>去滤镜：${esc(sample.step5.title)}</h2>
+      </div>
+      ${!flawsOpen ? `
+        <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">
+          高分卷不是没有毛病。先把前面 3 根骨头学到手，再点开看这篇的真实瑕疵（已区分转写错字和考生原病）：
+        </p>
+        <button type="button" class="btn btn-outline" id="btn-reveal-flaws">点开去滤镜：看看这篇高分卷的毛病</button>
+      ` : `
+        <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">${esc(sample.step5.intro)}</p>
+        ${sample.step5.flaws.map(f => `
+          <div class="flaw-item">
+            <span class="badge ${f.tag.includes('转写') ? 'badge-muted' : 'badge-amber'}">${esc(f.tag)}</span>
+            <div class="flaw-title">${esc(f.title)}</div>
+            <div class="flaw-detail">${esc(f.detail)}</div>
+          </div>
+        `).join('')}
+      `}
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="step-card" id="step-6">
+      <div class="step-head">
+        <span class="step-num">第六步</span>
+        <h2>3 天后、7 天后，换个题再写</h2>
+      </div>
+      <h3 style="margin:0 0 8px; font-size:15px;">先做 10 秒「积累本热身」（不翻前文）</h3>
+      ${sample.step6.warmup.map((w, wi) => {
+        const rev = expandAll || !!p.warmupRevealed[wi];
+        const done = !!p.warmupDone[wi];
+        return `
+          <div class="warmup-item">
+            <div class="warmup-plain">${wi + 1}. ${esc(w.plain)}</div>
+            <div class="warmup-hint">提示：${esc(w.hint)}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-sm btn-outline" data-warmup-rev="${wi}">${rev ? '隐藏参考' : '核对参考答案'}</button>
+              ${rev ? `
+                <button type="button" class="btn btn-sm ${done ? 'btn-primary' : 'btn-outline'}" data-warmup-done="${wi}">
+                  ${done ? '✓ 已巩固（推进至 ●●●）' : '我答对了，标记已巩固'}
+                </button>
+              ` : ''}
+            </div>
+            ${rev ? `<div style="margin-top:8px; font-size:13.5px; color:var(--primary); font-weight:700;">参考：${esc(w.answer)}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+
+      <h3 style="margin:18px 0 8px; font-size:15px;">再做 10 分钟换壳列提纲</h3>
+      <div class="pitfall-card" style="margin-bottom:8px;">
+        <span class="badge badge-primary">第 3 天换壳题</span>
+        <div style="margin-top:5px; font-size:14px;">${esc(sample.step6.day3)}</div>
+      </div>
+      <div class="pitfall-card">
+        <span class="badge badge-primary">第 7 天换壳题</span>
+        <div style="margin-top:5px; font-size:14px;">${esc(sample.step6.day7)}</div>
+      </div>
+
+      <h3 style="margin:16px 0 4px; font-size:14.5px;">写完后自查 4 个问题：</h3>
+      <div class="checklist">
+        ${sample.step6.selfCheck.map((q, qi) => `
+          <label class="check-row">
+            <input type="checkbox" data-self-check="${qi}" ${p.checks && p.checks[qi] ? 'checked' : ''} />
+            <span>${esc(q)}</span>
+          </label>
+        `).join('')}
+      </div>
+
+      <details style="margin-top:16px; border-top:1px solid var(--border); padding-top:10px;">
+        <summary>附：这份材料的来源与局限（点开查看）</summary>
+        <ul class="source-list">
+          ${sample.sourceMeta.map(m => `<li><strong>${esc(m.label)}：</strong>${esc(m.detail)}</li>`).join('')}
+        </ul>
+      </details>
+    </section>
+
+    ${state.mode === 'teacher' ? renderTeacherReviewCard(sample) : ''}
+  `;
+}
+
+function renderTeacherReviewCard(sample) {
+  const tn = getTeacherNote(sample.id);
+  const questions = [
+    { key: 'r1', label: '1. 审题与边界尺度（有没有带偏学生？）', opts: ['很准，贴合高考阅卷尺度', '整体准确，个别表述偏严/偏松', '有硬伤，需要修改'] },
+    { key: 'r2', label: '2. 3 根骨头与段内拆解对学生的难易度', opts: ['刚好够得着，适合高二/高三', '对 45 分学生偏深，需再讲白一点', '偏浅，可再挖深半步'] },
+    { key: 'r3', label: '3. 随手译与积累本词卡的考场实用性', opts: ['很实用，平时批改学生正缺这些', '一般，有些词偏书面', '部分词需要替换'] },
+    { key: 'r4', label: '4. 互动节奏（猜棋 + 仿写点亮）教学意愿', opts: ['可以直接发给学生试玩', '按下面意见微调后愿意发给学生', '目前形态暂不适合学生'] }
+  ];
+
+  return `
+    <section class="teacher-panel" id="teacher-review-card">
+      <h2>老师教学评价卡 · 样本 ${sample.number}《${esc(sample.title)}》</h2>
+      <p style="margin:0 0 12px; font-size:13.5px; color:#6B3608;">
+        勾选后会自动保存在本地浏览器，点下方按钮即可一键复制成微信文字发给开发者。
+      </p>
+      ${questions.map(q => `
+        <div class="rating-group">
+          <div class="rating-label">${q.label}</div>
+          <div class="rating-options">
+            ${q.opts.map(opt => `
+              <button type="button" class="rate-pill ${tn[q.key] === opt ? 'active' : ''}" data-tn-key="${q.key}" data-tn-val="${esc(opt)}">${esc(opt)}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+
+      <div class="rating-group">
+        <div class="rating-label">5. 具体修改建议（哪一段、哪个词卡、哪道练手题觉得别扭，直接写在这里）：</div>
+        <textarea class="textarea-box" id="teacher-comment-box" placeholder="例如：第 2 段的随手译很好，但第 4 步练习题偏难，建议换成……">${esc(tn.comment || '')}</textarea>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn btn-amber" id="btn-copy-this-review">一键复制本篇评价（发微信）</button>
+        <button type="button" class="btn btn-outline" id="btn-copy-all-reviews">一键复制已评全部篇目</button>
+      </div>
+      <div id="teacher-export-fallback"></div>
+    </section>
+  `;
+}
+
+function formatTeacherFeedback(sampleIds) {
+  const lines = ['【EssayMind 样板 · 老师审阅反馈】'];
+  let count = 0;
+  sampleIds.forEach(sid => {
+    const s = SAMPLES[sid];
+    const tn = state.teacherNotes[sid];
+    if (!s || !tn) return;
+    if (!tn.r1 && !tn.r2 && !tn.r3 && !tn.r4 && !tn.comment) return;
+    count++;
+    lines.push(`\n■ 样本 ${s.number}《${s.title}》（${s.exam}）`);
+    if (tn.r1) lines.push(`- 审题与边界尺度：${tn.r1}`);
+    if (tn.r2) lines.push(`- 难易度判断：${tn.r2}`);
+    if (tn.r3) lines.push(`- 积累本实用性：${tn.r3}`);
+    if (tn.r4) lines.push(`- 试用推荐度：${tn.r4}`);
+    if (tn.comment) lines.push(`- 具体修改意见：${tn.comment}`);
+  });
+  if (count === 0) return '（还没有勾选任何评价项或填写意见，请先在上方勾选至少一项。）';
+  return lines.join('\n');
+}
+
+function copyTextWithFallback(text) {
+  const fb = document.getElementById('teacher-export-fallback');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('反馈已复制，可直接粘贴到微信发给开发者！');
+      if (fb) fb.innerHTML = `<div class="export-box">${esc(text)}</div>`;
+    }).catch(() => {
+      if (fb) fb.innerHTML = `<div class="export-box">${esc(text)}</div>`;
+      showToast('已生成反馈文本，请长按下方文字框复制');
+    });
+  } else {
+    if (fb) fb.innerHTML = `<div class="export-box">${esc(text)}</div>`;
+    showToast('已生成反馈文本，请长按下方文字框复制');
+  }
+}
+
+function renderNotebookDrawer() {
+  const drawer = document.getElementById('nb-drawer');
+  const saved = Object.values(state.notebook).filter(x => x.status === 'saved');
+  const filtered = state.nbFilter === 'all' ? saved : saved.filter(x => x.type === state.nbFilter);
+
+  drawer.innerHTML = `
+    <div class="drawer-head">
+      <div>
+        <h2>我的积累本（${saved.length}）</h2>
+        <div style="font-size:12px; color:var(--muted);">自动保存在当前浏览器，不用注册账号</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline" id="btn-close-nb">关闭</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-sm ${state.nbFilter === 'all' ? 'btn-primary' : 'btn-outline'}" data-nb-filter="all">全部 (${saved.length})</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === 'concept' ? 'btn-primary' : 'btn-outline'}" data-nb-filter="concept">概念</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === 'verb' ? 'btn-primary' : 'btn-outline'}" data-nb-filter="verb">动词</button>
+      </div>
+      <button type="button" class="btn btn-sm ${state.nbQuizMode ? 'btn-amber' : 'btn-outline'}" id="btn-nb-quiz">
+        ${state.nbQuizMode ? '退出遮罩自测' : '遮住释义自测'}
+      </button>
+    </div>
+
+    ${filtered.length === 0 ? `
+      <div class="step-card" style="text-align:center; padding:32px 18px;">
+        <div style="font-weight:700; margin-bottom:6px;">积累本还是空的</div>
+        <div style="font-size:13.5px; color:var(--muted);">
+          去任意一篇里点开原文里的虚线词，或滑到「收入你的积累本」勾选你觉得好用的词卡，就会自动存到这里。
+        </div>
+      </div>
+    ` : filtered.map(item => {
+      const m = item.mastery || 1;
+      const mLabel = m >= 3 ? '已巩固' : m === 2 ? '仿写已用' : '已收藏';
+      return `
+        <div class="card-item saved" style="margin-bottom:12px;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <span class="badge ${item.type === 'concept' ? 'badge-primary' : 'badge-amber'}">${item.type === 'concept' ? '高频概念' : '精准动词'}</span>
+              <span class="mastery-dots">
+                <span class="dot ${m >= 1 ? 'on' : ''}"></span>
+                <span class="dot ${m >= 2 ? 'on' : ''}"></span>
+                <span class="dot ${m >= 3 ? 'on' : ''}"></span>
+                <span>${mLabel}</span>
+              </span>
+            </div>
+            <div class="card-term">${esc(item.card.term)}</div>
+            ${state.nbQuizMode ? `
+              <details>
+                <summary>想一想意思和用法，点此掀开核对</summary>
+                <p class="card-plain" style="margin-top:6px;">${esc(item.card.plain)}</p>
+                ${item.type === 'verb'
+                  ? `<div class="card-meta"><strong>造句：</strong>${esc(item.card.example)}</div>`
+                  : `<div class="card-meta"><strong>适用题：</strong>${esc(item.card.scenarios)}</div>`}
+              </details>
+            ` : `
+              <p class="card-plain">${esc(item.card.plain)}</p>
+              ${item.type === 'verb'
+                ? `<div class="verb-diff"><span class="verb-before">${esc(item.card.before)}</span><span class="verb-after">→ ${esc(item.card.after)}</span></div>
+                   <div class="card-meta"><strong>造句：</strong>${esc(item.card.example)}</div>`
+                : `<div class="card-meta"><div><strong>适用题：</strong>${esc(item.card.scenarios)}</div><div><strong>避坑：</strong>${esc(item.card.pitfall)}</div></div>`}
+            `}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid rgba(0,0,0,0.06); font-size:12px;">
+            <span style="color:var(--muted);">来自《${esc(item.sampleTitle)}》</span>
+            <button type="button" class="btn btn-sm btn-ghost" data-collect-card="${item.card.id}">移出</button>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+}
+
+function render() {
+  updateTopbar();
+  const app = document.getElementById('app');
+  if (state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId]) {
+    app.innerHTML = renderEssay(SAMPLES[state.activeSampleId]);
+  } else {
+    state.view = 'home';
+    app.innerHTML = renderHome();
+  }
+}
+
+// Event delegation
+document.addEventListener('click', (e) => {
+  const t = e.target;
+
+  if (t.closest('#btn-home') || t.closest('#btn-back-home')) {
+    state.view = 'home';
+    activeGloss = {};
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (t.closest('#mode-student')) {
+    state.mode = 'student';
+    saveState();
+    render();
+    showToast('已切换到学生体验视角');
+    return;
+  }
+  if (t.closest('#mode-teacher')) {
+    state.mode = 'teacher';
+    saveState();
+    render();
+    showToast('已切换到老师审阅模式');
+    return;
+  }
+
+  if (t.closest('#btn-toggle-expand')) {
+    state.teacherExpandAll = !state.teacherExpandAll;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-open-nb')) {
+    renderNotebookDrawer();
+    document.getElementById('nb-modal').classList.add('open');
+    return;
+  }
+  if (t.closest('#btn-close-nb') || t.id === 'nb-modal') {
+    document.getElementById('nb-modal').classList.remove('open');
+    return;
+  }
+
+  const catBtn = t.closest('[data-cat]');
+  if (catBtn) {
+    state.activeCategory = catBtn.dataset.cat;
+    render();
+    return;
+  }
+
+  const openSample = t.closest('[data-open-sample]');
+  if (openSample) {
+    const sid = openSample.dataset.openSample;
+    if (SAMPLES[sid]) {
+      state.view = 'essay';
+      state.activeSampleId = sid;
+      activeGloss = {};
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+
+  const bandBtn = t.closest('[data-band]');
+  if (bandBtn && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.bandIdx = Number(bandBtn.dataset.band);
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-reveal-step1') && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.step1Revealed = true;
+    saveState();
+    render();
+    return;
+  }
+
+  const optBtn = t.closest('[data-fork-id]');
+  if (optBtn && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.forks[optBtn.dataset.forkId] = optBtn.dataset.optKey;
+    saveState();
+    render();
+    return;
+  }
+
+  const glossEl = t.closest('[data-gloss-term]');
+  if (glossEl) {
+    const sc = glossEl.dataset.glossScope;
+    const term = glossEl.dataset.glossTerm;
+    activeGloss[sc] = activeGloss[sc] === term ? null : term;
+    render();
+    return;
+  }
+  const closeGloss = t.closest('[data-close-gloss]');
+  if (closeGloss) {
+    activeGloss[closeGloss.dataset.closeGloss] = null;
+    render();
+    return;
+  }
+
+  const colBtn = t.closest('[data-collect-card]');
+  if (colBtn) {
+    toggleNotebookCard(colBtn.dataset.collectCard, 'saved');
+    return;
+  }
+  const skipBtn = t.closest('[data-skip-card]');
+  if (skipBtn) {
+    toggleNotebookCard(skipBtn.dataset.skipCard, 'skipped');
+    return;
+  }
+
+  const pathBtn = t.closest('[data-path]');
+  if (pathBtn && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).path = pathBtn.dataset.path;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-reveal-half') && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).halfRevealed = true;
+    saveState();
+    render();
+    return;
+  }
+  if (t.closest('#btn-reveal-flaws') && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).flawsRevealed = true;
+    saveState();
+    render();
+    return;
+  }
+
+  const wRev = t.closest('[data-warmup-rev]');
+  if (wRev && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    const wi = wRev.dataset.warmupRev;
+    p.warmupRevealed[wi] = !p.warmupRevealed[wi];
+    saveState();
+    render();
+    return;
+  }
+  const wDone = t.closest('[data-warmup-done]');
+  if (wDone && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    const wi = wDone.dataset.warmupDone;
+    p.warmupDone[wi] = !p.warmupDone[wi];
+    // Upgrade saved cards from this sample to mastery 3
+    if (p.warmupDone[wi]) {
+      const sample = SAMPLES[state.activeSampleId];
+      getAllSampleCards(sample).forEach(c => {
+        if (state.notebook[c.id] && state.notebook[c.id].status === 'saved') {
+          state.notebook[c.id].mastery = 3;
+        }
+      });
+      showToast('热身已巩固，本篇已收藏词卡掌握度推进至 ●●●');
+    }
+    saveState();
+    render();
+    return;
+  }
+
+  const tnBtn = t.closest('[data-tn-key]');
+  if (tnBtn && state.activeSampleId) {
+    const tn = getTeacherNote(state.activeSampleId);
+    tn[tnBtn.dataset.tnKey] = tnBtn.dataset.tnVal;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-copy-this-review') && state.activeSampleId) {
+    copyTextWithFallback(formatTeacherFeedback([state.activeSampleId]));
+    return;
+  }
+  if (t.closest('#btn-copy-all-reviews')) {
+    copyTextWithFallback(formatTeacherFeedback(['sample_02', 'sample_03', 'sample_18']));
+    return;
+  }
+
+  const nbFilterBtn = t.closest('[data-nb-filter]');
+  if (nbFilterBtn) {
+    state.nbFilter = nbFilterBtn.dataset.nbFilter;
+    renderNotebookDrawer();
+    return;
+  }
+  if (t.closest('#btn-nb-quiz')) {
+    state.nbQuizMode = !state.nbQuizMode;
+    renderNotebookDrawer();
+    return;
+  }
+});
+
+// Input & checkbox listeners (without re-rendering entire DOM to preserve cursor!)
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!state.activeSampleId) return;
+  const sample = SAMPLES[state.activeSampleId];
+  const p = getSampleProgress(state.activeSampleId);
+
+  if (t.id === 'step1-think-input') {
+    p.thinkText = t.value;
+    saveState();
+    return;
+  }
+  if (t.classList.contains('practice-input')) {
+    p.pathA[t.dataset.slotIdx] = t.value;
+    saveState();
+    refreshActivationChips(sample);
+    return;
+  }
+  if (t.id === 'practice-path-b') {
+    p.pathB = t.value;
+    const cnt = document.getElementById('path-b-count');
+    if (cnt) cnt.textContent = `当前字数：${t.value.length} 字`;
+    saveState();
+    refreshActivationChips(sample);
+    return;
+  }
+  if (t.id === 'teacher-comment-box') {
+    getTeacherNote(state.activeSampleId).comment = t.value;
+    saveState();
+    return;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.selfCheck !== undefined && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.checks[t.dataset.selfCheck] = t.checked;
+    saveState();
+  }
+});
+
+function refreshActivationChips(sample) {
+  const fullText = checkPracticeActivation(sample);
+  const allCards = getAllSampleCards(sample);
+  allCards.forEach(c => {
+    const chip = document.querySelector(`[data-act-card="${c.id}"]`);
+    if (!chip) return;
+    const isLit = (c.matchKeywords || [c.term]).some(kw => kw && fullText.includes(kw));
+    const isSaved = state.notebook[c.id]?.status === 'saved';
+    const wasLit = chip.classList.contains('lit');
+    chip.className = `act-chip ${isLit ? 'lit' : ''}`;
+    chip.textContent = `${isLit ? '✓ 已用上 · ' : (isSaved ? '★ ' : '')}${c.term}`;
+    if (isLit && !wasLit) {
+      showToast(`太棒了！你刚在句子里用上了「${c.term}」`);
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>

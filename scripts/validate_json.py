@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""
+EssayMind v4.1 JSON Pack Validator
+Checks:
+1. Required fields & structural invariants (3 bones, 2 concepts + 3 verbs = 5 notebook cards, Day 3/7 warmup).
+2. 100% glossary term presence inside verbatim exact_quote paragraphs.
+3. Optional verbatim exact_quote check against source Markdown directory (via ESSAYMIND_MD_DIR env var).
+4. Zero backend leakage & zero banned hype words outside exact_quote.
+"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SAMPLES_DIR = os.path.join(ROOT, "data", "samples")
+MD_DIR = os.environ.get("ESSAYMIND_MD_DIR", "")
+
+MD_MAP = {
+    "sample_02": "学生版_样本2_广州一模59分.md",
+    "sample_03": "学生版样板_样本3_深圳一模58分.md",
+    "sample_18": "学生版_样本18_全国一卷58+纯议论.md",
+}
+
+BACKEND_RE = re.compile(r'\b(O[1-9]|O1[0-5]|P[1-9]|P1[0-8]|T[1-4])\b|公理\d|路由[A-E]|verified_|disputed|file://|\.json\b|\.txt\b')
+BANNED_WORDS = ["碾压", "秒杀", "彻底", "一键", "坐实", "真金白银", "微米级", "100%", "完美", "血肉"]
+
+def norm_quote(s: str) -> str:
+    s = s.replace("**", "").replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
+    return re.sub(r'\s+', '', s)
+
+def walk_strings(obj, path="", skip_exact_quote=False):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if skip_exact_quote and k == "exact_quote":
+                continue
+            yield from walk_strings(v, f"{path}.{k}", skip_exact_quote)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from walk_strings(v, f"{path}[{i}]", skip_exact_quote)
+    elif isinstance(obj, str):
+        yield path, obj
+
+def validate_sample(json_path):
+    data = json.load(open(json_path, encoding="utf-8"))
+    sid = data["id"]
+    issues = []
+
+    if len(data.get("knives", [])) != 3:
+        issues.append(f"knives count != 3 ({len(data.get('knives', []))})")
+    bones = [f["bone"] for f in data.get("step2", []) if f.get("bone")]
+    if len(bones) != 3:
+        issues.append(f"bones count != 3 ({len(bones)})")
+    concepts = data.get("notebook", {}).get("concepts", [])
+    verbs = data.get("notebook", {}).get("verbs", [])
+    if len(concepts) != 2 or len(verbs) != 3:
+        issues.append(f"notebook cards invalid: concepts={len(concepts)}, verbs={len(verbs)}")
+    warmup = data.get("step6", {}).get("warmup", [])
+    if len(warmup) < 2:
+        issues.append(f"warmup count < 2 ({len(warmup)})")
+
+    md_norm = None
+    if MD_DIR and sid in MD_MAP:
+        md_file = os.path.join(MD_DIR, MD_MAP[sid])
+        if os.path.exists(md_file):
+            md_norm = norm_quote(open(md_file, encoding="utf-8").read())
+
+    quote_count = 0
+    for fork in data.get("step2", []):
+        for p in fork.get("paragraphs", []):
+            quote_count += 1
+            q = p["exact_quote"]
+            if md_norm is not None and norm_quote(q) not in md_norm:
+                issues.append(f"EXACT_QUOTE_MISMATCH in {fork['id']} ({p['label']}): {q[:60]}")
+        fork_text = "".join(p["exact_quote"] for p in fork.get("paragraphs", []))
+        for g in fork.get("glossary", []):
+            if g["term"] not in fork_text:
+                issues.append(f"GLOSSARY_TERM_NOT_IN_QUOTE ({fork['id']}): '{g['term']}'")
+
+    check_banned = list(BANNED_WORDS) + ([] if sid == "sample_03" else ["瞬间"])
+    for path, val in walk_strings(data, sid, skip_exact_quote=True):
+        m = BACKEND_RE.search(val)
+        if m:
+            issues.append(f"BACKEND_LEAK at {path}: {m.group(0)}")
+        for w in check_banned:
+            if w in val:
+                issues.append(f"BANNED_WORD '{w}' at {path}: {val[:50]}")
+
+    return quote_count, issues
+
+def main():
+    files = sorted(f for f in os.listdir(SAMPLES_DIR) if f.endswith(".json"))
+    all_ok = True
+    for fname in files:
+        qcount, issues = validate_sample(os.path.join(SAMPLES_DIR, fname))
+        if issues:
+            all_ok = False
+            print(f"[FAIL] {fname} (quotes={qcount}): {len(issues)} issues")
+            for iss in issues:
+                print("   -", iss)
+        else:
+            print(f"[PASS] {fname} (quotes={qcount}, bones=3, cards=5, glossary_anchored=100%, clean=100%)")
+    sys.exit(0 if all_ok else 1)
+
+if __name__ == "__main__":
+    main()

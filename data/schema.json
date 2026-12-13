@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EssayMind Student Guide v4.1 Pack",
+  "type": "object",
+  "required": [
+    "id", "number", "categoryId", "title", "exam", "badge",
+    "isTeacherDemo", "knives", "scoreNav", "step1", "step2",
+    "step3", "notebook", "step4", "step5", "step6", "sourceMeta"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^sample_[0-9]{2}$" },
+    "number": { "type": "integer", "minimum": 1 },
+    "categoryId": { "type": "string", "enum": ["cat_01", "cat_02", "cat_03", "cat_04", "cat_05"] },
+    "title": { "type": "string" },
+    "exam": { "type": "string" },
+    "badge": { "type": "string" },
+    "isTeacherDemo": { "type": "boolean" },
+    "knives": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 3 },
+    "introNote": { "type": "string" },
+    "scoreNav": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["band", "focus", "reason"],
+        "properties": {
+          "band": { "type": "string" },
+          "focus": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "step1": {
+      "type": "object",
+      "required": ["prompt", "thinkQuestions", "switches", "realQuestion", "pitfalls", "bandTip"]
+    },
+    "step2": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "question", "options", "paragraphs", "glossary", "analysis"]
+      }
+    },
+    "step3": {
+      "type": "object",
+      "required": ["xrayTitle", "xrayRows", "compareTitle", "compareHeaders", "compareRows"]
+    },
+    "notebook": {
+      "type": "object",
+      "required": ["intro", "readOnlyReminder", "concepts", "verbs"]
+    },
+    "step4": {
+      "type": "object",
+      "required": ["practicePrompt", "suggestedTerms", "pathA", "pathBPrompt", "stuckHelp", "halfStepContext", "halfStepLeft", "halfStepRight", "halfStepQuestion", "halfStepAnswer"]
+    },
+    "step5": {
+      "type": "object",
+      "required": ["title", "intro", "flaws"]
+    },
+    "step6": {
+      "type": "object",
+      "required": ["warmup", "day3", "day7", "selfCheck"]
+    },
+    "sourceMeta": {
+      "type": "array",
+      "minItems": 1
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "version": "v4.1",
+  "categories": [
+    {
+      "id": "cat_01",
+      "code": "01",
+      "name": "二元思辨与立场边界类",
+      "subtitle": "面对“哪个更重要 / 难以兼顾 / 必定……吗”，分清主次、划清底线边界、反守为攻",
+      "samples": [
+        { "id": "sample_02", "number": 2, "title": "将心比心，和谐发展", "exam": "2024 广州一模", "score": "59/60", "tag": "7:3 主次 + 划边界", "status": "ready" },
+        { "id": "sample_06", "number": 6, "title": "无用之用，铸国家之魂", "exam": "2026 深圳二模", "score": "59/60", "tag": "工具理性 vs 价值理性", "status": "queued" },
+        { "id": "sample_08", "number": 8, "title": "“主见”是如何炼成的", "exam": "2026 湖衢丽联考", "score": "老师示范文", "tag": "两难张力不和稀泥", "status": "queued" },
+        { "id": "sample_05", "number": 5, "title": "文以载道，传世流芳", "exam": "2025 上海高考", "score": "老师示范文", "tag": "条件辩驳", "status": "queued" },
+        { "id": "sample_15", "number": 15, "title": "以“教”促“学”，以“学”悟“教”", "exam": "2026 广东综测", "score": "58/60", "tag": "甲骨文二元互动", "status": "queued" }
+      ]
+    },
+    {
+      "id": "cat_02",
+      "code": "02",
+      "name": "当代现象归因与认知突破类",
+      "subtitle": "告别“浮躁/偷懒/少刷手机”，往深一层挖机制、把后果推到公共层面",
+      "samples": [
+        { "id": "sample_03", "number": 3, "title": "走出戏剧幕厅，触摸真实生活", "exam": "2026 深圳一模", "score": "58/60", "tag": "五档对照 · 因果一一对应", "status": "ready" },
+        { "id": "sample_11", "number": 11, "title": "“没意思”，何以有意思", "exam": "2026 宝安一模", "score": "58/60", "tag": "短视频算法反思", "status": "queued" },
+        { "id": "sample_12", "number": 12, "title": "成长不停，想象不息", "exam": "2025 佛山二模", "score": "1 号标杆", "tag": "删例仍剩 946 字", "status": "queued" },
+        { "id": "sample_13", "number": 13, "title": "从“后半句”中，找回全面理解的智慧", "exam": "2026 广州一模", "score": "58/60", "tag": "语言流失本质分析", "status": "queued" },
+        { "id": "sample_16", "number": 16, "title": "命定局限尽在，接力突破常生", "exam": "2026 广州调研", "score": "58/60", "tag": "单人破局→群体接力", "status": "queued" }
+      ]
+    },
+    {
+      "id": "cat_03",
+      "code": "03",
+      "name": "跨学科隐喻与物象迁移类",
+      "subtitle": "拆清几何/寓言/物象的真实机制，选定唯一本体逐节点迁移，防跑偏防掉书袋",
+      "samples": [
+        { "id": "sample_07", "number": 7, "title": "合理分割散压力，加强节点促稳定", "exam": "2026 佛山一模", "score": "58/60", "tag": "几何变形迁移", "status": "queued" },
+        { "id": "sample_14", "number": 14, "title": "洞穴外的阳光", "exam": "2026 南京盐城一模", "score": "1 号头卷", "tag": "井底之蛙新解", "status": "queued" },
+        { "id": "sample_17", "number": 17, "title": "做坚韧不断的扁担", "exam": "2026 广州二模", "score": "1 号标杆", "tag": "竹→扁担→长征三阶", "status": "queued" }
+      ]
+    },
+    {
+      "id": "cat_04",
+      "code": "04",
+      "name": "多则材料与正向自足类",
+      "subtitle": "把跨领域多材料拧成一根结构线；给结论已说满的正向题找出由实入虚的新台阶",
+      "samples": [
+        { "id": "sample_04", "number": 4, "title": "无声处敛惊雷，危难时耀星火", "exam": "2025 全国一卷", "score": "老师示范文", "tag": "三则历史多材料", "status": "queued" },
+        { "id": "sample_09", "number": 9, "title": "期待的份量", "exam": "2026 南京二模", "score": "56/60", "tag": "跨领域双材料结构", "status": "queued" },
+        { "id": "sample_10", "number": 10, "title": "看见一种绿色的情怀", "exam": "2027 广州十校", "score": "55/60", "tag": "正向自足题三层释放", "status": "queued" }
+      ]
+    },
+    {
+      "id": "cat_05",
+      "code": "05",
+      "name": "个人成长与主体在场类",
+      "subtitle": "同一道高考真题双解对照：议论性散文 60 分 vs 纯议论文 58+ 分，不把“我”写丢",
+      "samples": [
+        { "id": "sample_01", "number": 1, "title": "我的心，略大于这个世界", "exam": "2026 广东高考", "score": "60/60", "tag": "议论性散文路线", "status": "queued" },
+        { "id": "sample_18", "number": 18, "title": "为理性赋以人性之光", "exam": "2026 全国一卷", "score": "58+ 范文", "tag": "纯议论文路线 · 同题对照", "status": "ready" }
+      ]
+    }
+  ]
+}
