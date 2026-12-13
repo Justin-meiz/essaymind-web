@@ -1166,6 +1166,130 @@
     font-size: 13.5px;
     color: #7F1D1D;
     font-weight: 600;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #FEEBEB;
+    border-radius: 7px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  /* Multi-Screen Lesson Stepper Bar */
+  .lesson-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .lesson-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .lesson-bar-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .lesson-bar-count {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .progress-track {
+    height: 6px;
+    background: #EAE5DA;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+    transition: width 0.28s ease;
+  }
+  .page-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .page-pills::-webkit-scrollbar { display: none; }
+  .page-pill {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--muted);
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .page-pill:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .page-pill.done {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+  .page-pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Page Stage Animation & Bottom Footer */
+  .lesson-stage {
+    animation: pageSlide 0.24s ease;
+  }
+  @keyframes pageSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lesson-footer {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+  }
+  .reveal-trigger-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .skip-reveal-btn {
+    border: 1px dashed var(--amber-border);
+    background: #FFFDF8;
+    color: var(--amber);
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .skip-reveal-btn:hover {
+    background: var(--amber-bg);
+    border-style: solid;
   }
 
   .bone-card {
@@ -1624,12 +1748,19 @@ const state = Object.assign({
 
 // Transient UI state (not persisted)
 let activeGloss = {}; // key -> term string
-let forkLogicState = {}; // scopeKey -> { mode: 'step'|'all'|'ablation', stepIdx: 0 }
+let forkLogicState = {}; // scopeKey -> { mode, stepIdx, whyOpen, skipOpen, ablationDiagOpen, boneOpen }
 let toastTimer = null;
 
 function getForkLogicState(scopeKey, defaultAll) {
   if (!forkLogicState[scopeKey]) {
-    forkLogicState[scopeKey] = { mode: defaultAll ? 'all' : 'step', stepIdx: 0 };
+    forkLogicState[scopeKey] = {
+      mode: defaultAll ? 'all' : 'step',
+      stepIdx: 0,
+      whyOpen: {},
+      skipOpen: {},
+      ablationDiagOpen: !!defaultAll,
+      boneOpen: !!defaultAll
+    };
   }
   return forkLogicState[scopeKey];
 }
@@ -1664,6 +1795,7 @@ function esc(s) {
 function getSampleProgress(sid) {
   if (!state.progress[sid]) {
     state.progress[sid] = {
+      pageIdx: 0,
       bandIdx: 0,
       step1Revealed: false,
       thinkText: '',
@@ -1677,6 +1809,9 @@ function getSampleProgress(sid) {
       warmupDone: {},
       checks: {}
     };
+  }
+  if (typeof state.progress[sid].pageIdx !== 'number') {
+    state.progress[sid].pageIdx = 0;
   }
   return state.progress[sid];
 }
@@ -1839,31 +1974,53 @@ function renderParagraphWithSpotlight(text, fork, scopeKey, logicState) {
   return html;
 }
 
-function renderSingleStepCard(step, idx, total, scopeKey, fork, showNavFooter) {
+function renderSingleStepCard(step, idx, total, scopeKey, fork, logicState, forceFull) {
   const nextStep = idx < total - 1 ? fork.microSteps[idx + 1] : null;
   const shortNext = nextStep ? nextStep.label.split('：')[0] : '';
+  const showWhy = forceFull || !!(logicState.whyOpen && logicState.whyOpen[idx]);
+  const showSkip = forceFull || !!(logicState.skipOpen && logicState.skipOpen[idx]);
+
   return `
     <div class="step-detail-card">
       <div class="step-detail-top">
         <div class="step-detail-name">${CIRCLED_NUMS[idx] || (idx + 1)} ${esc(step.label)}</div>
         <span class="badge badge-amber">第 ${idx + 1} / ${total} 步</span>
       </div>
+
       <div class="step-bridge">
         <strong>💭 写到这里，脑子怎么转的（承上追问）：</strong><br/>
         ${esc(step.promptBridge)}
       </div>
-      <div class="step-why">
-        <strong>🎯 这一步的动作与作用：</strong>${esc(step.whyNext)}
-      </div>
-      <div class="step-skip">
-        <strong>⚠️ 如果跳过这一步：</strong>${esc(step.ifSkipped)}
-      </div>
-      ${showNavFooter ? `
+
+      ${!showWhy ? `
+        <div class="reveal-trigger-row">
+          <button type="button" class="btn btn-sm btn-primary" data-reveal-why="${idx}" data-logic-scope="${esc(scopeKey)}">
+            看这一步怎么破（揭晓作用）→
+          </button>
+        </div>
+      ` : `
+        <div class="step-why" style="animation:fadeIn 0.2s ease;">
+          <strong>🎯 这一步的动作与作用：</strong>${esc(step.whyNext)}
+        </div>
+        ${!showSkip ? `
+          <div class="reveal-trigger-row" style="margin-top:6px;">
+            <button type="button" class="skip-reveal-btn" data-reveal-skip="${idx}" data-logic-scope="${esc(scopeKey)}">
+              ⚠️ 如果跳过这一步会怎样？点此查看
+            </button>
+          </div>
+        ` : `
+          <div class="step-skip" style="animation:fadeIn 0.2s ease;">
+            <strong>⚠️ 如果跳过这一步：</strong>${esc(step.ifSkipped)}
+          </div>
+        `}
+      `}
+
+      ${!forceFull ? `
         <div class="step-nav-footer">
           <button type="button" class="btn btn-sm btn-outline" data-logic-scope="${esc(scopeKey)}" data-logic-step="${Math.max(0, idx - 1)}" ${idx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>
             ← 上一步
           </button>
-          ${nextStep ? `
+          ${showWhy ? (nextStep ? `
             <button type="button" class="btn btn-sm btn-primary" data-logic-scope="${esc(scopeKey)}" data-logic-step="${idx + 1}">
               下一步：${CIRCLED_NUMS[idx + 1] || (idx + 2)} ${esc(shortNext)} →
             </button>
@@ -1871,7 +2028,9 @@ function renderSingleStepCard(step, idx, total, scopeKey, fork, showNavFooter) {
             <button type="button" class="ablation-btn" data-logic-scope="${esc(scopeKey)}" data-logic-mode="ablation">
               ⚡ 下一步实验：${esc(fork.ablation.toggleLabel)} →
             </button>
-          ` : `<span class="badge badge-success">✓ 本段逻辑链已走完</span>`)}
+          ` : `<span class="badge badge-success">✓ 本段逻辑链已走完</span>`)) : `
+            <span style="font-size:12px; color:var(--muted);">先点上方按钮揭晓这一步的作用</span>
+          `}
         </div>
       ` : ''}
     </div>
@@ -1888,25 +2047,25 @@ function renderLogicLab(fork, scopeKey, logicState) {
     `;
   }
   const curIdx = Math.min(logicState.stepIdx || 0, steps.length - 1);
+  const diagOpen = !!logicState.ablationDiagOpen;
+
   return `
     <div class="logic-lab">
       <div class="logic-lab-head">
         <div class="logic-lab-title">
-          段内逻辑聚光灯 · 思维怎么一步步长出来的
-          <span class="logic-lab-sub">（点下方步骤或直接点上方原文句子，实时联动高亮）</span>
+          段内逻辑聚光灯
+          <span class="logic-lab-sub">（一步一步点开，上方原文同步高亮）</span>
         </div>
         <div class="logic-lab-controls">
           <button type="button" class="btn btn-sm ${logicState.mode === 'step' ? 'btn-primary' : 'btn-outline'}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="step">逐句推演</button>
           <button type="button" class="btn btn-sm ${logicState.mode === 'all' ? 'btn-primary' : 'btn-outline'}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="all">全览</button>
           ${fork.ablation ? `
             <button type="button" class="ablation-btn ${logicState.mode === 'ablation' ? 'active' : ''}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="${logicState.mode === 'ablation' ? 'step' : 'ablation'}">
-              ${logicState.mode === 'ablation' ? '↺ 还原完整高分版' : '⚡ 删步对照实验'}
+              ${logicState.mode === 'ablation' ? '↺ 还原高分完整版' : '⚡ 删步对照实验'}
             </button>
           ` : ''}
         </div>
       </div>
-
-      ${fork.analysis ? `<div style="font-size:13.5px; color:var(--ink-2); margin-bottom:12px;">${esc(fork.analysis)}</div>` : ''}
 
       <div class="step-rail" role="tablist">
         ${steps.map((st, si) => {
@@ -1928,20 +2087,27 @@ function renderLogicLab(fork, scopeKey, logicState) {
             <strong style="color:var(--danger); font-size:14px;">⚡ 删步退化对照：${esc(fork.ablation.degradedLabel)}</strong>
             <button type="button" class="btn btn-sm btn-outline" data-logic-scope="${esc(scopeKey)}" data-logic-mode="step">↺ 还原高分完整逻辑</button>
           </div>
-          <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">
-            注意看上方原文里被划红线的推理台阶——如果把它们删掉，只留“观点 + 例子”，整段就会变成下面这样：
+          <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+            先看上方原文里被划红线的推理台阶，再读下面删掉后的版本——停 2 秒感受一下，哪里立刻变味了？
           </div>
           <div class="ablation-degraded">${esc(fork.ablation.strippedText)}</div>
-          <div class="ablation-diag">诊断：${esc(fork.ablation.diagnosis)}</div>
+          ${!diagOpen ? `
+            <button type="button" class="ablation-btn" data-reveal-diag="${esc(scopeKey)}">
+              揭晓诊断：为什么一删就掉档 →
+            </button>
+          ` : `
+            <div class="ablation-diag">诊断：${esc(fork.ablation.diagnosis)}</div>
+          `}
         </div>
       ` : logicState.mode === 'all' ? `
         <div class="all-steps-flow">
+          ${fork.analysis ? `<div style="font-size:13.5px; color:var(--ink-2); margin-bottom:4px;">${esc(fork.analysis)}</div>` : ''}
           ${steps.map((st, si) => `
-            ${renderSingleStepCard(st, si, steps.length, scopeKey, fork, false)}
+            ${renderSingleStepCard(st, si, steps.length, scopeKey, fork, logicState, true)}
             ${si < steps.length - 1 ? '<div class="flow-connector">↓ 顺着上面的追问，长出下一步 ↓</div>' : ''}
           `).join('')}
         </div>
-      ` : renderSingleStepCard(steps[curIdx], curIdx, steps.length, scopeKey, fork, true)}
+      ` : renderSingleStepCard(steps[curIdx], curIdx, steps.length, scopeKey, fork, logicState, false)}
     </div>
   `;
 }
@@ -1999,22 +2165,24 @@ function checkPracticeActivation(sample) {
   return fullText;
 }
 
-function renderTeacherBar(inEssay) {
+function renderTeacherBar(inEssay, sample) {
   if (state.mode !== 'teacher') return '';
   return `
     <div class="teacher-bar">
       <div>
         <strong>老师审阅模式已开启</strong>：
         ${inEssay
-          ? '可一键展开全篇免猜棋速览，并在页面最下方直接勾选教学评价、一键复制反馈发给开发者。'
-          : '点开任意一篇可体验学生视角，或一键展开全文审阅；每篇底部都有快捷教学反馈卡。'}
+          ? (state.teacherExpandAll
+              ? '当前为「长页全览」（免翻页、全展开），最下方可直接填写评价并一键复制发微信。'
+              : '当前按学生「闯关翻页」视角呈现；您也可以点右侧一键切到长页全览快速审读。')
+          : '点开任意一篇可按学生视角闯关体验，或一键切到长页全览快速把关。'}
       </div>
       ${inEssay ? `
         <div class="teacher-bar-actions">
           <button type="button" class="btn btn-sm ${state.teacherExpandAll ? 'btn-amber' : 'btn-outline'}" id="btn-toggle-expand">
-            ${state.teacherExpandAll ? '✓ 已展开全篇（点此恢复学生遮罩）' : '一键展开全篇（免猜棋速览）'}
+            ${state.teacherExpandAll ? '✓ 长页全览中（切回学生闯关翻页）' : '一键切到长页全览（免翻页速览）'}
           </button>
-          <a class="btn btn-sm btn-outline" href="#teacher-review-card">直达评价卡 ↓</a>
+          <button type="button" class="btn btn-sm btn-outline" id="btn-jump-teacher-card">直达评价卡 ↓</button>
         </div>
       ` : ''}
     </div>
@@ -2032,8 +2200,8 @@ function renderHome() {
       <div class="hero-kicker">PHASE 1 · 可交互学生端样板（3 篇代表作先行体验 · 18 篇分 5 类总蓝图）</div>
       <h1>高中思辨议论文逆向拆解工坊</h1>
       <p>
-        不背范文、不提前剧透骨架。按<strong>「先看题排雷 → 逐段猜棋摸骨 → 点词随手译 → 一键装进积累本 → 仿写当场点亮」</strong>走一遍。
-        当前已导入 3 篇最具代表性的题型样板供试玩与老师把关，确认手感后可一键导入全部 18 篇。
+        不背范文、不提前剧透骨架。按<strong>「一关一屏渐进闯关：审题排雷 → 逐段猜棋聚光灯 → 点词随手译 → 收入积累本 → 仿写当场点亮」</strong>一步步走完。
+        当前已导入 3 篇代表作供试玩与老师把关，确认手感后可一键导入全部 18 篇。
       </p>
       <div class="quick-picks">
         ${readySamples.map(s => {
@@ -2043,7 +2211,7 @@ function renderHome() {
             <button type="button" class="quick-pick" data-open-sample="${s.id}">
               <div class="quick-pick-top">
                 <span>样本 ${s.number} · ${esc(s.exam)}</span>
-                <span>${doneForks > 0 ? `已猜 ${doneForks}/${s.step2.length}` : '立即体验 →'}</span>
+                <span>${doneForks > 0 ? `已猜 ${doneForks}/${s.step2.length}` : '开始闯关 →'}</span>
               </div>
               <div class="quick-pick-title">《${esc(s.title)}》</div>
               <div class="quick-pick-meta">${esc(s.badge)}</div>
@@ -2092,8 +2260,8 @@ function renderHome() {
                   <div class="sample-exam">${esc(item.exam)} · ${esc(item.tag)}</div>
                 </div>
                 <div class="sample-foot">
-                  <span style="color:var(--muted);">${isReady ? '含逐段猜棋 + 随手译 + 积累本 + 仿写' : '已完成 v4.1 文档，待编译入库'}</span>
-                  ${isReady ? '<strong style="color:var(--primary);">进入拆解 →</strong>' : ''}
+                  <span style="color:var(--muted);">${isReady ? '闯关翻页 + 逻辑聚光灯 + 随手译 + 积累本' : '已完成 v4.1 文档，待编译入库'}</span>
+                  ${isReady ? '<strong style="color:var(--primary);">开始闯关 →</strong>' : ''}
                 </div>
               </div>
             `;
@@ -2104,69 +2272,36 @@ function renderHome() {
   `;
 }
 
-function renderEssay(sample) {
+function getLessonPages(sample) {
   const p = getSampleProgress(sample.id);
-  const expandAll = state.mode === 'teacher' && state.teacherExpandAll;
-  const band = sample.scoreNav[p.bandIdx || 0];
-  const practiceText = getPracticeText(p);
-  const allCards = getAllSampleCards(sample);
+  const tn = getTeacherNote(sample.id);
+  const sampleCardIds = getAllSampleCards(sample).map(c => c.id);
+  const savedAny = sampleCardIds.some(id => state.notebook[id] && state.notebook[id].status === 'saved');
+  const practiceLen = getPracticeText(p).trim().length;
 
-  const step1Open = expandAll || p.step1Revealed;
-  const halfOpen = expandAll || p.halfRevealed;
-  const flawsOpen = expandAll || p.flawsRevealed;
+  const pages = [
+    { id: 'step1', short: '审题排雷', title: '第一步 · 只看题，先排雷', done: !!p.step1Revealed }
+  ];
+  sample.step2.forEach((fork, i) => {
+    pages.push({
+      id: `fork_${i}`,
+      forkIdx: i,
+      short: `岔路${CIRCLED_NUMS[i] || (i + 1)}`,
+      title: fork.title,
+      done: !!p.forks[fork.id]
+    });
+  });
+  pages.push({ id: 'xray_nb', short: 'X光+积累本', title: '第三步 · X 光回看 & 收入积累本', done: savedAny });
+  pages.push({ id: 'practice', short: '动手仿写', title: '第四步 · 动手练（实时点亮词卡）', done: practiceLen > 0 });
+  pages.push({ id: 'wrapup', short: '去滤镜+热身', title: '第五、六步 · 去滤镜 & 隔天热身', done: !!p.flawsRevealed });
+  if (state.mode === 'teacher') {
+    pages.push({ id: 'teacher_card', short: '老师评价卡', title: '老师教学评价与反馈', done: !!(tn.r1 || tn.comment) });
+  }
+  return pages;
+}
 
+function renderStep1Section(sample, p, step1Open) {
   return `
-    ${renderTeacherBar(true)}
-    <div class="back-row">
-      <button type="button" class="btn btn-outline btn-sm" id="btn-back-home">← 返回 5 类题库</button>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        ${['sample_02', 'sample_03', 'sample_18'].map(sid => `
-          <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : 'btn-outline'}" data-open-sample="${sid}">
-            样本 ${SAMPLES[sid].number}
-          </button>
-        `).join('')}
-      </div>
-    </div>
-
-    <section class="essay-header">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="badge badge-primary">样本 ${sample.number}</span>
-        <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
-      </div>
-      <h1>《${esc(sample.title)}》</h1>
-      <div class="knives-row">
-        ${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}
-      </div>
-      ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
-
-      <div class="band-box">
-        <div class="band-label">按你现在的议论文分数，挑一条最省力的路线：</div>
-        <div class="band-pills">
-          ${sample.scoreNav.map((b, i) => `
-            <button type="button" class="band-pill ${i === (p.bandIdx || 0) ? 'active' : ''}" data-band="${i}">
-              ${esc(b.band)}
-            </button>
-          `).join('')}
-        </div>
-        <div class="band-result">
-          <strong>建议先重点看：</strong>${esc(band.focus)}<br/>
-          <span style="font-size:13px;">原因：${esc(band.reason)}</span>
-        </div>
-      </div>
-    </section>
-
-    <nav class="step-nav" aria-label="步骤导航">
-      <a class="step-link" href="#step-1">1 审题排雷</a>
-      <a class="step-link" href="#step-2">2 逐段猜棋</a>
-      <a class="step-link" href="#step-3">3 X光回看</a>
-      <a class="step-link" href="#step-nb">积累本（5卡）</a>
-      <a class="step-link" href="#step-4">4 动手仿写</a>
-      <a class="step-link" href="#step-5">5 去滤镜</a>
-      <a class="step-link" href="#step-6">6 隔天热身</a>
-      ${state.mode === 'teacher' ? '<a class="step-link" href="#teacher-review-card" style="border-color:var(--amber);color:var(--amber);">老师评价卡</a>' : ''}
-    </nav>
-
-    <!-- STEP 1 -->
     <section class="step-card" id="step-1">
       <div class="step-head">
         <span class="step-num">第一步</span>
@@ -2229,98 +2364,107 @@ function renderEssay(sample) {
         </div>
       ` : ''}
     </section>
+  `;
+}
 
-    <!-- STEP 2 -->
-    <section class="step-card" id="step-2">
+function renderSingleFork(sample, fork, fIdx, p, expandAll, standaloneCard) {
+  const chosen = p.forks[fork.id];
+  const revealed = expandAll || !!chosen;
+  const authorOpt = fork.options.find(o => o.isAuthorChoice);
+  const isHit = chosen && authorOpt && chosen === authorOpt.key;
+  const scopeKey = `fork_${sample.id}_${fork.id}`;
+  const logicState = getForkLogicState(scopeKey, expandAll);
+  const totalSteps = (fork.microSteps || []).length;
+  const lastStepWhyOpen = totalSteps > 0 && !!(logicState.whyOpen && logicState.whyOpen[totalSteps - 1]);
+  const showBone = expandAll || logicState.mode === 'all' || !!logicState.boneOpen || lastStepWhyOpen;
+
+  const innerHtml = `
+    ${standaloneCard ? `
       <div class="step-head">
-        <span class="step-num">第二步</span>
-        <h2>跟着作者走，一段一段猜（点选后揭晓原文与骨头）</h2>
+        <span class="step-num">逐段猜棋 ${fIdx + 1}/${sample.step2.length}</span>
+        <h2>${esc(fork.title)}</h2>
       </div>
-      <p style="margin:0 0 14px; font-size:13.5px; color:var(--muted);">
-        小提示：展开原文后，带<span style="border-bottom:2px dashed var(--primary); padding:0 2px;">虚线下划线</span>的词都可以直接点开看<strong>「随手译」</strong>，常用词还能原地收进你的积累本。
-      </p>
-
-      ${sample.step2.map((fork, fIdx) => {
-        const chosen = p.forks[fork.id];
-        const revealed = expandAll || !!chosen;
-        const authorOpt = fork.options.find(o => o.isAuthorChoice);
-        const isHit = chosen && authorOpt && chosen === authorOpt.key;
-        const scopeKey = `fork_${sample.id}_${fork.id}`;
-        const logicState = getForkLogicState(scopeKey, expandAll);
+    ` : `<h3 class="fork-title">${esc(fork.title)}</h3>`}
+    ${fork.leadIn ? `<p class="fork-lead">${esc(fork.leadIn)}</p>` : ''}
+    <div class="fork-q">✋ ${esc(fork.question)}</div>
+    <div class="options-list">
+      ${fork.options.map(opt => {
+        let cls = 'option-btn';
+        if (revealed) {
+          if (chosen === opt.key && opt.isAuthorChoice) cls += ' selected-right';
+          else if (chosen === opt.key && !opt.isAuthorChoice) cls += ' selected-other';
+          else if (opt.isAuthorChoice) cls += ' author-reveal';
+        }
         return `
-          <div class="fork-block">
-            <h3 class="fork-title">${esc(fork.title)}</h3>
-            ${fork.leadIn ? `<p class="fork-lead">${esc(fork.leadIn)}</p>` : ''}
-            <div class="fork-q">✋ ${esc(fork.question)}</div>
-            <div class="options-list">
-              ${fork.options.map(opt => {
-                let cls = 'option-btn';
-                if (revealed) {
-                  if (chosen === opt.key && opt.isAuthorChoice) cls += ' selected-right';
-                  else if (chosen === opt.key && !opt.isAuthorChoice) cls += ' selected-other';
-                  else if (opt.isAuthorChoice) cls += ' author-reveal';
-                }
-                return `
-                  <button type="button" class="${cls}" data-fork-id="${fork.id}" data-opt-key="${opt.key}">
-                    <span class="option-key">${opt.key}</span>
-                    <span>
-                      ${esc(opt.text)}
-                      ${revealed && opt.isAuthorChoice ? '<span class="badge badge-success" style="margin-left:6px;">作者选择</span>' : ''}
-                      ${revealed && chosen === opt.key && !opt.isAuthorChoice ? '<span class="badge badge-amber" style="margin-left:6px;">你的选择</span>' : ''}
-                    </span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            ${revealed ? `
-              <div class="reveal-area">
-                ${chosen ? `
-                  <div class="choice-feedback ${isHit ? 'hit' : 'diff'}">
-                    ${isHit
-                      ? `✓ 和作者想一块去了（选 ${authorOpt.key}）！点下方步骤，看上方原文怎么一步步长出逻辑：`
-                      : `你选了 ${chosen}，作者选了 ${authorOpt.key}——点下方步骤，看高分卷怎么用逻辑把这一段撑起来：`}
-                  </div>
-                ` : ''}
-
-                ${fork.paragraphs.map(para => `
-                  <div class="essay-para-card">
-                    <div class="para-label">
-                      <span>${esc(para.label)}（逐字原文）</span>
-                      <span style="font-weight:400;">点句子切换逻辑步骤 · 点虚线词看随手译</span>
-                    </div>
-                    <p class="para-text ${logicState.mode === 'step' ? 'has-spotlight' : ''}">${renderParagraphWithSpotlight(para.exact_quote, fork, scopeKey, logicState)}</p>
-                  </div>
-                `).join('')}
-
-                ${fork.glossary && fork.glossary.length ? `
-                  <div class="gloss-chips">
-                    <span style="font-size:12px;color:var(--muted);align-self:center;">本段随手译：</span>
-                    ${fork.glossary.map(g => `
-                      <button type="button" class="gloss-chip ${g.readOnlyTip ? 'readonly' : ''} ${activeGloss[scopeKey] === g.term ? 'active' : ''}" data-gloss-scope="${scopeKey}" data-gloss-term="${esc(g.term)}">
-                        ${esc(g.term)}${g.readOnlyTip ? '（只看不背）' : ''}
-                      </button>
-                    `).join('')}
-                  </div>
-                  ${renderGlossaryPopover(fork.glossary, scopeKey)}
-                ` : ''}
-
-                ${renderLogicLab(fork, scopeKey, logicState)}
-
-                ${fork.bone ? `
-                  <div class="bone-card">
-                    <div class="bone-head">🦴 亮出第 ${fork.bone.index} 根骨头（${esc(fork.bone.knife)}）</div>
-                    <p class="bone-text">${esc(fork.bone.text)}</p>
-                  </div>
-                ` : ''}
-              </div>
-            ` : ''}
-          </div>
+          <button type="button" class="${cls}" data-fork-id="${fork.id}" data-opt-key="${opt.key}">
+            <span class="option-key">${opt.key}</span>
+            <span>
+              ${esc(opt.text)}
+              ${revealed && opt.isAuthorChoice ? '<span class="badge badge-success" style="margin-left:6px;">作者选择</span>' : ''}
+              ${revealed && chosen === opt.key && !opt.isAuthorChoice ? '<span class="badge badge-amber" style="margin-left:6px;">你的选择</span>' : ''}
+            </span>
+          </button>
         `;
       }).join('')}
-    </section>
+    </div>
 
-    <!-- STEP 3 -->
+    ${revealed ? `
+      <div class="reveal-area">
+        ${chosen ? `
+          <div class="choice-feedback ${isHit ? 'hit' : 'diff'}">
+            ${isHit
+              ? `✓ 和作者想一块去了（选 ${authorOpt.key}）！往下一步步点开，看高分段落怎么长出来：`
+              : `你选了 ${chosen}，作者选了 ${authorOpt.key}——往下一步步点开，感受“我原本会怎么想”和“高分卷怎么走”的半步之差：`}
+          </div>
+        ` : ''}
+
+        ${fork.paragraphs.map(para => `
+          <div class="essay-para-card">
+            <div class="para-label">
+              <span>${esc(para.label)}（逐字原文）</span>
+              <span style="font-weight:400;">点句子切换步骤 · 点虚线词看随手译</span>
+            </div>
+            <p class="para-text ${logicState.mode === 'step' ? 'has-spotlight' : ''}">${renderParagraphWithSpotlight(para.exact_quote, fork, scopeKey, logicState)}</p>
+          </div>
+        `).join('')}
+
+        ${fork.glossary && fork.glossary.length ? `
+          <div class="gloss-chips">
+            <span style="font-size:12px;color:var(--muted);align-self:center;">本段随手译：</span>
+            ${fork.glossary.map(g => `
+              <button type="button" class="gloss-chip ${g.readOnlyTip ? 'readonly' : ''} ${activeGloss[scopeKey] === g.term ? 'active' : ''}" data-gloss-scope="${scopeKey}" data-gloss-term="${esc(g.term)}">
+                ${esc(g.term)}${g.readOnlyTip ? '（只看不背）' : ''}
+              </button>
+            `).join('')}
+          </div>
+          ${renderGlossaryPopover(fork.glossary, scopeKey)}
+        ` : ''}
+
+        ${renderLogicLab(fork, scopeKey, logicState)}
+
+        ${fork.bone ? (showBone ? `
+          <div class="bone-card" style="animation:fadeIn 0.22s ease;">
+            <div class="bone-head">🦴 亮出第 ${fork.bone.index} 根骨头（${esc(fork.bone.knife)}）</div>
+            <p class="bone-text">${esc(fork.bone.text)}</p>
+          </div>
+        ` : `
+          <div style="margin-top:14px; text-align:center;">
+            <button type="button" class="btn btn-outline btn-sm" data-reveal-bone="${esc(scopeKey)}">
+              🦴 提前亮出本段第 ${fork.bone.index} 根骨头（走完上面步骤也会自动解锁）
+            </button>
+          </div>
+        `) : ''}
+      </div>
+    ` : ''}
+  `;
+
+  return standaloneCard
+    ? `<section class="step-card">${innerHtml}</section>`
+    : `<div class="fork-block">${innerHtml}</div>`;
+}
+
+function renderXrayAndNotebook(sample) {
+  return `
     <section class="step-card" id="step-3">
       <div class="step-head">
         <span class="step-num">第三步</span>
@@ -2352,7 +2496,6 @@ function renderEssay(sample) {
       </div>
     </section>
 
-    <!-- NOTEBOOK SECTION -->
     <section class="step-card" id="step-nb">
       <div class="step-head">
         <span class="step-num">积累本</span>
@@ -2419,8 +2562,11 @@ function renderEssay(sample) {
         }).join('')}
       </div>
     </section>
+  `;
+}
 
-    <!-- STEP 4 -->
+function renderPracticeSection(sample, p, practiceText, allCards, halfOpen) {
+  return `
     <section class="step-card" id="step-4">
       <div class="step-head">
         <span class="step-num">第四步</span>
@@ -2491,8 +2637,11 @@ function renderEssay(sample) {
         <div class="band-tip" style="margin-top:8px;"><strong>参考解析：</strong>${esc(sample.step4.halfStepAnswer)}</div>
       `}
     </section>
+  `;
+}
 
-    <!-- STEP 5 -->
+function renderWrapupSection(sample, p, expandAll, flawsOpen) {
+  return `
     <section class="step-card" id="step-5">
       <div class="step-head">
         <span class="step-num">第五步</span>
@@ -2515,7 +2664,6 @@ function renderEssay(sample) {
       `}
     </section>
 
-    <!-- STEP 6 -->
     <section class="step-card" id="step-6">
       <div class="step-head">
         <span class="step-num">第六步</span>
@@ -2569,8 +2717,148 @@ function renderEssay(sample) {
         </ul>
       </details>
     </section>
+  `;
+}
 
-    ${state.mode === 'teacher' ? renderTeacherReviewCard(sample) : ''}
+function renderEssay(sample) {
+  const p = getSampleProgress(sample.id);
+  const expandAll = state.mode === 'teacher' && state.teacherExpandAll;
+  const band = sample.scoreNav[p.bandIdx || 0];
+  const practiceText = getPracticeText(p);
+  const allCards = getAllSampleCards(sample);
+
+  const step1Open = expandAll || p.step1Revealed;
+  const halfOpen = expandAll || p.halfRevealed;
+  const flawsOpen = expandAll || p.flawsRevealed;
+
+  const pages = getLessonPages(sample);
+  const curPageIdx = Math.min(Math.max(p.pageIdx || 0, 0), pages.length - 1);
+  const curPage = pages[curPageIdx];
+  const pct = Math.round(((curPageIdx + 1) / pages.length) * 100);
+
+  // Full scroll view (Teacher Quick-Expand)
+  if (expandAll) {
+    return `
+      ${renderTeacherBar(true, sample)}
+      <div class="back-row">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-back-home">← 返回 5 类题库</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${['sample_02', 'sample_03', 'sample_18'].map(sid => `
+            <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : 'btn-outline'}" data-open-sample="${sid}">
+              样本 ${SAMPLES[sid].number}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <section class="essay-header">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-primary">样本 ${sample.number}</span>
+          <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
+        </div>
+        <h1>《${esc(sample.title)}》</h1>
+        <div class="knives-row">${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}</div>
+        ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
+      </section>
+
+      ${renderStep1Section(sample, p, true)}
+      <section class="step-card" id="step-2">
+        <div class="step-head"><span class="step-num">第二步</span><h2>逐段拆解全览</h2></div>
+        ${sample.step2.map((fork, fIdx) => renderSingleFork(sample, fork, fIdx, p, true, false)).join('')}
+      </section>
+      ${renderXrayAndNotebook(sample)}
+      ${renderPracticeSection(sample, p, practiceText, allCards, true)}
+      ${renderWrapupSection(sample, p, true, true)}
+      ${renderTeacherReviewCard(sample)}
+    `;
+  }
+
+  // Default: Focused Multi-Screen Progressive Stepper!
+  let pageBody = '';
+  if (curPage.id === 'step1') {
+    pageBody = `
+      <section class="essay-header" style="margin-bottom:16px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-primary">样本 ${sample.number}</span>
+          <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
+        </div>
+        <h1>《${esc(sample.title)}》</h1>
+        <div class="knives-row">${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}</div>
+        ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
+        <div class="band-box">
+          <div class="band-label">按你现在的议论文分数，先定一条重点路线：</div>
+          <div class="band-pills">
+            ${sample.scoreNav.map((b, i) => `
+              <button type="button" class="band-pill ${i === (p.bandIdx || 0) ? 'active' : ''}" data-band="${i}">${esc(b.band)}</button>
+            `).join('')}
+          </div>
+          <div class="band-result">
+            <strong>建议先重点看：</strong>${esc(band.focus)}<br/>
+            <span style="font-size:13px;">原因：${esc(band.reason)}</span>
+          </div>
+        </div>
+      </section>
+      ${renderStep1Section(sample, p, step1Open)}
+    `;
+  } else if (curPage.forkIdx !== undefined) {
+    pageBody = renderSingleFork(sample, sample.step2[curPage.forkIdx], curPage.forkIdx, p, false, true);
+  } else if (curPage.id === 'xray_nb') {
+    pageBody = renderXrayAndNotebook(sample);
+  } else if (curPage.id === 'practice') {
+    pageBody = renderPracticeSection(sample, p, practiceText, allCards, halfOpen);
+  } else if (curPage.id === 'wrapup') {
+    pageBody = renderWrapupSection(sample, p, false, flawsOpen);
+  } else if (curPage.id === 'teacher_card') {
+    pageBody = renderTeacherReviewCard(sample);
+  }
+
+  const prevPage = curPageIdx > 0 ? pages[curPageIdx - 1] : null;
+  const nextPage = curPageIdx < pages.length - 1 ? pages[curPageIdx + 1] : null;
+
+  return `
+    ${renderTeacherBar(true, sample)}
+    <div class="back-row">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-back-home">← 返回 5 类题库</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        ${['sample_02', 'sample_03', 'sample_18'].map(sid => `
+          <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : 'btn-outline'}" data-open-sample="${sid}">
+            样本 ${SAMPLES[sid].number}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="lesson-bar">
+      <div class="lesson-bar-top">
+        <div class="lesson-bar-title">《${esc(sample.title)}》 · ${esc(curPage.short)}</div>
+        <div class="lesson-bar-count">第 ${curPageIdx + 1} / ${pages.length} 关（${pct}%）</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${pct}%;"></div>
+      </div>
+      <div class="page-pills" role="tablist">
+        ${pages.map((pg, pi) => `
+          <button type="button" class="page-pill ${pi === curPageIdx ? 'active' : (pg.done ? 'done' : '')}" data-goto-page="${pi}">
+            ${pg.done && pi !== curPageIdx ? '✓ ' : ''}${esc(pg.short)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="lesson-stage" data-page-id="${esc(curPage.id)}">
+      ${pageBody}
+    </div>
+
+    <div class="lesson-footer">
+      ${prevPage ? `
+        <button type="button" class="btn btn-outline" data-goto-page="${curPageIdx - 1}">← 上一关：${esc(prevPage.short)}</button>
+      ` : `<span></span>`}
+      ${nextPage ? `
+        <button type="button" class="btn btn-primary" data-goto-page="${curPageIdx + 1}">进入下一关：${esc(nextPage.short)} →</button>
+      ` : `
+        <button type="button" class="btn btn-primary" id="btn-finish-sample">完成本篇，返回 5 类题库 →</button>
+      `}
+    </div>
   `;
 }
 
@@ -2772,6 +3060,43 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  if (t.closest('#btn-jump-teacher-card') && state.activeSampleId) {
+    const sample = SAMPLES[state.activeSampleId];
+    if (state.teacherExpandAll) {
+      const el = document.getElementById('teacher-review-card');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      const pages = getLessonPages(sample);
+      const tIdx = pages.findIndex(pg => pg.id === 'teacher_card');
+      if (tIdx !== -1) {
+        getSampleProgress(state.activeSampleId).pageIdx = tIdx;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    return;
+  }
+
+  if (t.closest('#btn-finish-sample')) {
+    state.view = 'home';
+    activeGloss = {};
+    showToast('太棒了！本篇已走完，试试换一篇或打开积累本复习');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const gotoPage = t.closest('[data-goto-page]');
+  if (gotoPage && state.activeSampleId) {
+    getSampleProgress(state.activeSampleId).pageIdx = Number(gotoPage.dataset.gotoPage);
+    activeGloss = {};
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
   if (t.closest('#btn-open-nb')) {
     renderNotebookDrawer();
     document.getElementById('nb-modal').classList.add('open');
@@ -2843,11 +3168,48 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  const revealWhy = t.closest('[data-reveal-why]');
+  if (revealWhy) {
+    const sc = revealWhy.dataset.logicScope;
+    const idx = Number(revealWhy.dataset.revealWhy);
+    const cur = getForkLogicState(sc, false);
+    cur.whyOpen[idx] = true;
+    render();
+    return;
+  }
+  const revealSkip = t.closest('[data-reveal-skip]');
+  if (revealSkip) {
+    const sc = revealSkip.dataset.logicScope;
+    const idx = Number(revealSkip.dataset.revealSkip);
+    const cur = getForkLogicState(sc, false);
+    cur.skipOpen[idx] = true;
+    render();
+    return;
+  }
+  const revealDiag = t.closest('[data-reveal-diag]');
+  if (revealDiag) {
+    const sc = revealDiag.dataset.revealDiag;
+    const cur = getForkLogicState(sc, false);
+    cur.ablationDiagOpen = true;
+    render();
+    return;
+  }
+  const revealBone = t.closest('[data-reveal-bone]');
+  if (revealBone) {
+    const sc = revealBone.dataset.revealBone;
+    const cur = getForkLogicState(sc, false);
+    cur.boneOpen = true;
+    render();
+    return;
+  }
+
   const logicStepBtn = t.closest('[data-logic-step]');
   if (logicStepBtn) {
     const sc = logicStepBtn.dataset.logicScope;
     const idx = Number(logicStepBtn.dataset.logicStep);
-    forkLogicState[sc] = { mode: 'step', stepIdx: idx };
+    const cur = getForkLogicState(sc, false);
+    cur.mode = 'step';
+    cur.stepIdx = idx;
     render();
     return;
   }
@@ -2855,7 +3217,7 @@ document.addEventListener('click', (e) => {
   if (logicModeBtn) {
     const sc = logicModeBtn.dataset.logicScope;
     const cur = getForkLogicState(sc, false);
-    forkLogicState[sc] = { mode: logicModeBtn.dataset.logicMode, stepIdx: cur.stepIdx || 0 };
+    cur.mode = logicModeBtn.dataset.logicMode;
     render();
     return;
   }
@@ -2863,7 +3225,9 @@ document.addEventListener('click', (e) => {
   if (jumpSpan) {
     const sc = jumpSpan.dataset.jumpScope;
     const idx = Number(jumpSpan.dataset.jumpStep);
-    forkLogicState[sc] = { mode: 'step', stepIdx: idx };
+    const cur = getForkLogicState(sc, false);
+    cur.mode = 'step';
+    cur.stepIdx = idx;
     render();
     return;
   }
