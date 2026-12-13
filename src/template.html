@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>EssayMind · 高中思辨议论文逆向工坊（v4.1 互动样板）</title>
-<meta name="description" content="高中思辨议论文逆向拆解学生端互动样板：逐段猜棋摸骨、原文点词随手译、高频概念与精准动词积累本、双通路仿写实时激活与老师审阅反馈模式。" />
+<meta name="description" content="高中思辨议论文范文逆向拆解：审题概念剖析、立意分档、逐段思路拆解、全文总结、词语积累与仿写练习，附老师审阅反馈模式。" />
 <style>
   :root {
     --bg: #F7F5F0;
@@ -1661,6 +1661,140 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  /* Concept Analysis, Lixiang Ladder & Full Summary */
+  .knives-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 10px 0 4px;
+    font-weight: 600;
+  }
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+    margin: 12px 0 16px;
+  }
+  .concept-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .concept-term {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--primary);
+  }
+  .concept-literal {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .concept-essence {
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border-left: 3px solid var(--primary);
+    padding: 8px 10px;
+    border-radius: 0 6px 6px 0;
+    margin-top: 2px;
+  }
+  .concept-notthis {
+    font-size: 13px;
+    color: #5C3008;
+    background: var(--amber-bg);
+    border-left: 3px solid var(--amber);
+    padding: 7px 10px;
+    border-radius: 0 6px 6px 0;
+  }
+  .relation-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin: 10px 0 14px;
+    font-size: 14px;
+  }
+  .ladder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .ladder-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+  .ladder-card.is-author {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+  }
+  .ladder-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .ladder-text {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .ladder-verdict {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .thesis-box {
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin: 12px 0 16px;
+    color: #124831;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .chain-box {
+    background: var(--surface-tint);
+    border: 1px solid #C6DEDE;
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+    margin: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .chain-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.55;
+  }
+  .chain-label {
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .bone-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin: 10px 0 16px;
+  }
+  .bone-summary-card {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+
   @media (max-width: 680px) {
     .quick-picks { grid-template-columns: 1fr; }
     .half-step-grid { grid-template-columns: 1fr; }
@@ -1797,6 +1931,9 @@ function getSampleProgress(sid) {
       pageIdx: 0,
       bandIdx: 0,
       step1Revealed: false,
+      conceptOpen: {},
+      lixiangRevealed: false,
+      summarySeen: false,
       thinkText: '',
       forks: {},
       path: 'A',
@@ -1809,10 +1946,15 @@ function getSampleProgress(sid) {
       checks: {}
     };
   }
-  if (typeof state.progress[sid].pageIdx !== 'number') {
-    state.progress[sid].pageIdx = 0;
-  }
-  return state.progress[sid];
+  const p = state.progress[sid];
+  if (typeof p.pageIdx !== 'number') p.pageIdx = 0;
+  if (!p.conceptOpen) p.conceptOpen = {};
+  if (!p.forks) p.forks = {};
+  if (!p.pathA) p.pathA = {};
+  if (!p.warmupRevealed) p.warmupRevealed = {};
+  if (!p.warmupDone) p.warmupDone = {};
+  if (!p.checks) p.checks = {};
+  return p;
 }
 
 function getTeacherNote(sid) {
@@ -1906,7 +2048,7 @@ function renderParagraphWithGlossary(text, glossary, scopeKey) {
     if (matched) {
       const isReadOnly = !!matched.readOnlyTip;
       const isActive = activeGloss[scopeKey] === matched.term;
-      out += `<span class="gloss-term ${isReadOnly ? 'readonly' : ''} ${isActive ? 'active' : ''}" data-gloss-scope="${esc(scopeKey)}" data-gloss-term="${esc(matched.term)}" title="点击查看随手译">${esc(matched.term)}</span>`;
+      out += `<span class="gloss-term ${isReadOnly ? 'readonly' : ''} ${isActive ? 'active' : ''}" data-gloss-scope="${esc(scopeKey)}" data-gloss-term="${esc(matched.term)}" title="点击查看词语解释">${esc(matched.term)}</span>`;
       idx += matched.term.length;
     } else {
       out += esc(text[idx]);
@@ -2025,7 +2167,7 @@ function renderSingleStepCard(step, idx, total, scopeKey, fork, logicState, forc
             </button>
           ` : (fork.ablation ? `
             <button type="button" class="ablation-btn" data-logic-scope="${esc(scopeKey)}" data-logic-mode="ablation">
-              ⚡ 下一步实验：${esc(fork.ablation.toggleLabel)} →
+              对比实验：${esc(fork.ablation.toggleLabel)} →
             </button>
           ` : `<span class="badge badge-success">✓ 本段逻辑链已走完</span>`)) : `
             <span style="font-size:12px; color:var(--muted);">先点上方按钮揭晓这一步的作用</span>
@@ -2052,7 +2194,7 @@ function renderLogicLab(fork, scopeKey, logicState) {
     <div class="logic-lab">
       <div class="logic-lab-head">
         <div class="logic-lab-title">
-          段内逻辑聚光灯
+          段内思路拆解
           <span class="logic-lab-sub">（一步一步点开，上方原文同步高亮）</span>
         </div>
         <div class="logic-lab-controls">
@@ -2060,7 +2202,7 @@ function renderLogicLab(fork, scopeKey, logicState) {
           <button type="button" class="btn btn-sm ${logicState.mode === 'all' ? 'btn-primary' : 'btn-outline'}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="all">全览</button>
           ${fork.ablation ? `
             <button type="button" class="ablation-btn ${logicState.mode === 'ablation' ? 'active' : ''}" data-logic-scope="${esc(scopeKey)}" data-logic-mode="${logicState.mode === 'ablation' ? 'step' : 'ablation'}">
-              ${logicState.mode === 'ablation' ? '↺ 还原高分完整版' : '⚡ 删步对照实验'}
+              ${logicState.mode === 'ablation' ? '↺ 还原高分完整版' : '对比：删掉这一步会怎样'}
             </button>
           ` : ''}
         </div>
@@ -2083,7 +2225,7 @@ function renderLogicLab(fork, scopeKey, logicState) {
       ${logicState.mode === 'ablation' && fork.ablation ? `
         <div class="ablation-box">
           <div class="ablation-head">
-            <strong style="color:var(--danger); font-size:14px;">⚡ 删步退化对照：${esc(fork.ablation.degradedLabel)}</strong>
+            <strong style="color:var(--danger); font-size:14px;">对比：删掉关键推理后（${esc(fork.ablation.degradedLabel)}）</strong>
             <button type="button" class="btn btn-sm btn-outline" data-logic-scope="${esc(scopeKey)}" data-logic-mode="step">↺ 还原高分完整逻辑</button>
           </div>
           <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
@@ -2092,10 +2234,10 @@ function renderLogicLab(fork, scopeKey, logicState) {
           <div class="ablation-degraded">${esc(fork.ablation.strippedText)}</div>
           ${!diagOpen ? `
             <button type="button" class="ablation-btn" data-reveal-diag="${esc(scopeKey)}">
-              揭晓诊断：为什么一删就掉档 →
+              看原因：为什么一删就掉档 →
             </button>
           ` : `
-            <div class="ablation-diag">诊断：${esc(fork.ablation.diagnosis)}</div>
+            <div class="ablation-diag">原因：${esc(fork.ablation.diagnosis)}</div>
           `}
         </div>
       ` : logicState.mode === 'all' ? `
@@ -2122,7 +2264,7 @@ function renderGlossaryPopover(glossary, scopeKey) {
     <div class="gloss-popover ${isReadOnly ? 'readonly-pop' : ''}">
       <div style="flex:1; min-width:200px;">
         <div style="font-weight:700; margin-bottom:2px;">
-          随手译 · 「${esc(g.term)}」
+          词语解释 · 「${esc(g.term)}」
           ${isReadOnly ? '<span class="badge badge-amber" style="margin-left:6px;">只看不背</span>' : (g.collectable ? '<span class="badge badge-primary" style="margin-left:6px;">高频可复用</span>' : '')}
         </div>
         <div>${esc(g.brief)}</div>
@@ -2172,14 +2314,14 @@ function renderTeacherBar(inEssay, sample) {
         <strong>老师审阅模式已开启</strong>：
         ${inEssay
           ? (state.teacherExpandAll
-              ? '当前为「长页全览」（免翻页、全展开），最下方可直接填写评价并一键复制发微信。'
-              : '当前按学生「闯关翻页」视角呈现；您也可以点右侧一键切到长页全览快速审读。')
-          : '点开任意一篇可按学生视角闯关体验，或一键切到长页全览快速把关。'}
+              ? '当前为「长页全览」（免翻页、全展开），最下方可直接填写评价并复制发微信。'
+              : '当前按学生「逐页学习」视角呈现；您也可以点右侧切到长页全览快速审读。')
+          : '点开任意一篇可按学生视角逐页学习，或切到长页全览快速把关。'}
       </div>
       ${inEssay ? `
         <div class="teacher-bar-actions">
           <button type="button" class="btn btn-sm ${state.teacherExpandAll ? 'btn-amber' : 'btn-outline'}" id="btn-toggle-expand">
-            ${state.teacherExpandAll ? '✓ 长页全览中（切回学生闯关翻页）' : '一键切到长页全览（免翻页速览）'}
+            ${state.teacherExpandAll ? '✓ 长页全览中（切回逐页学习）' : '切到长页全览（免翻页速览）'}
           </button>
           <button type="button" class="btn btn-sm btn-outline" id="btn-jump-teacher-card">直达评价卡 ↓</button>
         </div>
@@ -2196,11 +2338,10 @@ function renderHome() {
   return `
     ${renderTeacherBar(false)}
     <section class="hero">
-      <div class="hero-kicker">PHASE 1 · 可交互学生端样板（3 篇代表作先行体验 · 18 篇分 5 类总蓝图）</div>
+      <div class="hero-kicker">高中思辨议论文 · 范文逆向拆解（已上线 3 篇 / 共 18 篇，分 5 类）</div>
       <h1>高中思辨议论文逆向拆解工坊</h1>
       <p>
-        不背范文、不提前剧透骨架。按<strong>「一关一屏渐进闯关：审题排雷 → 逐段猜棋聚光灯 → 点词随手译 → 收入积累本 → 仿写当场点亮」</strong>一步步走完。
-        当前已导入 3 篇代表作供试玩与老师把关，确认手感后可一键导入全部 18 篇。
+        不背范文。每篇按<strong>「审题 → 立意 → 逐段拆解 → 全文总结 → 积累 → 练习」</strong>的顺序学：每一步先自己想，再看高分卷怎么想。
       </p>
       <div class="quick-picks">
         ${readySamples.map(s => {
@@ -2210,7 +2351,7 @@ function renderHome() {
             <button type="button" class="quick-pick" data-open-sample="${s.id}">
               <div class="quick-pick-top">
                 <span>样本 ${s.number} · ${esc(s.exam)}</span>
-                <span>${doneForks > 0 ? `已猜 ${doneForks}/${s.step2.length}` : '开始闯关 →'}</span>
+                <span>${doneForks > 0 ? `已学 ${doneForks}/${s.step2.length}` : '开始学习 →'}</span>
               </div>
               <div class="quick-pick-title">《${esc(s.title)}》</div>
               <div class="quick-pick-meta">${esc(s.badge)}</div>
@@ -2259,8 +2400,8 @@ function renderHome() {
                   <div class="sample-exam">${esc(item.exam)} · ${esc(item.tag)}</div>
                 </div>
                 <div class="sample-foot">
-                  <span style="color:var(--muted);">${isReady ? '闯关翻页 + 逻辑聚光灯 + 随手译 + 积累本' : '已完成 v4.1 文档，待编译入库'}</span>
-                  ${isReady ? '<strong style="color:var(--primary);">开始闯关 →</strong>' : ''}
+                  <span style="color:var(--muted);">${isReady ? '审题立意 + 逐段拆解 + 全文总结 + 积累本' : '已完成 v4.1 文档，待编译入库'}</span>
+                  ${isReady ? '<strong style="color:var(--primary);">开始学习 →</strong>' : ''}
                 </div>
               </div>
             `;
@@ -2279,37 +2420,63 @@ function getLessonPages(sample) {
   const practiceLen = getPracticeText(p).trim().length;
 
   const pages = [
-    { id: 'step1', short: '审题排雷', title: '第一步 · 只看题，先排雷', done: !!p.step1Revealed }
+    { id: 'step1', short: '审题', title: '第一步 · 审题：拆开题目的关键概念', done: !!p.step1Revealed },
+    { id: 'lixiang', short: '立意', title: '第二步 · 立意：找到题目的本质问题', done: !!p.lixiangRevealed }
   ];
   sample.step2.forEach((fork, i) => {
     pages.push({
       id: `fork_${i}`,
       forkIdx: i,
-      short: `岔路${CIRCLED_NUMS[i] || (i + 1)}`,
+      short: `拆解${i + 1}`,
       title: fork.title,
       done: !!p.forks[fork.id]
     });
   });
-  pages.push({ id: 'xray_nb', short: 'X光+积累本', title: '第三步 · X 光回看 & 收入积累本', done: savedAny });
-  pages.push({ id: 'practice', short: '动手仿写', title: '第四步 · 动手练（实时点亮词卡）', done: practiceLen > 0 });
-  pages.push({ id: 'wrapup', short: '去滤镜+热身', title: '第五、六步 · 去滤镜 & 隔天热身', done: !!p.flawsRevealed });
+  pages.push({ id: 'summary', short: '全文总结', title: '第四步 · 全文总结：把拆开的部分合起来', done: !!p.summarySeen });
+  pages.push({ id: 'notebook', short: '积累本', title: '第五步 · 积累本', done: savedAny });
+  pages.push({ id: 'practice', short: '动手练', title: '第六步 · 动手练', done: practiceLen > 0 });
+  pages.push({ id: 'wrapup', short: '不足与复习', title: '第七步 · 这篇的不足 & 隔天复习', done: !!p.flawsRevealed });
   if (state.mode === 'teacher') {
     pages.push({ id: 'teacher_card', short: '老师评价卡', title: '老师教学评价与反馈', done: !!(tn.r1 || tn.comment) });
   }
   return pages;
 }
 
+function renderConceptSummaryBox(sample) {
+  const ca = sample.step1.conceptAnalysis;
+  const termsText = ca.keyTerms.map(k => k.term).join(' / ');
+  return `
+    <div class="chain-box">
+      <div class="chain-row">
+        <span class="chain-label">关键概念：</span>
+        <span>${esc(termsText)}</span>
+      </div>
+      <div class="chain-row">
+        <span class="chain-label">→ 本质问题：</span>
+        <span>${esc(ca.coreIssue)}</span>
+      </div>
+      <div class="chain-row">
+        <span class="chain-label">→ 本文立意：</span>
+        <span><strong>${esc(ca.authorThesis)}</strong></span>
+      </div>
+    </div>
+  `;
+}
+
 function renderStep1Section(sample, p, step1Open) {
+  const ca = sample.step1.conceptAnalysis;
+  const expandAll = state.mode === 'teacher' && state.teacherExpandAll;
+  const conceptOpen = p.conceptOpen || {};
   return `
     <section class="step-card" id="step-1">
       <div class="step-head">
         <span class="step-num">第一步</span>
-        <h2>只看题，先别看作文</h2>
+        <h2>审题：拆开题目的关键概念</h2>
       </div>
       <div class="prompt-box">${renderParagraphWithGlossary(sample.step1.prompt, sample.step1.promptGlossary, 'prompt')}</div>
       ${sample.step1.promptGlossary && sample.step1.promptGlossary.length ? `
         <div class="gloss-chips">
-          <span style="font-size:12px;color:var(--muted);align-self:center;">题干随手译（点词查看）：</span>
+          <span style="font-size:12px;color:var(--muted);align-self:center;">题干词语解释（点词查看）：</span>
           ${sample.step1.promptGlossary.map(g => `
             <button type="button" class="gloss-chip ${activeGloss['prompt'] === g.term ? 'active' : ''}" data-gloss-scope="prompt" data-gloss-term="${esc(g.term)}">${esc(g.term)}</button>
           `).join('')}
@@ -2318,21 +2485,21 @@ function renderStep1Section(sample, p, step1Open) {
       ` : ''}
 
       <div class="think-box">
-        <strong>✋ 停一下，先想 30 秒再看对照：</strong>
+        <strong>✋ 停一下，先想 30 秒再看拆解：</strong>
         <ul>
           ${sample.step1.thinkQuestions.map(q => `<li>${esc(q)}</li>`).join('')}
         </ul>
-        <input type="text" class="input-line" id="step1-think-input" placeholder="在这里随手写一句你的审题判断（不写也能直接揭晓）…" value="${esc(p.thinkText || '')}" />
+        <input type="text" class="input-line" id="step1-think-input" placeholder="在这里随手写一句你的审题判断（不写也能直接看拆解）…" value="${esc(p.thinkText || '')}" />
         ${!step1Open ? `
           <div style="margin-top:12px;">
-            <button type="button" class="btn btn-primary" id="btn-reveal-step1">我想好了，揭晓题眼开关与排雷 →</button>
+            <button type="button" class="btn btn-primary" id="btn-reveal-step1">我想好了，看拆解 →</button>
           </div>
         ` : ''}
       </div>
 
       ${step1Open ? `
         <div class="reveal-area">
-          <h3 style="margin:0 0 8px; font-size:15.5px;">对照：这道题的“开关”在哪（刀 1 · 题眼限定词显微镜）</h3>
+          <h3 style="margin:0 0 8px; font-size:15.5px;">1. 题目里的限定词和指令</h3>
           <div class="switch-grid">
             ${sample.step1.switches.map(sw => `
               <div class="switch-item">
@@ -2341,9 +2508,79 @@ function renderStep1Section(sample, p, step1Open) {
               </div>
             `).join('')}
           </div>
-          <div class="real-q">命题人真正在问的是：${esc(sample.step1.realQuestion)}</div>
 
-          <h3 style="margin:16px 0 6px; font-size:15.5px;">先排雷：同题不同写法的真实结果</h3>
+          <h3 style="margin:16px 0 6px; font-size:15.5px;">2. 核心概念剖析</h3>
+          <div class="concept-grid">
+            ${ca.keyTerms.map(kt => {
+              const isOpen = expandAll || !!conceptOpen[kt.term];
+              return `
+                <div class="concept-card">
+                  <div class="concept-term">「${esc(kt.term)}」</div>
+                  <div class="concept-literal"><strong>字面意思：</strong>${esc(kt.literal)}</div>
+                  ${!isOpen ? `
+                    <div style="margin-top:4px;">
+                      <button type="button" class="btn btn-sm btn-outline" data-reveal-concept="${esc(kt.term)}">它的本质是什么？</button>
+                    </div>
+                  ` : `
+                    <div class="concept-essence" style="animation:fadeIn 0.2s ease;"><strong>本质：</strong>${esc(kt.essence)}</div>
+                    <div class="concept-notthis" style="animation:fadeIn 0.2s ease;"><strong>容易混成：</strong>${esc(kt.notThis)}</div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="real-q">拆完以后，题目换成一句话：${esc(sample.step1.realQuestion)}</div>
+        </div>
+      ` : ''}
+    </section>
+  `;
+}
+
+function renderLixiangSection(sample, p, open) {
+  const ca = sample.step1.conceptAnalysis;
+  return `
+    <section class="step-card" id="step-lixiang">
+      <div class="step-head">
+        <span class="step-num">第二步</span>
+        <h2>立意：找到题目的本质问题</h2>
+      </div>
+
+      <h3 style="margin:0 0 8px; font-size:15.5px;">1. 几个概念是什么关系</h3>
+      <div class="relation-box">
+        <strong>${esc(ca.relation.type)}</strong>：${esc(ca.relation.explain)}
+      </div>
+
+      <div class="real-q">这道题的本质问题：${esc(ca.coreIssue)}</div>
+
+      <h3 style="margin:16px 0 8px; font-size:15.5px;">2. 立意分几档（从低到高）</h3>
+      <div class="ladder-list">
+        ${ca.angles.map(ang => {
+          const markAuthor = open && ang.isAuthorLevel;
+          return `
+            <div class="ladder-card ${markAuthor ? 'is-author' : ''}">
+              <div class="ladder-top">
+                <span class="badge ${markAuthor ? 'badge-success' : (ang.level === '偏题' ? 'badge-amber' : 'badge-primary')}">${esc(ang.level)}</span>
+                ${markAuthor ? '<span class="badge badge-success">本文</span>' : ''}
+                ${ang.evidence ? `<span class="badge badge-muted">${esc(ang.evidence)}</span>` : ''}
+              </div>
+              <div class="ladder-text">${esc(ang.text)}</div>
+              <div class="ladder-verdict">${esc(ang.verdict)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      ${!open ? `
+        <div style="margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="btn-reveal-lixiang">看这篇范文的立意和同题对比 →</button>
+        </div>
+      ` : `
+        <div class="reveal-area">
+          <h3 style="margin:0 0 8px; font-size:15.5px;">3. 本文立意</h3>
+          <div class="thesis-box">${esc(ca.authorThesis)}</div>
+
+          <h3 style="margin:16px 0 6px; font-size:15.5px;">4. 同一道题，不同写法的真实结果</h3>
           <p style="margin:0 0 8px; font-size:13.5px; color:var(--ink-2);">${esc(sample.step1.pitfallIntro)}</p>
           ${sample.step1.pitfallQuote ? `<div class="quote-block"><strong>官方解析原话：</strong>“${esc(sample.step1.pitfallQuote)}”</div>` : ''}
           <div class="pitfall-list">
@@ -2360,8 +2597,11 @@ function renderStep1Section(sample, p, step1Open) {
           </div>
           ${sample.step1.pitfallTakeaways.map(t => `<p style="font-size:13.5px; margin:8px 0; color:var(--ink-2);">• ${esc(t)}</p>`).join('')}
           <div class="band-tip"><strong>给 40–45 分同学的一条：</strong>${esc(sample.step1.bandTip)}</div>
+
+          <h3 style="margin:16px 0 6px; font-size:15.5px;">审题立意小结</h3>
+          ${renderConceptSummaryBox(sample)}
         </div>
-      ` : ''}
+      `}
     </section>
   `;
 }
@@ -2380,7 +2620,7 @@ function renderSingleFork(sample, fork, fIdx, p, expandAll, standaloneCard) {
   const innerHtml = `
     ${standaloneCard ? `
       <div class="step-head">
-        <span class="step-num">逐段猜棋 ${fIdx + 1}/${sample.step2.length}</span>
+        <span class="step-num">第三步 · 逐段拆解 ${fIdx + 1}/${sample.step2.length}</span>
         <h2>${esc(fork.title)}</h2>
       </div>
     ` : `<h3 class="fork-title">${esc(fork.title)}</h3>`}
@@ -2421,7 +2661,7 @@ function renderSingleFork(sample, fork, fIdx, p, expandAll, standaloneCard) {
           <div class="essay-para-card">
             <div class="para-label">
               <span>${esc(para.label)}（逐字原文）</span>
-              <span style="font-weight:400;">点句子切换步骤 · 点虚线词看随手译</span>
+              <span style="font-weight:400;">点句子看对应步骤 · 点虚线词看解释</span>
             </div>
             <p class="para-text ${logicState.mode === 'step' ? 'has-spotlight' : ''}">${renderParagraphWithSpotlight(para.exact_quote, fork, scopeKey, logicState)}</p>
           </div>
@@ -2429,7 +2669,7 @@ function renderSingleFork(sample, fork, fIdx, p, expandAll, standaloneCard) {
 
         ${fork.glossary && fork.glossary.length ? `
           <div class="gloss-chips">
-            <span style="font-size:12px;color:var(--muted);align-self:center;">本段随手译：</span>
+            <span style="font-size:12px;color:var(--muted);align-self:center;">本段词语解释：</span>
             ${fork.glossary.map(g => `
               <button type="button" class="gloss-chip ${g.readOnlyTip ? 'readonly' : ''} ${activeGloss[scopeKey] === g.term ? 'active' : ''}" data-gloss-scope="${scopeKey}" data-gloss-term="${esc(g.term)}">
                 ${esc(g.term)}${g.readOnlyTip ? '（只看不背）' : ''}
@@ -2443,13 +2683,13 @@ function renderSingleFork(sample, fork, fIdx, p, expandAll, standaloneCard) {
 
         ${fork.bone ? (showBone ? `
           <div class="bone-card" style="animation:fadeIn 0.22s ease;">
-            <div class="bone-head">🦴 亮出第 ${fork.bone.index} 根骨头（${esc(fork.bone.knife)}）</div>
+            <div class="bone-head">关键写法 ${fork.bone.index}：${esc(fork.bone.knife)}</div>
             <p class="bone-text">${esc(fork.bone.text)}</p>
           </div>
         ` : `
           <div style="margin-top:14px; text-align:center;">
             <button type="button" class="btn btn-outline btn-sm" data-reveal-bone="${esc(scopeKey)}">
-              🦴 提前亮出本段第 ${fork.bone.index} 根骨头（走完上面步骤也会自动解锁）
+              提前看本段的关键写法（看完上面的步骤也会自动显示）
             </button>
           </div>
         `) : ''}
@@ -2462,16 +2702,25 @@ function renderSingleFork(sample, fork, fIdx, p, expandAll, standaloneCard) {
     : `<div class="fork-block">${innerHtml}</div>`;
 }
 
-function renderXrayAndNotebook(sample) {
+function renderSummarySection(sample) {
+  const bones = sample.step2
+    .map(f => f.bone)
+    .filter(Boolean)
+    .sort((a, b) => a.index - b.index);
   return `
-    <section class="step-card" id="step-3">
+    <section class="step-card" id="step-summary">
       <div class="step-head">
-        <span class="step-num">第三步</span>
-        <h2>${esc(sample.step3.xrayTitle)}</h2>
+        <span class="step-num">第四步</span>
+        <h2>全文总结：把拆开的部分合起来</h2>
       </div>
+
+      <h3 style="margin:4px 0 8px; font-size:15.5px;">1. 审题立意</h3>
+      ${renderConceptSummaryBox(sample)}
+
+      <h3 style="margin:18px 0 8px; font-size:15.5px;">2. ${esc(sample.step3.xrayTitle)}</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th style="width:95px;">段落</th><th>这段在干什么（一句话）</th><th style="width:85px;">对应骨头</th></tr></thead>
+          <thead><tr><th style="width:95px;">段落</th><th>这段在干什么（一句话）</th><th style="width:95px;">用到的写法</th></tr></thead>
           <tbody>
             ${sample.step3.xrayRows.map(r => `
               <tr><td><strong>${esc(r.para)}</strong></td><td>${esc(r.summary)}</td><td>${esc(r.bone)}</td></tr>
@@ -2480,7 +2729,17 @@ function renderXrayAndNotebook(sample) {
         </table>
       </div>
 
-      <h3 style="margin:18px 0 8px; font-size:15.5px;">${esc(sample.step3.compareTitle)}</h3>
+      <h3 style="margin:18px 0 8px; font-size:15.5px;">3. 三个关键写法</h3>
+      <div class="bone-summary-grid">
+        ${bones.map(b => `
+          <div class="bone-summary-card">
+            <div class="bone-head">写法 ${b.index}｜${esc(b.knife)}</div>
+            <p class="bone-text" style="font-size:13.5px; font-weight:600;">${esc(b.text)}</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <h3 style="margin:18px 0 8px; font-size:15.5px;">4. ${esc(sample.step3.compareTitle)}</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -2494,10 +2753,14 @@ function renderXrayAndNotebook(sample) {
         </table>
       </div>
     </section>
+  `;
+}
 
+function renderNotebookSection(sample) {
+  return `
     <section class="step-card" id="step-nb">
       <div class="step-head">
-        <span class="step-num">积累本</span>
+        <span class="step-num">第五步</span>
         <h2>收入你的积累本（2 个高频概念 + 3 个精准动词）</h2>
       </div>
       <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">${esc(sample.notebook.intro)}</p>
@@ -2568,7 +2831,7 @@ function renderPracticeSection(sample, p, practiceText, allCards, halfOpen) {
   return `
     <section class="step-card" id="step-4">
       <div class="step-head">
-        <span class="step-num">第四步</span>
+        <span class="step-num">第六步</span>
         <h2>动手练（写进 1 个刚收的词，实时点亮掌握度）</h2>
       </div>
       <div class="prompt-box" style="margin-bottom:12px;">${esc(sample.step4.practicePrompt)}</div>
@@ -2643,14 +2906,14 @@ function renderWrapupSection(sample, p, expandAll, flawsOpen) {
   return `
     <section class="step-card" id="step-5">
       <div class="step-head">
-        <span class="step-num">第五步</span>
-        <h2>去滤镜：${esc(sample.step5.title)}</h2>
+        <span class="step-num">第七步</span>
+        <h2>这篇的不足：${esc(sample.step5.title)}</h2>
       </div>
       ${!flawsOpen ? `
         <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">
-          高分卷不是没有毛病。先把前面 3 根骨头学到手，再点开看这篇的真实瑕疵（已区分转写错字和考生原病）：
+          高分卷不是没有毛病。先把前面 3 个关键写法学到手，再点开看这篇的真实瑕疵（已区分转写错字和考生原病）：
         </p>
-        <button type="button" class="btn btn-outline" id="btn-reveal-flaws">点开去滤镜：看看这篇高分卷的毛病</button>
+        <button type="button" class="btn btn-outline" id="btn-reveal-flaws">看看这篇高分卷的毛病</button>
       ` : `
         <p style="margin:0 0 12px; font-size:14px; color:var(--ink-2);">${esc(sample.step5.intro)}</p>
         ${sample.step5.flaws.map(f => `
@@ -2665,10 +2928,10 @@ function renderWrapupSection(sample, p, expandAll, flawsOpen) {
 
     <section class="step-card" id="step-6">
       <div class="step-head">
-        <span class="step-num">第六步</span>
+        <span class="step-num">隔天复习</span>
         <h2>3 天后、7 天后，换个题再写</h2>
       </div>
-      <h3 style="margin:0 0 8px; font-size:15px;">先做 10 秒「积累本热身」（不翻前文）</h3>
+      <h3 style="margin:0 0 8px; font-size:15px;">先做 10 秒「积累本复习」（不翻前文）</h3>
       ${sample.step6.warmup.map((w, wi) => {
         const rev = expandAll || !!p.warmupRevealed[wi];
         const done = !!p.warmupDone[wi];
@@ -2727,6 +2990,7 @@ function renderEssay(sample) {
   const allCards = getAllSampleCards(sample);
 
   const step1Open = expandAll || p.step1Revealed;
+  const lixiangOpen = expandAll || p.lixiangRevealed;
   const halfOpen = expandAll || p.halfRevealed;
   const flawsOpen = expandAll || p.flawsRevealed;
 
@@ -2756,16 +3020,19 @@ function renderEssay(sample) {
           <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
         </div>
         <h1>《${esc(sample.title)}》</h1>
-        <div class="knives-row">${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}</div>
+        <div class="knives-label">本篇用到的方法：</div>
+        <div class="knives-row" style="margin-top:4px;">${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}</div>
         ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
       </section>
 
       ${renderStep1Section(sample, p, true)}
+      ${renderLixiangSection(sample, p, true)}
       <section class="step-card" id="step-2">
-        <div class="step-head"><span class="step-num">第二步</span><h2>逐段拆解全览</h2></div>
+        <div class="step-head"><span class="step-num">第三步</span><h2>逐段拆解全览</h2></div>
         ${sample.step2.map((fork, fIdx) => renderSingleFork(sample, fork, fIdx, p, true, false)).join('')}
       </section>
-      ${renderXrayAndNotebook(sample)}
+      ${renderSummarySection(sample)}
+      ${renderNotebookSection(sample)}
       ${renderPracticeSection(sample, p, practiceText, allCards, true)}
       ${renderWrapupSection(sample, p, true, true)}
       ${renderTeacherReviewCard(sample)}
@@ -2782,7 +3049,8 @@ function renderEssay(sample) {
           <span class="badge badge-amber">${esc(sample.exam)} · ${esc(sample.badge)}</span>
         </div>
         <h1>《${esc(sample.title)}》</h1>
-        <div class="knives-row">${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}</div>
+        <div class="knives-label">本篇用到的方法：</div>
+        <div class="knives-row" style="margin-top:4px;">${sample.knives.map(k => `<span class="knife-pill">${esc(k)}</span>`).join('')}</div>
         ${sample.introNote ? `<div class="intro-note">${esc(sample.introNote)}</div>` : ''}
         <div class="band-box">
           <div class="band-label">按你现在的议论文分数，先定一条重点路线：</div>
@@ -2799,10 +3067,18 @@ function renderEssay(sample) {
       </section>
       ${renderStep1Section(sample, p, step1Open)}
     `;
+  } else if (curPage.id === 'lixiang') {
+    pageBody = renderLixiangSection(sample, p, lixiangOpen);
   } else if (curPage.forkIdx !== undefined) {
     pageBody = renderSingleFork(sample, sample.step2[curPage.forkIdx], curPage.forkIdx, p, false, true);
-  } else if (curPage.id === 'xray_nb') {
-    pageBody = renderXrayAndNotebook(sample);
+  } else if (curPage.id === 'summary') {
+    if (!p.summarySeen) {
+      p.summarySeen = true;
+      saveState();
+    }
+    pageBody = renderSummarySection(sample);
+  } else if (curPage.id === 'notebook') {
+    pageBody = renderNotebookSection(sample);
   } else if (curPage.id === 'practice') {
     pageBody = renderPracticeSection(sample, p, practiceText, allCards, halfOpen);
   } else if (curPage.id === 'wrapup') {
@@ -2830,7 +3106,7 @@ function renderEssay(sample) {
     <div class="lesson-bar">
       <div class="lesson-bar-top">
         <div class="lesson-bar-title">《${esc(sample.title)}》 · ${esc(curPage.short)}</div>
-        <div class="lesson-bar-count">第 ${curPageIdx + 1} / ${pages.length} 关（${pct}%）</div>
+        <div class="lesson-bar-count">第 ${curPageIdx + 1} / ${pages.length} 步（${pct}%）</div>
       </div>
       <div class="progress-track">
         <div class="progress-fill" style="width:${pct}%;"></div>
@@ -2850,10 +3126,10 @@ function renderEssay(sample) {
 
     <div class="lesson-footer">
       ${prevPage ? `
-        <button type="button" class="btn btn-outline" data-goto-page="${curPageIdx - 1}">← 上一关：${esc(prevPage.short)}</button>
+        <button type="button" class="btn btn-outline" data-goto-page="${curPageIdx - 1}">← 上一步：${esc(prevPage.short)}</button>
       ` : `<span></span>`}
       ${nextPage ? `
-        <button type="button" class="btn btn-primary" data-goto-page="${curPageIdx + 1}">进入下一关：${esc(nextPage.short)} →</button>
+        <button type="button" class="btn btn-primary" data-goto-page="${curPageIdx + 1}">下一步：${esc(nextPage.short)} →</button>
       ` : `
         <button type="button" class="btn btn-primary" id="btn-finish-sample">完成本篇，返回 5 类题库 →</button>
       `}
@@ -2865,16 +3141,16 @@ function renderTeacherReviewCard(sample) {
   const tn = getTeacherNote(sample.id);
   const questions = [
     { key: 'r1', label: '1. 审题与边界尺度（有没有带偏学生？）', opts: ['很准，贴合高考阅卷尺度', '整体准确，个别表述偏严/偏松', '有硬伤，需要修改'] },
-    { key: 'r2', label: '2. 3 根骨头与段内拆解对学生的难易度', opts: ['刚好够得着，适合高二/高三', '对 45 分学生偏深，需再讲白一点', '偏浅，可再挖深半步'] },
-    { key: 'r3', label: '3. 随手译与积累本词卡的考场实用性', opts: ['很实用，平时批改学生正缺这些', '一般，有些词偏书面', '部分词需要替换'] },
-    { key: 'r4', label: '4. 互动节奏（猜棋 + 仿写点亮）教学意愿', opts: ['可以直接发给学生试玩', '按下面意见微调后愿意发给学生', '目前形态暂不适合学生'] }
+    { key: 'r2', label: '2. 3 个关键写法与段内拆解对学生的难易度', opts: ['刚好够得着，适合高二/高三', '对 45 分学生偏深，需再讲白一点', '偏浅，可再挖深半步'] },
+    { key: 'r3', label: '3. 词语解释与积累本词卡的考场实用性', opts: ['很实用，平时批改学生正缺这些', '一般，有些词偏书面', '部分词需要替换'] },
+    { key: 'r4', label: '4. 审题概念剖析与立意分档是否讲到了题目的本质', opts: ['讲到了本质，学生能看懂', '方向对，但个别概念还要再挖深', '偏难，需要讲得更白'] }
   ];
 
   return `
     <section class="teacher-panel" id="teacher-review-card">
       <h2>老师教学评价卡 · 样本 ${sample.number}《${esc(sample.title)}》</h2>
       <p style="margin:0 0 12px; font-size:13.5px; color:#6B3608;">
-        勾选后会自动保存在本地浏览器，点下方按钮即可一键复制成微信文字发给开发者。
+        勾选后会自动保存在本地浏览器，点下方按钮即可复制成微信文字发给开发者。
       </p>
       ${questions.map(q => `
         <div class="rating-group">
@@ -2889,12 +3165,12 @@ function renderTeacherReviewCard(sample) {
 
       <div class="rating-group">
         <div class="rating-label">5. 具体修改建议（哪一段、哪个词卡、哪道练手题觉得别扭，直接写在这里）：</div>
-        <textarea class="textarea-box" id="teacher-comment-box" placeholder="例如：第 2 段的随手译很好，但第 4 步练习题偏难，建议换成……">${esc(tn.comment || '')}</textarea>
+        <textarea class="textarea-box" id="teacher-comment-box" placeholder="例如：第 2 段的词语解释很好，但第 6 步练习题偏难，建议换成……">${esc(tn.comment || '')}</textarea>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="btn btn-amber" id="btn-copy-this-review">一键复制本篇评价（发微信）</button>
-        <button type="button" class="btn btn-outline" id="btn-copy-all-reviews">一键复制已评全部篇目</button>
+        <button type="button" class="btn btn-amber" id="btn-copy-this-review">复制本篇评价（发微信）</button>
+        <button type="button" class="btn btn-outline" id="btn-copy-all-reviews">复制已评全部篇目</button>
       </div>
       <div id="teacher-export-fallback"></div>
     </section>
@@ -2914,7 +3190,7 @@ function formatTeacherFeedback(sampleIds) {
     if (tn.r1) lines.push(`- 审题与边界尺度：${tn.r1}`);
     if (tn.r2) lines.push(`- 难易度判断：${tn.r2}`);
     if (tn.r3) lines.push(`- 积累本实用性：${tn.r3}`);
-    if (tn.r4) lines.push(`- 试用推荐度：${tn.r4}`);
+    if (tn.r4) lines.push(`- 概念剖析与立意分档：${tn.r4}`);
     if (tn.comment) lines.push(`- 具体修改意见：${tn.comment}`);
   });
   if (count === 0) return '（还没有勾选任何评价项或填写意见，请先在上方勾选至少一项。）';
@@ -3088,7 +3364,14 @@ document.addEventListener('click', (e) => {
 
   const gotoPage = t.closest('[data-goto-page]');
   if (gotoPage && state.activeSampleId) {
-    getSampleProgress(state.activeSampleId).pageIdx = Number(gotoPage.dataset.gotoPage);
+    const sample = SAMPLES[state.activeSampleId];
+    const p = getSampleProgress(state.activeSampleId);
+    const nextIdx = Number(gotoPage.dataset.gotoPage);
+    p.pageIdx = nextIdx;
+    const pages = sample ? getLessonPages(sample) : [];
+    if (pages[nextIdx] && pages[nextIdx].id === 'summary') {
+      p.summarySeen = true;
+    }
     activeGloss = {};
     saveState();
     render();
@@ -3138,6 +3421,24 @@ document.addEventListener('click', (e) => {
   if (t.closest('#btn-reveal-step1') && state.activeSampleId) {
     const p = getSampleProgress(state.activeSampleId);
     p.step1Revealed = true;
+    saveState();
+    render();
+    return;
+  }
+
+  const conceptBtn = t.closest('[data-reveal-concept]');
+  if (conceptBtn && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.conceptOpen = p.conceptOpen || {};
+    p.conceptOpen[conceptBtn.dataset.revealConcept] = true;
+    saveState();
+    render();
+    return;
+  }
+
+  if (t.closest('#btn-reveal-lixiang') && state.activeSampleId) {
+    const p = getSampleProgress(state.activeSampleId);
+    p.lixiangRevealed = true;
     saveState();
     render();
     return;
@@ -3285,7 +3586,7 @@ document.addEventListener('click', (e) => {
           state.notebook[c.id].mastery = 3;
         }
       });
-      showToast('热身已巩固，本篇已收藏词卡掌握度推进至 ●●●');
+      showToast('复习已巩固，本篇已收藏词卡掌握度推进至 ●●●');
     }
     saveState();
     render();

@@ -32,7 +32,54 @@
     },
     "step1": {
       "type": "object",
-      "required": ["prompt", "thinkQuestions", "switches", "realQuestion", "pitfalls", "bandTip"]
+      "required": ["prompt", "thinkQuestions", "switches", "realQuestion", "pitfalls", "bandTip", "conceptAnalysis"],
+      "properties": {
+        "conceptAnalysis": {
+          "type": "object",
+          "required": ["keyTerms", "relation", "coreIssue", "angles", "authorThesis"],
+          "properties": {
+            "keyTerms": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["term", "literal", "essence", "notThis"],
+                "properties": {
+                  "term": { "type": "string" },
+                  "literal": { "type": "string" },
+                  "essence": { "type": "string" },
+                  "notThis": { "type": "string" }
+                }
+              }
+            },
+            "relation": {
+              "type": "object",
+              "required": ["type", "explain"],
+              "properties": {
+                "type": { "type": "string" },
+                "explain": { "type": "string" }
+              }
+            },
+            "coreIssue": { "type": "string" },
+            "angles": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["level", "text", "verdict"],
+                "properties": {
+                  "level": { "type": "string" },
+                  "text": { "type": "string" },
+                  "verdict": { "type": "string" },
+                  "evidence": { "type": "string" },
+                  "isAuthorLevel": { "type": "boolean" }
+                }
+              }
+            },
+            "authorThesis": { "type": "string" }
+          }
+        }
+      }
     },
     "step2": {
       "type": "array",

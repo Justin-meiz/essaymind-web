@@ -11,6 +11,7 @@ import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLES_DIR = os.path.join(ROOT, "data", "samples")
+TEMPLATE_PATH = os.path.join(ROOT, "src", "template.html")
 MD_DIR = os.environ.get("ESSAYMIND_MD_DIR", "")
 
 MD_MAP = {
@@ -21,6 +22,15 @@ MD_MAP = {
 
 BACKEND_RE = re.compile(r'\b(O[1-9]|O1[0-5]|P[1-9]|P1[0-8]|T[1-4])\b|公理\d|路由[A-E]|verified_|disputed|file://|\.json\b|\.txt\b')
 BANNED_WORDS = ["碾压", "秒杀", "彻底", "一键", "坐实", "真金白银", "微米级", "100%", "完美", "血肉"]
+DECOR_WORDS_JSON = [
+    "🦴", "骨头", "岔路", "闯关", "排雷", "X 光", "X光",
+    "去滤镜", "猜棋", "随手译", "一键",
+]
+DECOR_KNIFE_RE = re.compile(r'刀\s?[1-6]')
+DECOR_WORDS_TEMPLATE = [
+    "🦴", "骨头", "岔路", "闯关", "排雷", "X 光", "X光",
+    "去滤镜", "猜棋", "随手译", "聚光灯", "摸骨", "一键",
+]
 
 def norm_quote(s: str) -> str:
     s = s.replace("**", "").replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
@@ -55,6 +65,44 @@ def validate_sample(json_path):
     warmup = data.get("step6", {}).get("warmup", [])
     if len(warmup) < 2:
         issues.append(f"warmup count < 2 ({len(warmup)})")
+
+    step1 = data.get("step1", {})
+    prompt_text = step1.get("prompt", "")
+    ca = step1.get("conceptAnalysis")
+    concept_count = 0
+    if not isinstance(ca, dict):
+        issues.append("MISSING_CONCEPT_ANALYSIS: step1.conceptAnalysis missing")
+    else:
+        key_terms = ca.get("keyTerms", [])
+        concept_count = len(key_terms)
+        if concept_count < 2:
+            issues.append(f"CONCEPT_TERMS_TOO_FEW: {concept_count} < 2")
+        for ti, kt in enumerate(key_terms):
+            for rk in ("term", "literal", "essence", "notThis"):
+                if not isinstance(kt, dict) or not str(kt.get(rk, "")).strip():
+                    issues.append(f"MISSING_KEYTERM_FIELD (keyTerms[{ti}]): {rk}")
+            term = kt.get("term", "") if isinstance(kt, dict) else ""
+            if term and term not in prompt_text:
+                issues.append(f"CONCEPT_TERM_NOT_IN_PROMPT: '{term}'")
+        rel = ca.get("relation", {})
+        if not isinstance(rel, dict) or not str(rel.get("type", "")).strip() or not str(rel.get("explain", "")).strip():
+            issues.append("MISSING_CONCEPT_RELATION: type/explain required")
+        if not str(ca.get("coreIssue", "")).strip():
+            issues.append("MISSING_CORE_ISSUE")
+        if not str(ca.get("authorThesis", "")).strip():
+            issues.append("MISSING_AUTHOR_THESIS")
+        angles = ca.get("angles", [])
+        if len(angles) < 3:
+            issues.append(f"ANGLES_TOO_FEW: {len(angles)} < 3")
+        author_level_count = 0
+        for ai, ang in enumerate(angles):
+            for rk in ("level", "text", "verdict"):
+                if not isinstance(ang, dict) or not str(ang.get(rk, "")).strip():
+                    issues.append(f"MISSING_ANGLE_FIELD (angles[{ai}]): {rk}")
+            if isinstance(ang, dict) and ang.get("isAuthorLevel") is True:
+                author_level_count += 1
+        if author_level_count != 1:
+            issues.append(f"AUTHOR_LEVEL_COUNT_INVALID: {author_level_count} != 1")
 
     md_norm = None
     if MD_DIR and sid in MD_MAP:
@@ -94,21 +142,50 @@ def validate_sample(json_path):
         for w in check_banned:
             if w in val:
                 issues.append(f"BANNED_WORD '{w}' at {path}: {val[:50]}")
+        for dw in DECOR_WORDS_JSON:
+            if dw in val:
+                issues.append(f"DECOR_WORD '{dw}' at {path}: {val[:50]}")
+        dm = DECOR_KNIFE_RE.search(val)
+        if dm:
+            issues.append(f"DECOR_WORD '{dm.group(0)}' at {path}: {val[:50]}")
 
-    return quote_count, span_count, issues
+    return quote_count, span_count, concept_count, issues
+
+def validate_template():
+    issues = []
+    if not os.path.exists(TEMPLATE_PATH):
+        return [f"TEMPLATE_NOT_FOUND: {TEMPLATE_PATH}"]
+    text = open(TEMPLATE_PATH, encoding="utf-8").read()
+    for lineno, line in enumerate(text.splitlines(), 1):
+        for dw in DECOR_WORDS_TEMPLATE:
+            if dw in line:
+                issues.append(f"TEMPLATE_DECOR_WORD '{dw}' at line {lineno}: {line.strip()[:80]}")
+        dm = DECOR_KNIFE_RE.search(line)
+        if dm:
+            issues.append(f"TEMPLATE_DECOR_WORD '{dm.group(0)}' at line {lineno}: {line.strip()[:80]}")
+    return issues
 
 def main():
     files = sorted(f for f in os.listdir(SAMPLES_DIR) if f.endswith(".json"))
     all_ok = True
     for fname in files:
-        qcount, scount, issues = validate_sample(os.path.join(SAMPLES_DIR, fname))
+        qcount, scount, ccount, issues = validate_sample(os.path.join(SAMPLES_DIR, fname))
         if issues:
             all_ok = False
-            print(f"[FAIL] {fname} (quotes={qcount}, spans={scount}): {len(issues)} issues")
+            print(f"[FAIL] {fname} (quotes={qcount}, spans={scount}, concepts={ccount}): {len(issues)} issues")
             for iss in issues:
                 print("   -", iss)
         else:
-            print(f"[PASS] {fname} (quotes={qcount}, logic_spans={scount}, bones=3, cards=5, anchored=100%, clean=100%)")
+            print(f"[PASS] {fname} (quotes={qcount}, logic_spans={scount}, concepts={ccount}, bones=3, cards=5, anchored=100%, clean=100%)")
+
+    tpl_issues = validate_template()
+    if tpl_issues:
+        all_ok = False
+        print(f"[FAIL] src/template.html: {len(tpl_issues)} decor issues")
+        for iss in tpl_issues:
+            print("   -", iss)
+    else:
+        print("[PASS] src/template.html (decor_clean=100%)")
     sys.exit(0 if all_ok else 1)
 
 if __name__ == "__main__":
