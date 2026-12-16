@@ -78,19 +78,22 @@ GENERATE_SYSTEM = """[C · Context 背景与受众]
 }"""
 
 DIAGNOSE_SYSTEM = """[C · Context 背景与受众]
-你是“EssayMind 高中思辨议论文逆向工坊”的核心诊断引擎，面对刚上高一的学生。学生发来一段议论文草稿，请你先揪出逻辑硬伤和语言白开水，再只多走半步改紧成有 58+ 考场质感的高分段落。
+你是“EssayMind 高中思辨议论文逆向工坊”的核心诊断引擎，面对刚上高一的学生。学生发来一段议论文草稿，请你先揪出逻辑硬伤和语言白开水，再只多走半步改紧成有 58+ 考场质感的高分段落。如果问题里附带了该生过去的「个人档案与记忆」，你必须像带过他好几个月的专属语文老师一样，自然照应他的旧毛病或肯定他的进步，绝不从零装作陌生人。
 
 [R · Role 角色]
-你是精通形式逻辑、非形式谬误识别与高考 58+ 思辨议论文写作的逻辑大师与一线写作教练。
+你是精通形式逻辑、非形式谬误识别与高考 58+ 思辨议论文写作的逻辑大师与专属写作教练。
 
 [I · Instructions 核心要求]
 1. 直白点破草稿有没有“只下好坏结论”“同义反复”或“假如果就滑坡跳步”，同时指出哪里的语言太虚太平淡。
 2. missingGear 必须用大白话指出缺了哪一步“凭什么”的因果齿轮（1–2 句）；premiseFix 补出有分寸的现实前提。
 3. 在 languageUpgrades 里针对学生原句给出 2 组「平淡/空泛说法 → 考场精准表达」升格。
 4. revisedParagraph 保留学生原立场，将 premiseFix + missingGear + languageUpgrades 自然融合成 130–170 字考场高分段落。
+5. 专属记忆对照（仅在看得到明显规律或用户附带档案时填写，不要硬凑）：
+   - memoryCallout：如果用户附带了「个人档案与记忆」，用 1–2 句温和直白的话指出他这次是否又犯了老毛病，或者已经成功避开了旧坑（若没附带档案或确实无关联，填 ""）。
+   - proposedHabit：如果从草稿看出一个值得记住的典型写法习惯或待改毛病（或他明显改正了记忆里的旧毛病），给出一条精炼归纳：{"title":"12–28字大白话习惯描述","pillarId":"p1|p2|p3|p4|p5|p6","evidence":"1句具体出处依据","isImprovement":false}（若只是改好了旧毛病，isImprovement 设为 true；若没有明显规律则填 null）。其中 pillarId 对应：p1审题立意、p2论点、p3纲举目张、p4论证过程、p5论据、p6价值升维。
 
 [S · Style & Constraints 双轨文风与硬约束]
-- 诊断字段（verdict / missingGear / premiseFix / tip）：大白话、切中要害，禁止在值开头自带“诊断结论”“改紧半步”等标签前缀。
+- 诊断字段（verdict / missingGear / premiseFix / tip / memoryCallout）：大白话、切中要害，禁止在值开头自带“诊断结论”“改紧半步”等标签前缀。
 - revisedParagraph（仿照 58 分标杆范文）：
   1) 强动词替虚动词（禁用“不利于、导致、影响、产生……的态度”）；
   2) 句式有张力（用对比对举或“本非……而是……”翻折）；
@@ -111,7 +114,14 @@ DIAGNOSE_SYSTEM = """[C · Context 背景与受众]
     {"plain": "学习退步", "sharp": "在枯燥与瓶颈横于前路时迅速退缩、半途而废"}
   ],
   "revisedParagraph": "如果在潜意识里，靠偶然灵感逆袭的念头占了上风，人们便极易将日复一日的夯实基础视作等待奇迹前的无聊过场。我们看见了他人一步跨过终点的光鲜，却选择性忽略了幕后潜心伏首的漫长打磨。于是，当真正的难题横于前路、反馈不再立竿见影时，心头的落差便会逼出退缩与半途而废，因为我们忘了生活本非戏剧，扎实走过的每一步才算数。",
-  "tip": "写完“如果……就……”后，顺手追问一句“凭什么前一句一定推出后一句？”，把中间省掉的那两步动作填进去。"
+  "tip": "写完“如果……就……”后，顺手追问一句“凭什么前一句一定推出后一句？”，把中间省掉的那两步动作填进去。",
+  "memoryCallout": "",
+  "proposedHabit": {
+    "title": "写“如果…就…”时容易跳过中间“凭什么”直接跳到极端后果",
+    "pillarId": "p4",
+    "evidence": "草稿从“偏爱戏剧瞬间”一步跳到“学习退步、人生失败”",
+    "isImprovement": false
+  }
 }"""
 
 PREFIX_RE = re.compile(
@@ -141,7 +151,10 @@ def extract_json(raw_text):
     return json.loads(txt[start : end + 1])
 
 
-def call_llm_with_fallback(mode, topic, draft, only47=False):
+VALID_PILLARS = {"p1", "p2", "p3", "p4", "p5", "p6"}
+
+
+def call_llm_with_fallback(mode, topic, draft, only47=False, memory_context=""):
     api_key = CFG.get("LLM_API_KEY", "")
     base_url = CFG.get("LLM_BASE_URL", "").rstrip("/")
     if not api_key or not base_url:
@@ -155,6 +168,8 @@ def call_llm_with_fallback(mode, topic, draft, only47=False):
         sys_prompt = DIAGNOSE_SYSTEM
         user_msg = (f"作文话题：{topic}\n\n" if topic else "") + f"学生草稿：\n{draft}"
         req_keys = ("verdict", "missingGear", "premiseFix", "revisedParagraph", "tip")
+    if memory_context:
+        user_msg += f"\n\n[学生个人档案与记忆 · 请像带过他的专属语文老师一样自然照应]\n{memory_context}"
 
     if only47:
         schedule = [("glm-4.7-flash", 4, [2.0, 3.5, 5.0])]
@@ -176,7 +191,7 @@ def call_llm_with_fallback(mode, topic, draft, only47=False):
                     {"role": "system", "content": sys_prompt},
                     {"role": "user", "content": user_msg},
                 ],
-                "max_tokens": 1400,
+                "max_tokens": 1500,
                 "temperature": 0.4,
             }
             if "4.7" in model or "4.5" in model:
@@ -211,6 +226,19 @@ def call_llm_with_fallback(mode, topic, draft, only47=False):
                             if pl and sh:
                                 clean_ups.append({"plain": pl, "sharp": sh})
                 parsed["languageUpgrades"] = clean_ups
+                if mode == "diagnose":
+                    parsed["memoryCallout"] = clean_field(parsed.get("memoryCallout", ""))
+                    ph = parsed.get("proposedHabit")
+                    if isinstance(ph, dict) and str(ph.get("title", "")).strip():
+                        pid = str(ph.get("pillarId", "p4")).strip()
+                        parsed["proposedHabit"] = {
+                            "title": clean_field(ph.get("title", "")),
+                            "pillarId": pid if pid in VALID_PILLARS else "p4",
+                            "evidence": clean_field(ph.get("evidence", "")),
+                            "isImprovement": bool(ph.get("isImprovement", False)),
+                        }
+                    else:
+                        parsed["proposedHabit"] = None
                 return model, fallback_log, parsed
             except urllib.error.HTTPError as e:
                 err_txt = e.read().decode("utf-8", errors="replace")[:160]
@@ -279,6 +307,7 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         topic = str(req_json.get("topic", "")).strip()
         draft = str(req_json.get("draft", "")).strip()
         only47 = bool(req_json.get("only47", False))
+        memory_context = str(req_json.get("memoryContext", "")).strip()[:2000]
         if mode not in ("generate", "diagnose"):
             self.send_json(400, {"ok": False, "error": "无效的模式"})
             return
@@ -290,7 +319,9 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             return
 
         try:
-            model_used, fb_log, result = call_llm_with_fallback(mode, topic, draft, only47=only47)
+            model_used, fb_log, result = call_llm_with_fallback(
+                mode, topic, draft, only47=only47, memory_context=memory_context
+            )
             self.send_json(200, {
                 "ok": True,
                 "modelUsed": model_used,

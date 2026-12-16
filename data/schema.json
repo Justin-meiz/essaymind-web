@@ -52,6 +52,45 @@
       "type": "object",
       "required": ["prompt", "thinkQuestions", "switches", "realQuestion", "pitfalls", "bandTip", "conceptAnalysis"],
       "properties": {
+        "promptLocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["phrase", "group", "groupLabel", "unlock"],
+            "properties": {
+              "phrase": { "type": "string" },
+              "group": { "type": "string", "enum": ["time", "actor", "result"] },
+              "groupLabel": { "type": "string" },
+              "unlock": { "type": "string" }
+            }
+          }
+        },
+        "deepDims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["dim", "question", "options", "reveal"],
+            "properties": {
+              "dim": { "type": "string" },
+              "question": { "type": "string" },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": ["key", "text", "isDeep", "feedback"],
+                  "properties": {
+                    "key": { "type": "string" },
+                    "text": { "type": "string" },
+                    "isDeep": { "type": "boolean" },
+                    "feedback": { "type": "string" }
+                  }
+                }
+              },
+              "reveal": { "type": "string" }
+            }
+          }
+        },
         "conceptAnalysis": {
           "type": "object",
           "required": ["keyTerms", "relation", "coreIssue", "angles", "authorThesis"],
@@ -193,6 +232,27 @@
             }
           },
           "hasFormula": { "type": "boolean" },
+          "formulaExample": {
+            "type": ["object", "null"],
+            "required": ["badTitle", "slipperyBad", "slipperyWhy", "goodTitle", "realSteps"],
+            "properties": {
+              "badTitle": { "type": "string" },
+              "slipperyBad": { "type": "string" },
+              "slipperyWhy": { "type": "string" },
+              "goodTitle": { "type": "string" },
+              "realSteps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["tag", "text"],
+                  "properties": {
+                    "tag": { "type": "string" },
+                    "text": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
           "evidenceCompare": {
             "type": ["object", "null"],
             "properties": {
@@ -213,11 +273,115 @@
     },
     "step3": {
       "type": "object",
-      "required": ["xrayTitle", "xrayRows", "compareTitle", "compareHeaders", "compareRows"]
+      "required": ["xrayTitle", "xrayRows", "compareTitle", "compareHeaders", "compareRows"],
+      "properties": {
+        "preWriteMap": {
+          "type": "object",
+          "required": ["title", "subtitle", "locks", "keyHighlights"],
+          "properties": {
+            "title": { "type": "string" },
+            "subtitle": { "type": "string" },
+            "locks": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["step", "group", "signalWords", "deduce"],
+                "properties": {
+                  "step": { "type": "string" },
+                  "group": { "type": "string", "enum": ["time", "actor", "result"] },
+                  "signalWords": { "type": "array", "items": { "type": "string" } },
+                  "deduce": { "type": "string" }
+                }
+              }
+            },
+            "keyHighlights": {
+              "type": "array",
+              "minItems": 4,
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "transferChain": {
+          "type": "object",
+          "required": ["title", "limitNote", "formula", "transfers"],
+          "properties": {
+            "title": { "type": "string" },
+            "limitNote": { "type": "string" },
+            "formula": { "type": "string" },
+            "transfers": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "required": ["topic", "apply"],
+                "properties": {
+                  "topic": { "type": "string" },
+                  "apply": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "notebook": {
       "type": "object",
-      "required": ["intro", "readOnlyReminder", "concepts", "verbs"]
+      "required": ["intro", "readOnlyReminder", "concepts", "verbs"],
+      "properties": {
+        "concepts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "term", "plain"],
+            "properties": {
+              "id": { "type": "string" },
+              "term": { "type": "string" },
+              "matchKeywords": { "type": "array", "items": { "type": "string" } },
+              "plain": { "type": "string" },
+              "usageSentence": { "type": "string" },
+              "scenarios": { "type": "string" },
+              "pitfall": { "type": "string" },
+              "lifePain": { "type": "string" },
+              "mechanism": { "type": "string" },
+              "labelVsLogic": {
+                "type": "object",
+                "required": ["badLabel", "goodLogic"],
+                "properties": {
+                  "badLabel": { "type": "string" },
+                  "goodLogic": { "type": "string" }
+                }
+              },
+              "crossPrompts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["topic", "how"],
+                  "properties": {
+                    "topic": { "type": "string" },
+                    "how": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "extendedTerms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "term", "plain", "usageSentence", "scenarios"],
+            "properties": {
+              "id": { "type": "string" },
+              "term": { "type": "string" },
+              "matchKeywords": { "type": "array", "items": { "type": "string" } },
+              "plain": { "type": "string" },
+              "usageSentence": { "type": "string" },
+              "scenarios": { "type": "string" }
+            }
+          }
+        }
+      }
     },
     "step4": {
       "type": "object",
@@ -229,7 +393,55 @@
     },
     "step6": {
       "type": "object",
-      "required": ["warmup", "day3", "day7", "selfCheck"]
+      "required": ["warmup", "day3", "day7", "selfCheck"],
+      "properties": {
+        "warmup": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["plain", "hint", "answer"],
+            "properties": {
+              "kind": { "type": "string" },
+              "plain": { "type": "string" },
+              "hint": { "type": "string" },
+              "options": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": ["key", "text", "isBest"],
+                  "properties": {
+                    "key": { "type": "string" },
+                    "text": { "type": "string" },
+                    "isBest": { "type": "boolean" }
+                  }
+                }
+              },
+              "answer": { "type": "string" }
+            }
+          }
+        },
+        "day3Guide": {
+          "type": "object",
+          "required": ["coreLens", "steps", "pitfall", "selfChecks"],
+          "properties": {
+            "coreLens": { "type": "string" },
+            "steps": { "type": "array", "items": { "type": "string" } },
+            "pitfall": { "type": "string" },
+            "selfChecks": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "day7Guide": {
+          "type": "object",
+          "required": ["coreLens", "steps", "pitfall", "selfChecks"],
+          "properties": {
+            "coreLens": { "type": "string" },
+            "steps": { "type": "array", "items": { "type": "string" } },
+            "pitfall": { "type": "string" },
+            "selfChecks": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
     },
     "sourceMeta": {
       "type": "array",

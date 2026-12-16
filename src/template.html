@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>EssayMind · 高中思辨议论文逆向工坊</title>
-<meta name="description" content="高中思辨议论文范文逆向拆解：三栏学习工作台、审题概念剖析、立意分档、逐段思路与正反对比、全文总结、词卡积累与 CRISP 免费 AI 论证复刻，附老师审阅反馈模式。" />
+<meta name="description" content="高中思辨议论文范文逆向拆解：三栏学习工作台、审题概念剖析、立意分档、逐段思路与正反对比、全文总结、词卡积累与免费 AI 论证复刻，附老师审阅反馈模式。" />
 <style>
   :root {
     --bg: #F8F7F4;
@@ -303,6 +303,7 @@
     display: inline-block; font-size: 10.5px; font-family: sans-serif; font-weight: 700;
     color: var(--primary); background: var(--primary-bg); border-radius: 4px;
     padding: 0 4px; margin-right: 2px; vertical-align: 1px;
+    user-select: none; -webkit-user-select: none;
   }
   .gloss-term { border-bottom: 1.5px dashed var(--primary); cursor: pointer; padding-bottom: 1px; }
   .gloss-term.ro { border-bottom-color: var(--amber); }
@@ -509,7 +510,325 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* Phase 1 Memory, Marking & FSRS Review UI */
+  .btn-mem { display: inline-flex; align-items: center; gap: 5px; }
+  .mem-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+    background: var(--amber); color: #fff; font-size: 11px; font-weight: 700; line-height: 1;
+  }
+  .due-banner {
+    background: var(--surface); border: 1px solid var(--primary-border);
+    border-left: 4px solid var(--primary); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .due-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .due-title { font-size: 14.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .due-sub { font-size: 12.6px; color: var(--muted); }
+  .due-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .mark-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .mark-btn {
+    border: 1px solid var(--border); background: #FCFBF9; color: var(--muted);
+    border-radius: 99px; padding: 2px 9px; font-size: 11.8px; font-weight: 600;
+    transition: all .15s;
+  }
+  .mark-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-bg); }
+  .mark-btn.doubt-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+  .ann-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .ann-chip {
+    border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
+    font-size: 12.6px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .ann-chip.doubt { border-left: 3px solid var(--amber); background: var(--amber-bg); border-color: var(--amber-border); }
+  .ann-chip.note { border-left: 3px solid var(--primary); background: var(--primary-bg); border-color: var(--primary-border); }
+  .ann-chip.star { border-left: 3px solid #1D7A56; background: #F1F9F5; border-color: #B8DEC9; }
+  .ann-chip.resolved { opacity: 0.65; }
+  .ann-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ann-meta { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ann-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .ann-act-btn {
+    border: none; background: rgba(255,255,255,0.75); color: var(--ink-2);
+    border-radius: 4px; padding: 1px 6px; font-size: 11.5px; font-weight: 600;
+  }
+  .ann-act-btn:hover { background: #fff; color: var(--primary); }
+  .nav-doubt-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+
+  .sel-popover {
+    position: fixed; z-index: 70; display: none;
+    background: #1F1E1B; color: #fff; border-radius: 99px;
+    padding: 4px 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    gap: 2px; align-items: center;
+  }
+  .sel-popover.open { display: flex; }
+  .sel-pop-btn {
+    border: none; background: transparent; color: #fff;
+    font-size: 12.2px; font-weight: 600; padding: 4px 9px; border-radius: 99px;
+    white-space: nowrap;
+  }
+  .sel-pop-btn:hover { background: rgba(255,255,255,0.16); }
+
+  .note-modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.36); z-index: 75;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .note-modal-backdrop.open { display: flex; }
+  .note-modal {
+    width: min(460px, 100%); background: var(--surface); border-radius: var(--radius);
+    padding: 18px 20px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  }
+  .drawer-wide { width: min(560px, 100%); }
+
+  .rev-metrics {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    padding: 9px 11px; background: var(--soft); border-radius: 8px; font-size: 12.5px; color: var(--ink-2);
+  }
+  .rev-card {
+    border: 1px solid var(--primary-border); background: #FCFDFD; border-radius: 9px;
+    padding: 14px 15px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .rev-stage-badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 99px; background: var(--primary-bg); color: var(--primary);
+  }
+  .rev-excerpt {
+    border-left: 3px solid var(--amber); background: var(--amber-bg);
+    padding: 8px 10px; border-radius: 0 6px 6px 0; font-size: 13.2px; color: #5C3008;
+    white-space: pre-line;
+  }
+  .rev-answer-box {
+    background: #F1F9F5; border: 1px solid #B8DEC9; border-radius: 7px;
+    padding: 10px 12px; font-size: 13.2px; color: #124831; white-space: pre-line;
+  }
+  .rev-rate-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+  .rev-rate-btn {
+    border: 1px solid var(--border-strong); background: var(--surface); border-radius: 8px;
+    padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px;
+    transition: all .15s;
+  }
+  .rev-rate-btn strong { font-size: 13px; }
+  .rev-rate-btn span { font-size: 11.5px; color: var(--muted); }
+  .rev-rate-btn.again:hover { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+  .rev-rate-btn.hard:hover { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+  .rev-rate-btn.good:hover { border-color: #1D7A56; background: #F1F9F5; color: #176243; }
+
+  .pending-card {
+    border: 1px solid var(--amber-border); background: var(--amber-bg);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .habit-card {
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .habit-card.paused { opacity: 0.62; background: #FAF9F6; }
+  .pillar-mastery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  .pm-item {
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
+    background: #FCFBF9; display: flex; flex-direction: column; gap: 4px; font-size: 12.2px;
+  }
+  .pm-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .pm-badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+  .pm-badge.unseen { background: var(--soft); color: var(--muted); }
+  .pm-badge.shaky { background: var(--danger-bg); color: var(--danger); }
+  .pm-badge.fresh { background: var(--amber-bg); color: var(--amber); }
+  .pm-badge.growing { background: var(--primary-bg); color: var(--primary); }
+  .pm-badge.solid { background: #E7F5EE; color: #176243; }
+
+  .ai-mem-bar {
+    background: #fff; border: 1px solid var(--primary-border); border-radius: 7px;
+    padding: 8px 11px; margin-bottom: 10px; font-size: 12.5px;
+  }
+  .ai-mem-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: 6px 8px; border-radius: 6px; background: #FAF9F6; border: 1px solid var(--border);
+    margin-top: 6px; font-size: 12.3px;
+  }
+  .ai-mem-item.off { opacity: 0.5; }
+  .ai-callout {
+    background: var(--amber-bg); border: 1px solid var(--amber-border); border-left: 4px solid var(--amber);
+    border-radius: 7px; padding: 10px 12px; font-size: 13.2px; color: #5C3008;
+  }
+  .ai-propose {
+    background: #FCFBF9; border: 1px solid var(--primary-border);
+    border-radius: 7px; padding: 10px 12px; font-size: 13px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .rev-checks {
+    background: #F7FAFA; border: 1px solid var(--primary-border);
+    border-radius: 7px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .rev-check-item {
+    display: flex; align-items: flex-start; gap: 7px; font-size: 12.6px; color: var(--ink-2); cursor: pointer;
+  }
+  .rev-check-item input { margin-top: 3px; accent-color: var(--primary); }
+  .micro-box {
+    margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border);
+    display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;
+  }
+  .tr-guide {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-strong);
+    display: flex; flex-direction: column; gap: 5px; font-size: 12.6px; color: var(--ink-2);
+  }
+  .tr-guide ul { margin: 2px 0 0; padding-left: 18px; }
+
+  /* v5.1 Prompt Locks, PreWrite Map, Keyword Marks & Sticky Notes */
+  .lock-chip {
+    border-radius: 4px; padding: 1px 4px; cursor: pointer; font-weight: 600;
+    transition: box-shadow .15s, filter .15s;
+  }
+  .lock-chip.lock-time { background: #EFF6FF; color: #1D4ED8; border-bottom: 1.5px solid #93C5FD; }
+  .lock-chip.lock-actor { background: #FEF8EE; color: #9A5513; border-bottom: 1.5px solid #F6C57A; }
+  .lock-chip.lock-result { background: #EEF9F3; color: #156845; border-bottom: 1.5px solid #86D3AE; }
+  .lock-chip.active { box-shadow: 0 0 0 2px rgba(22, 91, 91, 0.35); }
+  .lock-legend {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; color: var(--muted); margin-top: 7px;
+  }
+  .lock-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+  .lock-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .lock-dot.lock-time { background: #2563EB; }
+  .lock-dot.lock-actor { background: #D97706; }
+  .lock-dot.lock-result { background: #16A34A; }
+  .lock-badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px;
+  }
+  .lock-badge.lock-time { background: #EFF6FF; color: #1D4ED8; }
+  .lock-badge.lock-actor { background: #FEF8EE; color: #9A5513; }
+  .lock-badge.lock-result { background: #EEF9F3; color: #156845; }
+  .lock-tip-bar {
+    margin-top: 8px; padding: 8px 11px; border-radius: 7px; font-size: 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--border); background: #FCFBF9;
+  }
+  .lock-tip-bar.lock-time { background: #F4F8FF; border-color: #BFDBFE; }
+  .lock-tip-bar.lock-actor { background: #FEF9F0; border-color: #F3D5A5; }
+  .lock-tip-bar.lock-result { background: #F2FBF6; border-color: #B4E5CA; }
+
+  .prewrite-box {
+    border: 1px solid var(--primary-border); background: #F8FBFB;
+    border-radius: 9px; padding: 13px 15px; margin-bottom: 12px;
+  }
+  .prewrite-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 9px; margin: 10px 0;
+  }
+  .prewrite-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 11px; display: flex; flex-direction: column; gap: 6px; font-size: 12.8px;
+  }
+  .sig-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sig-pill {
+    font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--soft); color: var(--ink-2);
+  }
+  .sig-pill.lock-time { background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8; }
+  .sig-pill.lock-actor { background: #FEF8EE; border-color: #F3D5A5; color: #9A5513; }
+  .sig-pill.lock-result { background: #EEF9F3; border-color: #B4E5CA; color: #156845; }
+  .kw-mark {
+    background: #FEF3C7; color: #5C3008; padding: 0 3px; border-radius: 3px; font-weight: 700;
+  }
+
+  .sticky-hl {
+    background: rgba(254, 240, 138, 0.48);
+    border-bottom: 1.5px solid #D97706;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+  .sticky-pin {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--amber-border); background: #FEF3C7; color: #9A5513;
+    border-radius: 4px; font-size: 11px; line-height: 1.2; padding: 0 4px;
+    margin: 0 2px; vertical-align: 1px; cursor: pointer; font-family: sans-serif;
+  }
+  .sticky-pin:hover { background: #FDE68A; }
+  .mark-btn.has-notes { border-color: var(--amber-border); background: var(--amber-bg); color: var(--amber); }
+  .sticky-card {
+    position: relative; border: 1px solid #EDD4AA; border-left: 4px solid var(--amber);
+    background: #FFFDF5; border-radius: 7px; font-size: 12.6px;
+    box-shadow: 0 1px 2px rgba(154, 85, 19, 0.06);
+  }
+  .sticky-card.note { border-color: var(--primary-border); border-left-color: var(--primary); background: #F8FCFC; }
+  .sticky-card.star { border-color: #B8DEC9; border-left-color: #1D7A56; background: #F4FBF7; }
+  .sticky-card.resolved { opacity: 0.72; }
+  .sticky-head {
+    width: 100%; border: none; background: transparent; padding: 6px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    text-align: left; font-size: 12.2px; color: var(--ink-2);
+  }
+  .sticky-head-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .sticky-toggle-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+  .sticky-card.open { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .sticky-head-open { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .essay-sticky-tray {
+    background: #FFFBEB; border: 1px solid var(--amber-border); border-left: 4px solid var(--amber);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 12.8px;
+  }
+  .tray-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tray-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .tray-item {
+    border: 1px solid var(--amber-border); background: #fff; border-radius: 6px;
+    padding: 6px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; text-align: left; font-size: 12.4px; color: var(--ink);
+  }
+  .tray-item:hover { border-color: var(--primary); background: #F8FBFB; }
+  .nav-pin-badge {
+    font-size: 10.5px; font-weight: 700; padding: 0 5px; border-radius: 99px;
+    background: var(--soft); color: var(--ink-2); line-height: 1.5; flex-shrink: 0;
+  }
+  .nav-pin-badge.has-doubt { background: var(--amber-bg); color: var(--amber); }
+
+  /* v5.2 Slow-Thinking Mode, Key Underline Highlights, Transfer Chain & Calm Motion */
+  .slow-btn.active { background: #F4EFE6; border-color: #C7B99E; color: #5C4928; }
+  body.slow-mode { background: #FAF7F0; line-height: 1.9; }
+  body.slow-mode .right-panel,
+  body.slow-mode .sample-switcher,
+  body.slow-mode .quick-bar { display: none; }
+  body.slow-mode .shell { grid-template-columns: 190px minmax(0, 740px); max-width: 980px; }
+  body.slow-mode .main-col { max-width: 740px; width: 100%; margin: 0 auto; }
+  body.slow-mode .card { background: #FFFDF8; }
+  .slow-banner {
+    background: #F4EFE6; border: 1px solid #DFD5C3; border-left: 4px solid #8A6B3E;
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
+    font-size: 12.8px; color: #5C4928;
+  }
+  .key-u {
+    border-bottom: 1.5px solid #D97706;
+    background: rgba(254, 243, 199, 0.45);
+    padding: 0 2px; border-radius: 2px; font-weight: 600;
+  }
+  @keyframes calmReveal {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes kwSweep {
+    from { background-color: rgba(254, 240, 138, 0.85); }
+    to { background-color: rgba(254, 243, 199, 0.45); }
+  }
+  .calm-reveal { animation: calmReveal .28s ease-out both; }
+  .kw-sweep { animation: kwSweep .65s ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    .calm-reveal, .kw-sweep { animation: none !important; }
+  }
+  .transfer-box {
+    margin-top: 14px; border: 1px solid var(--primary-border); background: #F7FAFA;
+    border-radius: 9px; padding: 13px 15px;
+  }
+  .tc-formula {
+    margin-top: 8px; background: #fff; border: 1px solid var(--primary-border);
+    border-radius: 7px; padding: 9px 12px; font-size: 13.4px; font-weight: 600; color: var(--primary);
+  }
+  .usage-line {
+    font-size: 12.6px; color: var(--ink); background: #F7FAFA;
+    border-left: 3px solid var(--primary); padding: 6px 9px; border-radius: 0 6px 6px 0;
+    margin-top: 6px; line-height: 1.55;
+  }
+
   @media (max-width: 1079px) {
+    body.slow-mode .shell { grid-template-columns: 1fr; max-width: 740px; }
     .shell { grid-template-columns: 1fr; max-width: 720px; padding-top: 14px; }
     .left-nav { position: static; padding: 8px; }
     .nav-list { flex-direction: row; overflow-x: auto; gap: 4px; }
@@ -517,6 +836,7 @@
     .right-panel { display: none; }
     .mobile-only { display: inline-flex; }
     .concept-grid { grid-template-columns: 1fr; }
+    .pillar-mastery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .card { padding: 18px 16px; }
   }
 </style>
@@ -528,12 +848,16 @@
 
 <div class="backdrop" id="modal-nb"><div class="drawer" id="drawer-nb"></div></div>
 <div class="backdrop" id="modal-pil"><div class="drawer" id="drawer-pil"></div></div>
+<div class="backdrop" id="modal-mem"><div class="drawer drawer-wide" id="drawer-mem"></div></div>
+<div class="note-modal-backdrop" id="modal-note"><div class="note-modal" id="note-modal-body"></div></div>
+<div class="sel-popover" id="sel-popover"></div>
+<input type="file" id="mem-import-file" accept=".json,application/json" style="display:none;" />
 <div class="toast" id="toast"></div>
 
 <script>
 /* __EMBEDDED_DATA__ */
 
-const CRISP_GENERATE_PROMPT = `[C · Context 背景与受众]
+const AI_GENERATE_PROMPT = `[C · Context 背景与受众]
 你是“EssayMind 高中思辨议论文逆向工坊”的核心引擎，面向刚上高一、容易写空话与流水账的学生，示范如何把一个话题拆成紧致有因果的 4 步逻辑链，并把平淡白开水升格成高考 58+ 质感的议论文主体段。
 
 [R · Role 角色]
@@ -542,7 +866,7 @@ const CRISP_GENERATE_PROMPT = `[C · Context 背景与受众]
 [I · Instructions 核心逻辑铁律]
 1. 严禁同义反复：绝不能用“忽视长期学习”去解释“不利于长期学习”，每跨一步因果必须写出真实的心理诱因或现实机制（讲清“凭什么”）。
 2. 论据方向必须一致：exampleGood 必须正面印证本段推演出的后果，只剪 3 个贴合论点的连续动作，用真实普遍的校园/家庭/网络日常场景（严禁编造假新闻/假名言，严禁写成“后来改过自新考了高分”的反方向鸡汤）。
-3. 滑坡反例必须真滑坡：slipperyBad 必须是“由小前提一步跨到极端大后果”的跳步谬误（如“看了几天短视频，一辈子彻底废掉”），绝不能写成与论点相反的主张。
+3. 滑坡反例必须真滑坡：slipperyBad 必须是“由小前提一步跨到极端大后果”的跳步谬误（如“看了几天短视频，一辈子就荒废了”），绝不能写成与论点相反的主张。
 4. 先升格语言再成段：先在 languageUpgrades 中列出 2–3 组「平淡白话 → 考场精准表达」对照，再把这些精准表达自然写进 paragraph。
 5. 示范段禁止拼接废话：paragraph 必须像下方标杆范文那样一气呵成（130–175 字），只把 premise → bridge → consequence → exampleGood 自然融合成一段紧凑的高分议论文，严禁把 exampleBad、slipperyBad、slipperyWhy 或任何序号标签拼进示范段。
 
@@ -557,7 +881,7 @@ const CRISP_GENERATE_PROMPT = `[C · Context 背景与受众]
 - 必须只输出纯 JSON，不要 markdown 代码块，不要任何多余文字。
 
 [P · Pattern & Few-Shot 58 分标杆仿写范例]
-示例话题：偏爱“戏剧性的瞬间”（如牛顿被苹果砸到）
+示例话题：偏爱“突然开窍”的戏剧故事（如牛顿被苹果砸到）
 标准输出：
 {
   "thesis": "迷恋偶然灵感会让人在遇到枯燥过程时迅速退缩",
@@ -575,20 +899,23 @@ const CRISP_GENERATE_PROMPT = `[C · Context 背景与受众]
   "paragraph": "如果在潜意识中，偶然灵感带来成功的逻辑占了上风，那么人们易于受其迷惑，选择性忽略了生活简洁而必然的定律：唯有踏实付出，方能收获成果。人们看见了厚积薄发的成功结果，却没有看见日积月累、潜心伏首。于是，在面临标志着枯燥、艰辛的路径时更容易选择退缩和半途而废，因为他们忘记了生活的真实本非戏剧，有趣并不是常态，生活要求我们从漫长的艰苦努力中发掘美好。"
 }`;
 
-const CRISP_DIAGNOSE_PROMPT = `[C · Context 背景与受众]
-你是“EssayMind 高中思辨议论文逆向工坊”的核心诊断引擎，面对刚上高一的学生。学生发来一段议论文草稿，请你先揪出逻辑硬伤和语言白开水，再只多走半步改紧成有 58+ 考场质感的高分段落。
+const AI_DIAGNOSE_PROMPT = `[C · Context 背景与受众]
+你是“EssayMind 高中思辨议论文逆向工坊”的核心诊断引擎，面对刚上高一的学生。学生发来一段议论文草稿，请你先揪出逻辑硬伤和语言白开水，再只多走半步改紧成有 58+ 考场质感的高分段落。如果问题里附带了该生过去的「个人档案与记忆」，你必须像带过他好几个月的专属语文老师一样，自然照应他的旧毛病或肯定他的进步，绝不从零装作陌生人。
 
 [R · Role 角色]
-你是精通形式逻辑、非形式谬误识别与高考 58+ 思辨议论文写作的逻辑大师与一线写作教练。
+你是精通形式逻辑、非形式谬误识别与高考 58+ 思辨议论文写作的逻辑大师与专属写作教练。
 
 [I · Instructions 核心要求]
 1. 直白点破草稿有没有“只下好坏结论”“同义反复”或“假如果就滑坡跳步”，同时指出哪里的语言太虚太平淡。
 2. missingGear 必须用大白话指出缺了哪一步“凭什么”的因果齿轮（1–2 句）；premiseFix 补出有分寸的现实前提。
 3. 在 languageUpgrades 里针对学生原句给出 2 组「平淡/空泛说法 → 考场精准表达」升格。
 4. revisedParagraph 保留学生原立场，将 premiseFix + missingGear + languageUpgrades 自然融合成 130–170 字考场高分段落。
+5. 专属记忆对照（仅在看得到明显规律或用户附带档案时填写，不要硬凑）：
+   - memoryCallout：如果用户附带了「个人档案与记忆」，用 1–2 句温和直白的话指出他这次是否又犯了老毛病，或者已经成功避开了旧坑（若没附带档案或确实无关联，填 ""）。
+   - proposedHabit：如果从草稿看出一个值得记住的典型写法习惯或待改毛病（或他明显改正了记忆里的旧毛病），给出一条精炼归纳：{"title":"12–28字大白话习惯描述","pillarId":"p1|p2|p3|p4|p5|p6","evidence":"1句具体出处依据","isImprovement":false}（若只是改好了旧毛病，isImprovement 设为 true；若没有明显规律则填 null）。其中 pillarId 对应：p1审题立意、p2论点、p3纲举目张、p4论证过程、p5论据、p6价值升维。
 
 [S · Style & Constraints 双轨文风与硬约束]
-- 诊断字段（verdict / missingGear / premiseFix / tip）：大白话、切中要害，禁止在值开头自带“诊断结论”“改紧半步”等标签前缀。
+- 诊断字段（verdict / missingGear / premiseFix / tip / memoryCallout）：大白话、切中要害，禁止在值开头自带“诊断结论”“改紧半步”等标签前缀。
 - revisedParagraph（仿照 58 分标杆范文）：
   1) 强动词替虚动词（禁用“不利于、导致、影响、产生……的态度”）；
   2) 句式有张力（用对比对举或“本非……而是……”翻折）；
@@ -598,18 +925,25 @@ const CRISP_DIAGNOSE_PROMPT = `[C · Context 背景与受众]
 - 只输出纯 JSON，不要 markdown 代码块。
 
 [P · Pattern & Few-Shot]
-示例草稿：如果人们偏爱戏剧性的瞬间，就会不脚踏实地，然后学习退步，最后人生失败。
+示例草稿：如果大家只顾着省时省力，就会慢慢变懒，然后学习退步，最后人生失败。
 标准输出：
 {
-  "verdict": "这句话犯了跳步滑坡：从“偏爱戏剧故事”直接跳到“人生失败”，中间缺了人为什么不再踏实、又怎么遇到困难就退缩的因果齿轮。",
-  "missingGear": "缺了“拿灵感故事替懒惰开脱 → 选择性忽略日常积累 → 遇枯燥就放弃”这三层推演。",
-  "premiseFix": "如果在潜意识里，靠偶然灵感逆袭的念头占了上风",
+  "verdict": "这句话犯了跳步滑坡：从“图省时省力”直接跳到“人生失败”，中间缺了人为什么不再踏实、又怎么遇到困难就退缩的因果齿轮。",
+  "missingGear": "缺了“把省事当成习惯 → 选择性忽略日常打磨 → 遇枯燥就放弃”这三层推演。",
+  "premiseFix": "如果在潜意识里，图省事走捷径的念头占了上风",
   "languageUpgrades": [
-    {"plain": "不脚踏实地", "sharp": "将日复一日的夯实基础视作等待奇迹前的无聊过场"},
+    {"plain": "慢慢变懒", "sharp": "将日复一日的夯实基础视作等待结果前的无聊过场"},
     {"plain": "学习退步", "sharp": "在枯燥与瓶颈横于前路时迅速退缩、半途而废"}
   ],
-  "revisedParagraph": "如果在潜意识里，靠偶然灵感逆袭的念头占了上风，人们便极易将日复一日的夯实基础视作等待奇迹前的无聊过场。我们看见了他人一步跨过终点的光鲜，却选择性忽略了幕后潜心伏首的漫长打磨。于是，当真正的难题横于前路、反馈不再立竿见影时，心头的落差便会逼出退缩与半途而废，因为我们忘了生活本非戏剧，扎实走过的每一步才算数。",
-  "tip": "写完“如果……就……”后，顺手追问一句“凭什么前一句一定推出后一句？”，把中间省掉的那两步动作填进去。"
+  "revisedParagraph": "如果在潜意识里，图省事走捷径的念头占了上风，人们便极易将日复一日的夯实基础视作等待结果前的无聊过场。我们看见了他人一步跨过终点的光鲜，却选择性忽略了幕后潜心伏首的漫长打磨。于是，当真正的难题横于前路、反馈不再立竿见影时，心头的落差便会逼出退缩与半途而废，因为我们忘了生活本非捷径，扎实走过的每一步才算数。",
+  "tip": "写完“如果……就……”后，顺手追问一句“凭什么前一句一定推出后一句？”，把中间省掉的那两步动作填进去。",
+  "memoryCallout": "",
+  "proposedHabit": {
+    "title": "写“如果…就…”时容易跳过中间“凭什么”直接跳到极端后果",
+    "pillarId": "p4",
+    "evidence": "草稿从“只顾着省时省力”一步跳到“学习退步、人生失败”",
+    "isImprovement": false
+  }
 }`;
 
 const SafeStore = (() => {
@@ -633,6 +967,7 @@ const state = Object.assign({
   activeCategory: 'all',
   mode: 'student',       // 'student' | 'teacher'
   viewMode: 'page',      // 'page' | 'all'
+  slowMode: false,
   notebook: {},
   progress: {},
   teacherNotes: {},
@@ -663,11 +998,669 @@ function save() {
   SafeStore.set(STATE_KEY, {
     mode: state.mode,
     viewMode: state.viewMode,
+    slowMode: !!state.slowMode,
     activeCategory: state.activeCategory,
     notebook: state.notebook,
     progress: state.progress,
     teacherNotes: state.teacherNotes
   });
+}
+
+// ============================================================
+// Phase 1 Memory, Annotation & FSRS-Lite Spaced Repetition Engine
+// ============================================================
+const MEMORY_KEY = 'essaymind_v43_memory';
+const DAY_MS = 86400000;
+const PILLAR_DEFS = [
+  { id: 'p1', name: '审题立意' },
+  { id: 'p2', name: '论点' },
+  { id: 'p3', name: '纲举目张' },
+  { id: 'p4', name: '论证过程' },
+  { id: 'p5', name: '论据' },
+  { id: 'p6', name: '价值升维' }
+];
+const PILLAR_NAME_MAP = Object.fromEntries(PILLAR_DEFS.map(x => [x.id, x.name]));
+const MASTERY_META = {
+  unseen:  { label: '未测', cls: 'unseen' },
+  shaky:   { label: '还没稳', cls: 'shaky' },
+  fresh:   { label: '刚记住', cls: 'fresh' },
+  growing: { label: '在进步', cls: 'growing' },
+  solid:   { label: '稳了', cls: 'solid' }
+};
+const ANN_KIND_META = {
+  doubt: { icon: '❓', label: '这里没懂', short: '没懂' },
+  note:  { icon: '✏️', label: '我的笔记', short: '笔记' },
+  star:  { icon: '⭐', label: '思路摘录', short: '思路' }
+};
+
+function defaultMemoryState() {
+  const pillars = {};
+  PILLAR_DEFS.forEach(d => {
+    pillars[d.id] = {
+      id: d.id,
+      name: d.name,
+      level: 'unseen',
+      positiveCount: 0,
+      negativeCount: 0,
+      distinctSamplesPassed: [],
+      firstPassAt: null,
+      lastEvidence: '',
+      lastAt: null
+    };
+  });
+  return {
+    version: 1,
+    annotations: [],
+    events: [],
+    pillars,
+    habits: [],
+    reviewCards: []
+  };
+}
+
+function normalizeMemoryState(raw) {
+  const base = defaultMemoryState();
+  if (!raw || typeof raw !== 'object') return base;
+  if (Array.isArray(raw.annotations)) base.annotations = raw.annotations;
+  if (Array.isArray(raw.events)) base.events = raw.events;
+  if (Array.isArray(raw.habits)) base.habits = raw.habits;
+  if (Array.isArray(raw.reviewCards)) base.reviewCards = raw.reviewCards;
+  if (raw.pillars && typeof raw.pillars === 'object') {
+    PILLAR_DEFS.forEach(d => {
+      const src = raw.pillars[d.id];
+      if (src && typeof src === 'object') {
+        base.pillars[d.id] = Object.assign(base.pillars[d.id], src, { id: d.id, name: d.name });
+        if (!Array.isArray(base.pillars[d.id].distinctSamplesPassed)) {
+          base.pillars[d.id].distinctSamplesPassed = [];
+        }
+      }
+    });
+  }
+  return base;
+}
+
+let memoryState = normalizeMemoryState(SafeStore.get(MEMORY_KEY, null));
+
+const memUi = {
+  tab: 'review',         // 'review' | 'profile' | 'notes' | 'trace'
+  annFilter: 'all',      // 'all' | 'doubt' | 'note' | 'star' | 'unresolved'
+  activeRevId: null,
+  revShownAt: 0,
+  revUsedHint: false,
+  revRevealed: false,
+  revRecallText: '',
+  revSelfChecks: {},
+  stickyOpen: {},
+  essayTrayOpen: false,
+  showAiMemList: false,
+  aiUseMemory: true,
+  aiExcludedIds: {},
+  manualHabitText: '',
+  manualHabitPillar: 'p4',
+  composer: null,
+  selPayload: null
+};
+
+function saveMemory() {
+  SafeStore.set(MEMORY_KEY, memoryState);
+}
+
+function uid(prefix) {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${mm}-${dd} ${hh}:${mi}`;
+}
+
+function fsrsRetrievability(card, now = Date.now()) {
+  if (!card || !card.lastReviewAt) return (card && card.reps === 0) ? 0.9 : 1.0;
+  const t = Math.max(0, (now - card.lastReviewAt) / DAY_MS);
+  const s = Math.max(0.25, card.S || 0.5);
+  return Math.pow(1 + t / (9 * s), -1);
+}
+
+function fsrsComputeNext(card, rating, now = Date.now()) {
+  let D = typeof card.D === 'number' ? card.D : 5.0;
+  let S = typeof card.S === 'number' ? card.S : 0.5;
+  let reps = card.reps || 0;
+  let lapses = card.lapses || 0;
+  let stage = card.stage || 1;
+  let nextDays = 0;
+
+  if (reps === 0) {
+    if (rating === 'again') {
+      D = clamp(D + 1.2, 1, 10);
+      S = 0.25;
+      reps = 0;
+      lapses += 1;
+      nextDays = 0;
+    } else if (rating === 'hard') {
+      D = clamp(D + 0.4, 1, 10);
+      S = 1.0;
+      reps = 1;
+      nextDays = 1;
+    } else {
+      D = clamp(D - 0.5, 1, 10);
+      S = 2.0;
+      reps = 1;
+      nextDays = 2;
+    }
+  } else {
+    const R = fsrsRetrievability(card, now);
+    if (rating === 'again') {
+      D = clamp(D + 1.1, 1, 10);
+      S = Math.max(0.5, S * 0.35);
+      lapses += 1;
+      nextDays = 0;
+    } else if (rating === 'hard') {
+      D = clamp(D + 0.3, 1, 10);
+      S = Math.max(1.0, S * (1.15 + 0.35 * (1 - R)));
+      reps += 1;
+      nextDays = Math.max(1, Math.round(S));
+    } else {
+      D = clamp(D - 0.55 + 0.05 * (5 - D), 1, 10);
+      const gain = 1 + (11 - D) * 0.18 * (0.6 + (1 - R) * 1.4);
+      S = clamp(S * gain, 1.5, 180);
+      reps += 1;
+      nextDays = Math.max(2, Math.round(S));
+    }
+  }
+
+  const dueAt = nextDays === 0 ? now : (now + nextDays * DAY_MS);
+  return { D: Number(D.toFixed(2)), S: Number(S.toFixed(2)), reps, lapses, nextDays, dueAt, stage };
+}
+
+function fsrsApplyRating(card, rating, thinkSeconds = 0, usedHint = false, now = Date.now()) {
+  let effectiveRating = rating;
+  let calibrated = false;
+  if (rating === 'good' && (usedHint || thinkSeconds > 45)) {
+    effectiveRating = 'hard';
+    calibrated = true;
+  }
+  const next = fsrsComputeNext(card, effectiveRating, now);
+  card.D = next.D;
+  card.S = next.S;
+  card.reps = next.reps;
+  card.lapses = next.lapses;
+  card.stage = next.stage;
+  card.dueAt = next.dueAt;
+  card.lastReviewAt = now;
+  return { effectiveRating, calibrated, nextDays: next.nextDays };
+}
+
+function getDueStats(now = Date.now()) {
+  const dueCards = [];
+  const upcomingCards = [];
+  (memoryState.reviewCards || []).forEach(c => {
+    if (now >= (c.dueAt || 0)) dueCards.push(c);
+    else upcomingCards.push(c);
+  });
+  dueCards.sort((a, b) => fsrsRetrievability(a, now) - fsrsRetrievability(b, now));
+  upcomingCards.sort((a, b) => (a.dueAt || 0) - (b.dueAt || 0));
+  const fadingCount = dueCards.filter(c => fsrsRetrievability(c, now) < 0.82 || (now - (c.dueAt || 0)) > DAY_MS).length;
+  const minutes = dueCards.length === 0 ? 0 : Math.max(1, Math.ceil(dueCards.length * 0.7));
+  const pendingCount = (memoryState.habits || []).filter(h => h.status === 'pending').length;
+  return { dueCards, upcomingCards, dueCount: dueCards.length, fadingCount, minutes, pendingCount };
+}
+
+function inferPillarForPage(sample, pageId) {
+  const pils = (sample && sample.pillars) || [];
+  const pri = pils.find(x => (x.primaryOn || []).includes(pageId));
+  if (pri && PILLAR_NAME_MAP[pri.id]) return pri.id;
+  const any = pils.find(x => (x.pages || []).includes(pageId));
+  if (any && PILLAR_NAME_MAP[any.id]) return any.id;
+  if (pageId === 'step1' || pageId === 'lixiang') return 'p1';
+  if (pageId === 'fork_0') return 'p2';
+  if (pageId === 'summary') return 'p3';
+  return 'p4';
+}
+
+function logEvent({ type, sampleId = '', pillarId = 'p4', outcome = 'note', thinkSeconds = 0, usedHint = false, summary = '' }) {
+  memoryState.events.unshift({
+    id: uid('evt'),
+    ts: Date.now(),
+    type,
+    sampleId,
+    pillarId: PILLAR_NAME_MAP[pillarId] ? pillarId : 'p4',
+    outcome,
+    thinkSeconds: Math.round(thinkSeconds || 0),
+    usedHint: !!usedHint,
+    pausedForAi: false,
+    summary: String(summary || '').slice(0, 180)
+  });
+  if (memoryState.events.length > 80) memoryState.events.length = 80;
+  saveMemory();
+}
+
+function recordPillarEvidence(pillarId, { sampleId = '', outcome = 'positive', summary = '', isTransfer = false, now = Date.now() }) {
+  const pm = memoryState.pillars[pillarId];
+  if (!pm) return;
+  if (outcome === 'negative') {
+    pm.negativeCount = (pm.negativeCount || 0) + 1;
+    pm.level = 'shaky';
+    pm.lastEvidence = summary || pm.lastEvidence;
+    pm.lastAt = now;
+  } else if (outcome === 'positive') {
+    pm.positiveCount = (pm.positiveCount || 0) + 1;
+    if (sampleId && !pm.distinctSamplesPassed.includes(sampleId)) {
+      pm.distinctSamplesPassed.push(sampleId);
+    }
+    if (!pm.firstPassAt) pm.firstPassAt = now;
+
+    // 防误判：单次答对只能进入 fresh（刚记住），跨时间/迁移/跨篇才能升档
+    if (pm.level === 'unseen' || pm.level === 'shaky') {
+      pm.level = 'fresh';
+    } else if (pm.level === 'fresh') {
+      if ((pm.positiveCount >= 2 && (now - pm.firstPassAt >= DAY_MS || isTransfer || pm.distinctSamplesPassed.length >= 2)) || pm.positiveCount >= 3) {
+        pm.level = 'growing';
+      }
+    } else if (pm.level === 'growing') {
+      if (pm.distinctSamplesPassed.length >= 2 || (isTransfer && pm.positiveCount >= 4)) {
+        pm.level = 'solid';
+      }
+    }
+    pm.lastEvidence = summary || pm.lastEvidence;
+    pm.lastAt = now;
+  }
+  saveMemory();
+}
+
+function buildReferenceAnswerForAnnotation(ann, sample) {
+  if (!sample) return { hint: '回想一下作者在这里为什么不能跳过这一步？', answer: ann.noteText || '建议打开原文对照这一步的逻辑拆解。' };
+  const pageId = ann.pageId || '';
+  if (ann.targetType === 'concept' && sample.step1?.conceptAnalysis?.keyTerms) {
+    const kt = sample.step1.conceptAnalysis.keyTerms.find(k => k.term === ann.anchorKey);
+    if (kt) {
+      return {
+        hint: `区分一下「${kt.term}」容易混成什么意思`,
+        answer: `本质：${kt.essence}\n易混点：${kt.notThis}${kt.leadsTo ? `\n后文落点：${kt.leadsTo}` : ''}`
+      };
+    }
+  }
+  if (pageId.startsWith('fork_') && sample.step2) {
+    const fIdx = Number(pageId.split('_')[1]);
+    const fork = sample.step2[fIdx];
+    if (fork) {
+      if (ann.targetType === 'step' && fork.microSteps) {
+        const si = Number(String(ann.anchorKey || '').split(':').pop());
+        const st = fork.microSteps[si] || fork.microSteps.find(m => m.quoteSpan === ann.excerpt);
+        if (st) {
+          return {
+            hint: st.promptBridge || fork.question,
+            answer: `${st.whyNext}${st.whyWorse ? `\n若跳过对比：${st.whyWorse}` : (st.ifSkipped ? `\n若跳过会怎样：${st.ifSkipped}` : '')}`
+          };
+        }
+      }
+      if (ann.excerpt && fork.microSteps) {
+        const hit = fork.microSteps.find(m => (m.quoteSpan || '').includes(ann.excerpt) || ann.excerpt.includes(m.quoteSpan || '___'));
+        if (hit) {
+          return {
+            hint: hit.promptBridge || fork.question,
+            answer: `${hit.whyNext}${hit.whyWorse ? `\n若跳过对比：${hit.whyWorse}` : ''}`
+          };
+        }
+      }
+      return {
+        hint: fork.question || '想想这一段承担的论证任务',
+        answer: `${fork.analysis || ''}${fork.bone ? `\n关键写法：${fork.bone.text}` : ''}`
+      };
+    }
+  }
+  if (pageId === 'step1') {
+    return {
+      hint: '先抓出题目里的限定词和核心对比概念',
+      answer: `核心问题：${sample.step1?.realQuestion || ''}\n避坑提醒：${sample.step1?.bandTip || ''}`
+    };
+  }
+  if (pageId === 'lixiang') {
+    return {
+      hint: '想想这篇为什么不选和稀泥而站在这个角度',
+      answer: `本文立意：${sample.step1?.conceptAnalysis?.authorThesis || ''}`
+    };
+  }
+  return {
+    hint: '回想一下这一步在全文逻辑链条中的作用',
+    answer: ann.noteText || sample.step1?.conceptAnalysis?.authorThesis || '点下方“跳回原处”回看这一段的上下文拆解。'
+  };
+}
+
+function ensureDoubtReviewCard(ann, sample) {
+  const existing = memoryState.reviewCards.find(c => c.sourceRef === ann.id);
+  const sTitle = sample ? `《${sample.title}》` : '作文练习';
+  const ref = buildReferenceAnswerForAnnotation(ann, sample);
+  if (existing) {
+    existing.excerpt = ann.excerpt || existing.excerpt;
+    existing.noteText = ann.noteText || existing.noteText;
+    existing.pillarId = ann.pillarId || existing.pillarId;
+    return existing;
+  }
+  const card = {
+    id: uid('rev'),
+    sourceRef: ann.id,
+    cardType: 'doubt',
+    sampleId: ann.sampleId,
+    pageId: ann.pageId,
+    anchorKey: ann.anchorKey,
+    pillarId: ann.pillarId || 'p4',
+    stage: 1,
+    D: 5.0,
+    S: 0.5,
+    reps: 0,
+    lapses: 0,
+    dueAt: Date.now(),
+    lastReviewAt: null,
+    title: `${sTitle} · 回头看疑惑`,
+    excerpt: ann.excerpt || '',
+    noteText: ann.noteText || '',
+    prompt: '先不看解析，用你自己的话讲一遍：这里为什么不能直接跳过、作者这一步到底推进了什么？',
+    hint: ref.hint,
+    answer: ref.answer
+  };
+  memoryState.reviewCards.unshift(card);
+  saveMemory();
+  return card;
+}
+
+function upsertAnnotation(payload) {
+  const sample = SAMPLES[payload.sampleId] || null;
+  const now = Date.now();
+  const pillarId = PILLAR_NAME_MAP[payload.pillarId] ? payload.pillarId : inferPillarForPage(sample, payload.pageId);
+  let target = payload.id ? memoryState.annotations.find(a => a.id === payload.id) : null;
+  const prevKind = target ? target.kind : null;
+
+  if (target) {
+    target.kind = payload.kind;
+    target.pillarId = pillarId;
+    target.noteText = String(payload.noteText || '').trim();
+    if (payload.excerpt) target.excerpt = payload.excerpt;
+    target.updatedAt = now;
+    if (payload.kind === 'doubt' && prevKind !== 'doubt') target.resolved = false;
+  } else {
+    target = {
+      id: uid('ann'),
+      sampleId: payload.sampleId,
+      sampleTitle: sample ? sample.title : (payload.sampleTitle || ''),
+      pageId: payload.pageId || 'step1',
+      targetType: payload.targetType || 'step',
+      anchorKey: payload.anchorKey || '',
+      excerpt: String(payload.excerpt || '').trim().slice(0, 160),
+      kind: payload.kind || 'note',
+      pillarId,
+      noteText: String(payload.noteText || '').trim(),
+      resolved: false,
+      pausedForAi: false,
+      createdAt: now,
+      updatedAt: now
+    };
+    memoryState.annotations.unshift(target);
+  }
+
+  const label = ANN_KIND_META[target.kind]?.short || '标记';
+  const snip = (target.noteText || target.excerpt || '').slice(0, 48);
+  if (target.kind === 'doubt') {
+    ensureDoubtReviewCard(target, sample);
+    if (prevKind !== 'doubt') {
+      logEvent({
+        type: 'annotation',
+        sampleId: target.sampleId,
+        pillarId,
+        outcome: 'doubt',
+        summary: `《${target.sampleTitle}》标了没懂：${snip}`
+      });
+      recordPillarEvidence(pillarId, {
+        sampleId: target.sampleId,
+        outcome: 'negative',
+        summary: `在《${target.sampleTitle}》标了「没懂」：${snip}`,
+        now
+      });
+    }
+  } else if (!payload.id) {
+    logEvent({
+      type: 'annotation',
+      sampleId: target.sampleId,
+      pillarId,
+      outcome: 'note',
+      summary: `《${target.sampleTitle}》记了${label}：${snip}`
+    });
+  }
+  saveMemory();
+  return target;
+}
+
+function recordForkChoiceMemory(sample, fork, forkIdx, optKey) {
+  if (!sample || !fork || optKey === 'skip') return;
+  const opt = (fork.options || []).find(o => o.key === optKey);
+  if (!opt) return;
+  const pageId = `fork_${forkIdx}`;
+  const pillarId = inferPillarForPage(sample, pageId);
+  const isHit = !!opt.isAuthorChoice;
+  const srcRef = `${sample.id}:${fork.id}`;
+  const dedupKey = `choice:${srcRef}:${optKey}`;
+  if (memoryState.events.some(e => e.type === 'fork_choice' && e.summary.includes(dedupKey))) return;
+
+  logEvent({
+    type: 'fork_choice',
+    sampleId: sample.id,
+    pillarId,
+    outcome: isHit ? 'positive' : 'negative',
+    summary: `《${sample.title}》${fork.title.split('：')[0]} 选了 ${opt.key}（${isHit ? '贴合作者思路' : '易掉进普通写法'}） [${dedupKey}]`
+  });
+  recordPillarEvidence(pillarId, {
+    sampleId: sample.id,
+    outcome: isHit ? 'positive' : 'negative',
+    summary: `《${sample.title}》${fork.title.split('：')[0]}：${isHit ? '选对了作者核心推进思路' : `误选了「${opt.text.slice(0, 26)}…」`}`
+  });
+
+  if (!isHit) {
+    const existing = memoryState.reviewCards.find(c => c.sourceRef === srcRef);
+    if (!existing) {
+      memoryState.reviewCards.unshift({
+        id: uid('rev'),
+        sourceRef: srcRef,
+        cardType: 'doubt',
+        sampleId: sample.id,
+        pageId,
+        anchorKey: fork.id,
+        pillarId,
+        stage: 1,
+        D: 5.2,
+        S: 0.5,
+        reps: 0,
+        lapses: 0,
+        dueAt: Date.now(),
+        lastReviewAt: null,
+        title: `《${sample.title}》· 思路对比复盘`,
+        excerpt: `当时选了：${opt.text}`,
+        noteText: fork.question,
+        prompt: '先不看解析：为什么普通同学容易这么选，但高分作者却改走另一条线？',
+        hint: fork.question,
+        answer: `${fork.analysis || ''}${fork.bone ? `\n关键写法：${fork.bone.text}` : ''}`
+      });
+      saveMemory();
+    }
+  }
+}
+
+function createSamplePackReviewCards(sample) {
+  if (!sample) return 0;
+  let added = 0;
+  const now = Date.now();
+  const halfRef = `${sample.id}:halfstep`;
+  if (!memoryState.reviewCards.some(c => c.sourceRef === halfRef) && sample.step4?.halfStepRight) {
+    memoryState.reviewCards.unshift({
+      id: uid('rev'),
+      sourceRef: halfRef,
+      cardType: 'halfstep',
+      sampleId: sample.id,
+      pageId: 'practice',
+      anchorKey: 'halfstep',
+      pillarId: 'p4',
+      stage: 2,
+      D: 5.0,
+      S: 0.5,
+      reps: 0,
+      lapses: 0,
+      dueAt: now,
+      lastReviewAt: null,
+      title: `《${sample.title}》· 半步改紧接龙`,
+      excerpt: `普通写法：${sample.step4.halfStepLeft}`,
+      noteText: sample.step4.halfStepQuestion || '怎样把它改紧半步，补齐中间因果？',
+      prompt: '对照上面的“普通写法”，在脑中或输入框试着改紧半步，再翻开核对标杆改法：',
+      hint: `试着运用本篇关键词：${(sample.step4.suggestedTerms || []).join(' / ')}`,
+      answer: `改紧半步：${sample.step4.halfStepRight}\n\n为什么高半档：${sample.step4.halfStepAnswer}`,
+      selfChecks: [
+        '我有没有补出中间“凭什么”的因果动作，而不只喊空结论？',
+        '我有没有守住主立场，同时把另一边的适用边界交代清楚？'
+      ]
+    });
+    added++;
+  }
+  const trRef = `${sample.id}:transfer`;
+  if (!memoryState.reviewCards.some(c => c.sourceRef === trRef) && sample.step6?.day3) {
+    const g3 = sample.step6.day3Guide;
+    const g7 = sample.step6.day7Guide;
+    const hasG3 = g3 && Array.isArray(g3.steps) && g3.steps.length > 0;
+    const d3Ans = hasG3
+      ? [
+          g3.coreLens ? `切入视角：${g3.coreLens}` : '',
+          ...g3.steps,
+          g3.pitfall ? `防跑偏提醒：${g3.pitfall}` : ''
+        ].filter(Boolean).join('\n')
+      : `参考写法链：${sample.step1?.conceptAnalysis?.authorThesis || ''}\n本篇 3 个核心写法：${(sample.knives || []).join(' → ')}`;
+    const d7Note = g7?.coreLens ? `\n\n【第 7 天进阶视角】${g7.coreLens}` : '';
+    memoryState.reviewCards.unshift({
+      id: uid('rev'),
+      sourceRef: trRef,
+      cardType: 'transfer',
+      sampleId: sample.id,
+      pageId: 'practice',
+      anchorKey: 'transfer',
+      pillarId: 'p4',
+      stage: 3,
+      D: 5.5,
+      S: 0.5,
+      reps: 0,
+      lapses: 0,
+      dueAt: now,
+      lastReviewAt: null,
+      title: `《${sample.title}》· 换题迁移微练`,
+      excerpt: `第 3 天迁移题：${sample.step6.day3}`,
+      noteText: sample.step6.day7 ? `第 7 天进阶题：${sample.step6.day7}` : '',
+      prompt: '套用本篇学到的论证链条，针对上面这道新题写 2 句因果推演（或点“带进 AI 实验室”让老师批改）：',
+      hint: (g3 && g3.coreLens) ? `切入视角：${g3.coreLens}` : '先定现实前提，再追问“凭什么”补出中间齿轮，最后落到边界内动作。',
+      answer: d3Ans + d7Note,
+      selfChecks: (g3 && Array.isArray(g3.selfChecks) && g3.selfChecks.length) ? g3.selfChecks : (sample.step6.selfCheck || [])
+    });
+    added++;
+  }
+  if (added > 0) saveMemory();
+  return added;
+}
+
+function addPendingHabit({ title, pillarId = 'p4', categoryId = 'all', evidence = '', source = 'ai_diagnose', sampleId = '', autoConfirm = false }) {
+  const cleanTitle = String(title || '').trim();
+  if (!cleanTitle) return null;
+  const pid = PILLAR_NAME_MAP[pillarId] ? pillarId : 'p4';
+  const dup = memoryState.habits.find(h => h.status !== 'rejected' && h.title === cleanTitle);
+  if (dup) {
+    if (evidence) dup.evidence = evidence;
+    dup.updatedAt = Date.now();
+    saveMemory();
+    return dup;
+  }
+  const h = {
+    id: uid('hab'),
+    title: cleanTitle,
+    pillarId: pid,
+    categoryId: categoryId || 'all',
+    status: autoConfirm ? 'confirmed' : 'pending',
+    level: 'shaky',
+    evidence: String(evidence || '').trim(),
+    source,
+    sampleId,
+    pausedForAi: false,
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+  memoryState.habits.unshift(h);
+  saveMemory();
+  return h;
+}
+
+function selectMemoryForAi(sample, aiMode) {
+  const now = Date.now();
+  const candidates = [];
+
+  if (sample) {
+    const anns = (memoryState.annotations || [])
+      .filter(a => a.sampleId === sample.id && !a.resolved && !a.pausedForAi)
+      .sort((a, b) => {
+        if (a.kind === 'doubt' && b.kind !== 'doubt') return -1;
+        if (a.kind !== 'doubt' && b.kind === 'doubt') return 1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+    anns.slice(0, 1).forEach(a => {
+      const kLabel = ANN_KIND_META[a.kind]?.short || '标记';
+      candidates.push({
+        id: a.id,
+        kind: 'annotation',
+        badge: `本篇${kLabel}`,
+        pillarId: a.pillarId || 'p4',
+        title: a.noteText || `标了「${a.excerpt.slice(0, 28)}」`,
+        detail: a.excerpt ? `对应原句：${a.excerpt.slice(0, 70)}` : '',
+        score: 99
+      });
+    });
+  }
+
+  const scoredHabits = (memoryState.habits || [])
+    .filter(h => h.status === 'confirmed' && !h.pausedForAi && h.level !== 'solid')
+    .map(h => {
+      let sc = 0;
+      if (sample && (h.categoryId === 'all' || h.categoryId === sample.categoryId)) sc += 3;
+      if (h.pillarId === 'p4' || h.pillarId === 'p5') sc += 3;
+      if (h.level === 'shaky') sc += 2;
+      else if (h.level === 'fresh') sc += 1;
+      if (now - (h.updatedAt || 0) <= 14 * DAY_MS) sc += 1;
+      return { h, sc };
+    })
+    .sort((a, b) => b.sc - a.sc || (b.h.updatedAt || 0) - (a.h.updatedAt || 0));
+
+  for (const { h } of scoredHabits) {
+    if (candidates.length >= 3) break;
+    candidates.push({
+      id: h.id,
+      kind: 'habit',
+      badge: `${MASTERY_META[h.level]?.label || '待加强'} · ${PILLAR_NAME_MAP[h.pillarId] || '写作习惯'}`,
+      pillarId: h.pillarId,
+      title: h.title,
+      detail: h.evidence ? `上次依据：${h.evidence}` : '',
+      score: 10
+    });
+  }
+
+  const activeItems = memUi.aiUseMemory
+    ? candidates.filter(it => !memUi.aiExcludedIds[it.id])
+    : [];
+
+  let promptBlock = '';
+  if (activeItems.length > 0) {
+    promptBlock = activeItems.map((it, i) => {
+      return `${i + 1}. [${it.badge}] ${it.title}${it.detail ? `（${it.detail}）` : ''}`;
+    }).join('\n');
+  }
+  return { items: candidates, activeItems, promptBlock };
 }
 
 function esc(s) {
@@ -682,6 +1675,10 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
+function getSortedSampleIds() {
+  return Object.keys(SAMPLES).sort((a, b) => (SAMPLES[a].number || 999) - (SAMPLES[b].number || 999));
+}
+
 function getProg(sid) {
   if (!state.progress[sid]) {
     state.progress[sid] = {
@@ -689,6 +1686,8 @@ function getProg(sid) {
       step1Open: false,
       thinkText: '',
       conceptOpen: {},
+      deepDimChoice: {},
+      activeLockPhrase: '',
       lixiangOpen: false,
       blueprintOpen: false,
       pitfallsOpen: false,
@@ -700,18 +1699,26 @@ function getProg(sid) {
       pathB: '',
       halfOpen: false,
       flawsOpen: false,
+      conceptMicroOpen: {},
       warmupOpen: {},
+      warmupChoice: {},
       warmupDone: {},
+      transferGuideOpen: {},
       checks: {}
     };
   }
   const p = state.progress[sid];
   p.pageId = p.pageId || 'step1';
   p.conceptOpen = p.conceptOpen || {};
+  p.deepDimChoice = p.deepDimChoice || {};
+  p.activeLockPhrase = p.activeLockPhrase || '';
   p.forks = p.forks || {};
   p.pathA = p.pathA || {};
+  p.conceptMicroOpen = p.conceptMicroOpen || {};
   p.warmupOpen = p.warmupOpen || {};
+  p.warmupChoice = p.warmupChoice || {};
   p.warmupDone = p.warmupDone || {};
+  p.transferGuideOpen = p.transferGuideOpen || {};
   p.checks = p.checks || {};
   p.summaryTab = p.summaryTab || 'principles';
   p.practiceTab = p.practiceTab || 'cards';
@@ -743,9 +1750,72 @@ function getLab(fk, forceAll) {
 
 function allCards(sample) {
   const arr = [];
-  sample.notebook.concepts.forEach(c => arr.push({ type: '概念', sampleId: sample.id, sampleTitle: sample.title, ...c }));
-  sample.notebook.verbs.forEach(v => arr.push({ type: '动词', sampleId: sample.id, sampleTitle: sample.title, ...v }));
+  (sample.notebook.concepts || []).forEach(c => arr.push({ type: '概念', sampleId: sample.id, sampleTitle: sample.title, ...c }));
+  (sample.notebook.extendedTerms || []).forEach(e => arr.push({ type: '拓展概念', sampleId: sample.id, sampleTitle: sample.title, ...e }));
+  (sample.notebook.verbs || []).forEach(v => arr.push({ type: '动词', sampleId: sample.id, sampleTitle: sample.title, ...v }));
   return arr;
+}
+
+function getSampleKeyPhrases(sample) {
+  if (!sample) return [];
+  const raw = [];
+  (sample.step3?.preWriteMap?.keyHighlights || []).forEach(x => raw.push(x));
+  (sample.notebook?.concepts || []).forEach(c => raw.push(c.term));
+  (sample.notebook?.extendedTerms || []).forEach(e => raw.push(e.term));
+  (sample.notebook?.verbs || []).forEach(v => raw.push(v.term));
+  (sample.step1?.switches || []).forEach(sw => raw.push(sw.keyword));
+  return [...new Set(raw.map(x => String(x || '').trim()).filter(x => x.length >= 2))]
+    .sort((a, b) => b.length - a.length);
+}
+
+function highlightUnderline(text, phrases) {
+  const str = String(text ?? '');
+  if (!str || !Array.isArray(phrases) || !phrases.length) return esc(str);
+  const sorted = [...new Set(phrases.map(k => String(k || '').trim()).filter(k => k.length >= 2))]
+    .sort((a, b) => b.length - a.length);
+  if (!sorted.length) return esc(str);
+  let out = '', i = 0;
+  while (i < str.length) {
+    let hit = null;
+    for (const ph of sorted) {
+      if (str.startsWith(ph, i)) { hit = ph; break; }
+    }
+    if (hit) {
+      out += `<span class="key-u kw-sweep">${esc(hit)}</span>`;
+      i += hit.length;
+    } else {
+      out += esc(str[i]);
+      i++;
+    }
+  }
+  return out;
+}
+
+function autoCollectSampleNotebook(sample) {
+  if (!sample) return 0;
+  let added = 0;
+  allCards(sample).forEach(c => {
+    const cur = state.notebook[c.id];
+    if (!cur) {
+      state.notebook[c.id] = {
+        status: 'saved',
+        autoAdded: true,
+        mastery: 1,
+        sampleId: sample.id,
+        sampleTitle: sample.title,
+        type: c.type,
+        card: c
+      };
+      added++;
+    }
+  });
+  if (added > 0) {
+    save();
+    if (typeof document !== 'undefined' && document.getElementById('toast')) {
+      toast('已将本篇核心概念与论述用句自动收进积累本（可随时删掉）');
+    }
+  }
+  return added;
 }
 
 function findCard(cardId) {
@@ -793,37 +1863,176 @@ function syncDefaultPillar(sample, pageId) {
   }
 }
 
-// Double-layer renderer: outer sentence highlight, inner glossary terms
-function renderWithGloss(text, glossary, scope) {
-  if (!glossary || !glossary.length) return esc(text);
+// Multi-layer text renderers: outer sentence/lock, inner glossary, inline sticky pins
+function getPageAnnsForHighlight(sampleId, pageId) {
+  if (!sampleId || !pageId) return [];
+  return (memoryState.annotations || []).filter(a =>
+    a.sampleId === sampleId && a.pageId === pageId && a.excerpt && a.excerpt.trim().length >= 4
+  );
+}
+
+function findAnnRangesInText(text, anns) {
+  const ranges = [];
+  if (!text || !anns || !anns.length) return ranges;
+  anns.forEach(a => {
+    const ex = a.excerpt.trim();
+    const pos = text.indexOf(ex);
+    if (pos !== -1) {
+      ranges.push({ start: pos, end: pos + ex.length, id: a.id, kind: a.kind, resolved: !!a.resolved });
+    }
+  });
+  return ranges;
+}
+
+function renderPinsAtEnd(pos, annRanges) {
+  let out = '';
+  for (const a of annRanges) {
+    if (a.end === pos) {
+      const icon = (a.kind === 'doubt' && !a.resolved) ? '❓' : '📌';
+      out += `<button type="button" class="sticky-pin" data-sticky-jump="${esc(a.id)}" title="点击展开我的便利贴">${icon}</button>`;
+    }
+  }
+  return out;
+}
+
+function renderPinsInRange(start, end, annRanges) {
+  let out = '';
+  for (const a of annRanges) {
+    if (a.end > start && a.end <= end) {
+      const icon = (a.kind === 'doubt' && !a.resolved) ? '❓' : '📌';
+      out += `<button type="button" class="sticky-pin" data-sticky-jump="${esc(a.id)}" title="点击展开我的便利贴">${icon}</button>`;
+    }
+  }
+  return out;
+}
+
+function renderSliceWithAnns(fullText, sliceStart, sliceEnd, annRanges, withPins) {
+  if (sliceStart >= sliceEnd) return '';
+  if (!annRanges || !annRanges.length) return esc(fullText.slice(sliceStart, sliceEnd));
+  const pts = new Set([sliceStart, sliceEnd]);
+  for (const a of annRanges) {
+    if (a.end > sliceStart && a.start < sliceEnd) {
+      pts.add(clamp(a.start, sliceStart, sliceEnd));
+      pts.add(clamp(a.end, sliceStart, sliceEnd));
+    }
+  }
+  const sortedPts = [...pts].sort((a, b) => a - b);
+  let out = '';
+  for (let i = 0; i < sortedPts.length - 1; i++) {
+    const s = sortedPts[i], e = sortedPts[i + 1];
+    const isHl = annRanges.some(a => a.start <= s && a.end >= e);
+    const txt = esc(fullText.slice(s, e));
+    out += isHl ? `<span class="sticky-hl">${txt}</span>` : txt;
+    if (withPins) out += renderPinsAtEnd(e, annRanges);
+  }
+  return out;
+}
+
+function findGlossRanges(text, glossary) {
+  const ranges = [];
+  if (!glossary || !glossary.length) return ranges;
   const sorted = [...glossary].sort((a, b) => b.term.length - a.term.length);
-  let out = '', i = 0;
+  let i = 0;
   while (i < text.length) {
     let hit = null;
     for (const g of sorted) {
       if (text.startsWith(g.term, i)) { hit = g; break; }
     }
     if (hit) {
-      const cls = `gloss-term ${hit.readOnlyTip ? 'ro' : ''} ${activeGloss[scope] === hit.term ? 'active' : ''}`;
-      out += `<span class="${cls}" data-gloss-scope="${esc(scope)}" data-gloss-term="${esc(hit.term)}">${esc(hit.term)}</span>`;
+      ranges.push({ start: i, end: i + hit.term.length, gloss: hit });
       i += hit.term.length;
     } else {
-      out += esc(text[i]);
       i++;
     }
+  }
+  return ranges;
+}
+
+function renderGlossSegment(fullText, segStart, segEnd, glossary, scope, annRanges) {
+  const sub = fullText.slice(segStart, segEnd);
+  const glosses = findGlossRanges(sub, glossary);
+  if (!glosses.length) return renderSliceWithAnns(fullText, segStart, segEnd, annRanges, true);
+  let out = '', pos = 0;
+  for (const g of glosses) {
+    if (g.start > pos) {
+      out += renderSliceWithAnns(fullText, segStart + pos, segStart + g.start, annRanges, true);
+    }
+    const cls = `gloss-term ${g.gloss.readOnlyTip ? 'ro' : ''} ${activeGloss[scope] === g.gloss.term ? 'active' : ''}`;
+    const inner = renderSliceWithAnns(fullText, segStart + g.start, segStart + g.end, annRanges, false);
+    out += `<span class="${cls}" data-gloss-scope="${esc(scope)}" data-gloss-term="${esc(g.gloss.term)}">${inner}</span>`;
+    out += renderPinsInRange(segStart + g.start, segStart + g.end, annRanges);
+    pos = g.end;
+  }
+  if (pos < sub.length) {
+    out += renderSliceWithAnns(fullText, segStart + pos, segEnd, annRanges, true);
   }
   return out;
 }
 
-function renderParaSpotlight(text, fork, scope, lab) {
+function renderWithGloss(text, glossary, scope, sampleId, pageId) {
+  const annRanges = findAnnRangesInText(text, getPageAnnsForHighlight(sampleId, pageId));
+  return renderGlossSegment(text, 0, text.length, glossary, scope, annRanges);
+}
+
+function renderPromptWithLocks(prompt, promptGlossary, promptLocks, activeLockPhrase, sampleId, pageId, showLocks) {
+  const annRanges = findAnnRangesInText(prompt, getPageAnnsForHighlight(sampleId, pageId));
+  if (!showLocks || !Array.isArray(promptLocks) || !promptLocks.length) {
+    return renderGlossSegment(prompt, 0, prompt.length, promptGlossary, 'prompt', annRanges);
+  }
+  const tokens = [];
+  findGlossRanges(prompt, promptGlossary).forEach(gr => {
+    tokens.push({ start: gr.start, end: gr.end, kind: 'gloss', gloss: gr.gloss });
+  });
+  const sortedLocks = [...promptLocks].sort((a, b) => (b.phrase || '').length - (a.phrase || '').length);
+  sortedLocks.forEach(lk => {
+    if (!lk || !lk.phrase) return;
+    let from = 0;
+    while (from < prompt.length) {
+      const pos = prompt.indexOf(lk.phrase, from);
+      if (pos === -1) break;
+      const end = pos + lk.phrase.length;
+      const overlaps = tokens.some(tk => !(end <= tk.start || pos >= tk.end));
+      if (!overlaps) {
+        tokens.push({ start: pos, end, kind: 'lock', lock: lk });
+        break;
+      }
+      from = pos + 1;
+    }
+  });
+  tokens.sort((a, b) => a.start - b.start);
+  let out = '', pos = 0;
+  for (const tk of tokens) {
+    if (tk.start < pos) continue;
+    if (tk.start > pos) {
+      out += renderSliceWithAnns(prompt, pos, tk.start, annRanges, true);
+    }
+    const inner = renderSliceWithAnns(prompt, tk.start, tk.end, annRanges, false);
+    if (tk.kind === 'gloss') {
+      const cls = `gloss-term ${tk.gloss.readOnlyTip ? 'ro' : ''} ${activeGloss.prompt === tk.gloss.term ? 'active' : ''}`;
+      out += `<span class="${cls}" data-gloss-scope="prompt" data-gloss-term="${esc(tk.gloss.term)}">${inner}</span>`;
+    } else {
+      const cls = `lock-chip lock-${esc(tk.lock.group)} ${activeLockPhrase === tk.lock.phrase ? 'active' : ''}`;
+      out += `<span class="${cls}" data-lock-phrase="${esc(tk.lock.phrase)}">${inner}</span>`;
+    }
+    out += renderPinsInRange(tk.start, tk.end, annRanges);
+    pos = tk.end;
+  }
+  if (pos < prompt.length) {
+    out += renderSliceWithAnns(prompt, pos, prompt.length, annRanges, true);
+  }
+  return out;
+}
+
+function renderParaSpotlight(text, fork, scope, lab, sampleId, pageId) {
+  const annRanges = findAnnRangesInText(text, getPageAnnsForHighlight(sampleId, pageId));
   const steps = (fork.microSteps || []).filter(s => typeof s === 'object' && s.quoteSpan);
-  if (!steps.length) return renderWithGloss(text, fork.glossary, scope);
+  if (!steps.length) return renderGlossSegment(text, 0, text.length, fork.glossary, scope, annRanges);
   const matches = [];
   steps.forEach((s, si) => {
     const pos = text.indexOf(s.quoteSpan);
     if (pos !== -1) matches.push({ start: pos, end: pos + s.quoteSpan.length, si, step: s });
   });
-  if (!matches.length) return renderWithGloss(text, fork.glossary, scope);
+  if (!matches.length) return renderGlossSegment(text, 0, text.length, fork.glossary, scope, annRanges);
   matches.sort((a, b) => a.start - b.start);
   const clean = [];
   let cur = 0;
@@ -832,16 +2041,38 @@ function renderParaSpotlight(text, fork, scope, lab) {
   }
   let html = '', pos = 0;
   for (const m of clean) {
-    if (m.start > pos) html += renderWithGloss(text.slice(pos, m.start), fork.glossary, scope);
+    if (m.start > pos) html += renderGlossSegment(text, pos, m.start, fork.glossary, scope, annRanges);
     let cls = 'logic-span ';
     if (lab.ablationOpen) cls += m.step.isCoreReasoning ? 'is-cut' : '';
     else if (lab.mode === 'step') cls += (lab.stepIdx === m.si) ? 'is-lit' : 'is-dim';
-    const inner = renderWithGloss(text.slice(m.start, m.end), fork.glossary, scope);
+    const inner = renderGlossSegment(text, m.start, m.end, fork.glossary, scope, annRanges);
     html += `<span class="${cls}" data-jump-scope="${esc(scope)}" data-jump-step="${m.si}"><span class="span-n">${m.si + 1}</span>${inner}</span>`;
     pos = m.end;
   }
-  if (pos < text.length) html += renderWithGloss(text.slice(pos), fork.glossary, scope);
+  if (pos < text.length) html += renderGlossSegment(text, pos, text.length, fork.glossary, scope, annRanges);
   return html;
+}
+
+function highlightKeywords(text, keywords) {
+  const str = String(text ?? '');
+  if (!str || !Array.isArray(keywords) || !keywords.length) return esc(str);
+  const sorted = [...new Set(keywords.map(k => String(k || '').trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (!sorted.length) return esc(str);
+  let out = '', i = 0;
+  while (i < str.length) {
+    let hit = null;
+    for (const kw of sorted) {
+      if (str.startsWith(kw, i)) { hit = kw; break; }
+    }
+    if (hit) {
+      out += `<mark class="kw-mark">${esc(hit)}</mark>`;
+      i += hit.length;
+    } else {
+      out += esc(str[i]);
+      i++;
+    }
+  }
+  return out;
 }
 
 function renderGlossBar(glossary, scope) {
@@ -861,16 +2092,82 @@ function renderGlossBar(glossary, scope) {
   `;
 }
 
+function renderStickyCard(a) {
+  const km = ANN_KIND_META[a.kind] || ANN_KIND_META.note;
+  const isOpen = !!memUi.stickyOpen[a.id];
+  const statusTag = a.kind === 'doubt' ? (a.resolved ? '（已通）' : '（未解）') : '';
+  const rawSummary = (a.noteText || a.excerpt || '').replace(/\s+/g, ' ').trim();
+  const shortSummary = rawSummary.slice(0, 22) + (rawSummary.length > 22 ? '…' : '');
+  if (!isOpen) {
+    return `
+      <div class="sticky-card ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}" id="sticky-${esc(a.id)}">
+        <button type="button" class="sticky-head" data-sticky-toggle="${esc(a.id)}">
+          <span class="sticky-head-txt">📌 便利贴 · ${km.icon} ${km.short}${statusTag}${shortSummary ? ` · 「${esc(shortSummary)}」` : ''}</span>
+          <span class="sticky-toggle-lbl">展开 ▾</span>
+        </button>
+      </div>
+    `;
+  }
+  return `
+    <div class="sticky-card open ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}" id="sticky-${esc(a.id)}">
+      <div class="sticky-head-open">
+        <div class="ann-meta">
+          <strong>📌 便利贴 · ${km.icon} ${km.label}</strong>
+          <span>· ${esc(PILLAR_NAME_MAP[a.pillarId] || '论证过程')}</span>
+          <span>· ${fmtTime(a.updatedAt || a.createdAt)}</span>
+          ${a.resolved ? '<span class="badge badge-green">已通</span>' : ''}
+          ${a.pausedForAi ? '<span class="badge">暂停给 AI 参考</span>' : ''}
+        </div>
+        <div class="ann-actions">
+          ${a.kind === 'doubt' ? `<button type="button" class="ann-act-btn" data-ann-resolve="${esc(a.id)}">${a.resolved ? '标回未懂' : '我懂了'}</button>` : ''}
+          <button type="button" class="ann-act-btn" data-ann-edit="${esc(a.id)}">编辑</button>
+          <button type="button" class="ann-act-btn" data-ann-del="${esc(a.id)}">删</button>
+          <button type="button" class="ann-act-btn" data-sticky-toggle="${esc(a.id)}">收起 ▴</button>
+        </div>
+      </div>
+      ${a.excerpt ? `<div style="font-size:12px;color:var(--muted);">标记句：「${esc(a.excerpt)}」</div>` : ''}
+      ${a.noteText ? `<div style="color:var(--ink);">${esc(a.noteText)}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderInlineAnns(sampleId, pageId, anchorKey) {
+  const list = (memoryState.annotations || []).filter(a =>
+    a.sampleId === sampleId && a.pageId === pageId && a.anchorKey === anchorKey
+  );
+  if (!list.length) return '';
+  return `<div class="ann-list">${list.map(a => renderStickyCard(a)).join('')}</div>`;
+}
+
+function renderMarkBar(sampleId, pageId, targetType, anchorKey, pillarId, excerpt, compactLabel) {
+  const encEx = esc(String(excerpt || '').slice(0, 140));
+  const existing = (memoryState.annotations || []).filter(a =>
+    a.sampleId === sampleId && a.pageId === pageId && a.anchorKey === anchorKey
+  );
+  const unresolvedDoubts = existing.filter(a => a.kind === 'doubt' && !a.resolved).length;
+  const defKind = targetType === 'step' || targetType === 'concept' || targetType === 'prompt' || targetType === 'thesis' ? 'doubt' : 'note';
+  const label = existing.length > 0
+    ? `📌 已贴 ${existing.length} 张便利贴${unresolvedDoubts > 0 ? '（含未解疑惑）' : ''} · 再贴一张`
+    : '📌 贴便利贴 / 记疑惑';
+  return `
+    <div class="mark-bar">
+      <button type="button" class="mark-btn ${existing.length > 0 ? 'has-notes' : ''}" data-mark-open="1" data-kind="${defKind}" data-sample="${esc(sampleId)}" data-page="${esc(pageId)}" data-target-type="${esc(targetType)}" data-anchor="${esc(anchorKey)}" data-pillar="${esc(pillarId)}" data-excerpt="${encEx}">${label}</button>
+    </div>
+  `;
+}
+
 function renderTopbar() {
   const inEssay = state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId];
   const s = inEssay ? SAMPLES[state.activeSampleId] : null;
+  const ds = getDueStats();
+  const badgeCnt = ds.dueCount + ds.pendingCount;
   document.getElementById('topbar').innerHTML = `
     <div class="top-left">
       <button type="button" class="brand-btn" id="btn-home" title="返回 5 类题库">
         <span class="brand-mark">思</span>
         <span class="top-title">${s ? `《${esc(s.title)}》` : 'EssayMind 议论文工坊'}</span>
       </button>
-      ${s ? `<span class="top-meta">${esc(s.exam)} · ${esc(s.badge.split('·').pop().trim())}</span>` : `<span class="top-meta">v4.2 · 3 篇样板已上线</span>`}
+      ${s ? `<span class="top-meta">${esc(s.exam)} · ${esc(s.badge.split('·').pop().trim())}</span>` : `<span class="top-meta">v4.3 · 个人记忆闭环</span>`}
     </div>
     <div class="top-actions">
       ${s && (s.pillars || []).length ? `<button type="button" class="btn btn-sm mobile-only" id="btn-open-pillars">要素原理</button>` : ''}
@@ -884,15 +2181,46 @@ function renderTopbar() {
         <button type="button" class="seg-btn ${state.mode === 'student' ? 'active' : ''}" id="mode-student">学生</button>
         <button type="button" class="seg-btn ${state.mode === 'teacher' ? 't-active' : ''}" id="mode-teacher">老师</button>
       </div>
+      <button type="button" class="btn btn-sm slow-btn ${state.slowMode ? 'active' : ''}" id="btn-slow-mode" title="隐去干扰栏、放慢精读节奏">🧘 慢思考</button>
+      <button type="button" class="btn btn-sm btn-mem" id="btn-open-mem">档案 · 复习${badgeCnt > 0 ? ` <span class="mem-pill">${badgeCnt}</span>` : ''}</button>
       <button type="button" class="btn btn-sm" id="btn-open-nb">积累本 (<span id="nb-cnt">${savedCount()}</span>)</button>
     </div>
   `;
 }
 
 function renderHome() {
-  const ready = [SAMPLES.sample_02, SAMPLES.sample_03, SAMPLES.sample_18];
+  const ready = getSortedSampleIds().map(id => SAMPLES[id]);
   const cats = CATALOG.categories;
   const filtered = state.activeCategory === 'all' ? cats : cats.filter(c => c.id === state.activeCategory);
+  const ds = getDueStats();
+  const hasAnyMem = memoryState.annotations.length > 0 || memoryState.reviewCards.length > 0 || memoryState.habits.length > 0;
+
+  const dueBannerHtml = (ds.dueCount > 0 || ds.pendingCount > 0 || hasAnyMem) ? `
+    <div class="due-banner">
+      <div class="due-main">
+        <div class="due-title">
+          <span>${ds.dueCount > 0 ? `今天有 ${ds.dueCount} 张复习卡该翻（约 ${ds.minutes} 分钟）` : '今天的记忆复习已清零，继续精拆新范文吧'}</span>
+          ${ds.fadingCount > 0 ? `<span class="badge badge-amber">${ds.fadingCount} 张快忘了</span>` : ''}
+          ${ds.pendingCount > 0 ? `<span class="badge badge-primary">${ds.pendingCount} 条习惯待你点头确认</span>` : ''}
+        </div>
+        <div class="due-sub">已记 ${memoryState.annotations.length} 处笔记/疑惑 · 共 ${memoryState.reviewCards.length} 张间隔复习卡（全存本机，可随时导出）</div>
+      </div>
+      <div class="due-actions">
+        ${ds.dueCount > 0 ? `<button type="button" class="btn btn-sm btn-primary" id="btn-home-start-review">开始翻卡 →</button>` : ''}
+        <button type="button" class="btn btn-sm" id="btn-home-open-profile">我的档案 (${memoryState.habits.filter(h => h.status === 'confirmed').length})</button>
+      </div>
+    </div>
+  ` : `
+    <div class="due-banner">
+      <div class="due-main">
+        <div class="due-title"><span>专属作文老师已就位：点哪里没懂、记下笔记，系统会自动排复习</span></div>
+        <div class="due-sub">看范文时划选文字或点「❓ 这里没懂」，它会自动变成明天的回忆卡，并在「AI 论证复刻」时提醒你别再犯老毛病。</div>
+      </div>
+      <div class="due-actions">
+        <button type="button" class="btn btn-sm" id="btn-home-open-profile">看看我的档案</button>
+      </div>
+    </div>
+  `;
 
   return `
     <div class="home-wrap">
@@ -901,6 +2229,8 @@ function renderHome() {
           <span><strong>老师审阅模式已开启</strong>：点开任意一篇可切换「全览」免翻页速览，并在末尾填写 4 维评价复制发微信。</span>
         </div>
       ` : ''}
+
+      ${dueBannerHtml}
 
       <section class="hero">
         <h1>高中思辨议论文逆向工坊</h1>
@@ -948,7 +2278,7 @@ function renderHome() {
                     <div class="sample-exam">${esc(item.exam)} · ${esc(item.tag)}</div>
                   </div>
                   <div class="sample-foot">
-                    <span style="color:var(--muted);">${isReady ? '三栏工作台 · 概念剖析 + 原理联动' : '教研稿已完成，待导入'}</span>
+                    <span style="color:var(--muted);">${isReady ? '三栏工作台 · 概念剖析 + 原理联动' : '内容整理中，即将上线'}</span>
                     ${isReady ? '<strong style="color:var(--primary);">进入 →</strong>' : ''}
                   </div>
                 </div>
@@ -963,12 +2293,36 @@ function renderHome() {
 
 function renderStep1(sample, p, open, forceAll) {
   const ca = sample.step1.conceptAnalysis;
+  const locks = Array.isArray(sample.step1.promptLocks) ? sample.step1.promptLocks : [];
+  const showLocks = (open || forceAll) && locks.length > 0;
+  const activeLock = showLocks && p.activeLockPhrase ? locks.find(l => l.phrase === p.activeLockPhrase) : null;
+  const legendMap = new Map();
+  if (showLocks) {
+    ['time', 'actor', 'result'].forEach(grp => {
+      const hit = locks.find(l => l.group === grp);
+      if (hit) legendMap.set(grp, hit.groupLabel);
+    });
+  }
   return `
     <section class="card">
       <div class="page-kicker">第一步 · 审题</div>
       <h1 class="page-title">拆开题目的关键概念</h1>
-      <div class="prompt-box">${renderWithGloss(sample.step1.prompt, sample.step1.promptGlossary, 'prompt')}</div>
+      <div class="prompt-box">${renderPromptWithLocks(sample.step1.prompt, sample.step1.promptGlossary, locks, p.activeLockPhrase, sample.id, 'step1', showLocks)}</div>
+      ${showLocks ? `
+        <div class="lock-legend">
+          ${[...legendMap.entries()].map(([grp, lbl]) => `<span class="lock-legend-item"><span class="lock-dot lock-${esc(grp)}"></span> ${esc(lbl)}</span>`).join('')}
+          <span>（点任意色块看怎么推思路）</span>
+        </div>
+        ${activeLock ? `
+          <div class="lock-tip-bar lock-${esc(activeLock.group)} calm-reveal">
+            <div><span class="lock-badge lock-${esc(activeLock.group)}">${esc(activeLock.groupLabel)}</span> <strong>「${esc(activeLock.phrase)}」</strong> → ${esc(activeLock.unlock)}</div>
+            <button type="button" class="btn btn-sm btn-ghost" data-close-lock="1">收起</button>
+          </div>
+        ` : ''}
+      ` : ''}
       ${renderGlossBar(sample.step1.promptGlossary, 'prompt')}
+      ${!forceAll ? renderMarkBar(sample.id, 'step1', 'prompt', 'step1:prompt', 'p1', sample.step1.prompt, '题干有疑问') : ''}
+      ${renderInlineAnns(sample.id, 'step1', 'step1:prompt')}
 
       <div class="think-row">
         <input type="text" class="input-line" id="think-in" placeholder="写一句审题判断（选填）：命题人在问什么？" value="${esc(p.thinkText || '')}" />
@@ -985,6 +2339,7 @@ function renderStep1(sample, p, open, forceAll) {
         <div class="concept-grid">
           ${ca.keyTerms.map(kt => {
             const cOpen = forceAll || !!p.conceptOpen[kt.term];
+            const exText = `概念「${kt.term}」：${kt.essence}`;
             return `
               <div class="concept-card ${cOpen ? 'open' : ''}">
                 <div class="concept-head">
@@ -999,11 +2354,51 @@ function renderStep1(sample, p, open, forceAll) {
                     ${kt.leadsTo ? `<div><span class="tag-go">后文落点：</span>${esc(kt.leadsTo)}</div>` : ''}
                   </div>
                 ` : ''}
+                ${!forceAll ? renderMarkBar(sample.id, 'step1', 'concept', kt.term, 'p1', exText, '没分清') : ''}
+                ${renderInlineAnns(sample.id, 'step1', kt.term)}
               </div>
             `;
           }).join('')}
         </div>
         <div class="core-q">核心问题：${esc(sample.step1.realQuestion)}</div>
+        ${Array.isArray(sample.step1.deepDims) && sample.step1.deepDims.length ? `
+          <div class="sub-h">题目多维深挖（先选角度，再揭晓视角）</div>
+          ${sample.step1.deepDims.map((dd, di) => {
+            const chosenKey = (p.deepDimChoice || {})[di];
+            const chosenOpt = chosenKey ? (dd.options || []).find(o => o.key === chosenKey) : null;
+            const revealed = forceAll || !!chosenOpt;
+            return `
+              <div class="step-box">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="badge badge-primary">${esc(dd.dim)}</span>
+                  <strong style="font-size:13.5px;">${esc(dd.question)}</strong>
+                </div>
+                <div class="opt-list" style="margin:6px 0 8px;">
+                  ${(dd.options || []).map(o => {
+                    let cls = 'opt-btn';
+                    if (revealed) {
+                      if (o.isDeep) cls += ' hit';
+                      else if (chosenKey === o.key) cls += ' diff';
+                    }
+                    return `
+                      <button type="button" class="${cls}" ${forceAll ? 'disabled' : `data-deep-dim="${di}" data-opt="${esc(o.key)}"`}>
+                        <span class="opt-key">${esc(o.key)}</span>
+                        <span style="flex:1;">${esc(o.text)}</span>
+                        ${revealed && o.isDeep ? '<span class="badge badge-green">深挖切口</span>' : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                ${!forceAll && chosenOpt ? `
+                  <div style="font-size:12.6px;color:${chosenOpt.isDeep ? '#124831' : 'var(--amber)'};margin-bottom:6px;">
+                    <strong>${chosenOpt.isDeep ? '✓ 选到关键切口：' : '提示：'}</strong>${esc(chosenOpt.feedback)}
+                  </div>
+                ` : ''}
+                ${revealed ? `<div class="step-ans calm-reveal" style="margin-bottom:0;"><strong>本维度核心视角：</strong>${esc(dd.reveal)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        ` : ''}
       ` : ''}
     </section>
   `;
@@ -1015,6 +2410,7 @@ function renderLixiang(sample, p, open, forceAll) {
   const hasMergedScoresInAngles = ca.angles.some(a => a.level.includes('48') || a.level.includes('59'));
   const showPitfallsFold = !hasMergedScoresInAngles && sample.step1.pitfalls && sample.step1.pitfalls.length > 0;
   const pfOpen = forceAll || p.pitfallsOpen;
+  const keyPhrases = getSampleKeyPhrases(sample);
 
   return `
     <section class="card">
@@ -1044,7 +2440,9 @@ function renderLixiang(sample, p, open, forceAll) {
 
       ${!open ? `<button type="button" class="btn btn-primary" id="btn-open-lixiang">看本文立意与全篇骨架</button>` : `
         <div class="sub-h">本文立意</div>
-        <div class="thesis-box">${esc(ca.authorThesis)}</div>
+        <div class="thesis-box calm-reveal">${highlightUnderline(ca.authorThesis, keyPhrases)}</div>
+        ${!forceAll ? renderMarkBar(sample.id, 'lixiang', 'thesis', 'lixiang:thesis', 'p2', ca.authorThesis, '立意没看懂') : ''}
+        ${renderInlineAnns(sample.id, 'lixiang', 'lixiang:thesis')}
 
         <div class="fold-row">
           ${!forceAll && ca.blueprint && ca.blueprint.length ? `
@@ -1061,7 +2459,7 @@ function renderLixiang(sample, p, open, forceAll) {
             ${ca.blueprint.map(b => `
               <div class="bp-row">
                 <span class="bp-stage">${esc(b.stage)}</span>
-                <span><span class="badge badge-primary" style="margin-right:6px;">${esc(b.element)}</span>${esc(b.detail)}</span>
+                <span><span class="badge badge-primary" style="margin-right:6px;">${esc(b.element)}</span>${highlightUnderline(b.detail, keyPhrases)}</span>
               </div>
             `).join('')}
           </div>
@@ -1086,10 +2484,12 @@ function renderLixiang(sample, p, open, forceAll) {
   `;
 }
 
-function renderStepItem(st, si, scope, lab, forceAll) {
+function renderStepItem(st, si, scope, lab, forceAll, ctx) {
   const wOpen = forceAll || !!lab.whyOpen[si];
   const sOpen = forceAll || !!lab.skipOpen[si];
   const hasContrast = !!(st.badExample && st.whyWorse);
+  const anchor = ctx ? `${ctx.forkId}:${si}` : '';
+  const kp = (ctx && ctx.keyPhrases) || [];
   return `
     <div class="step-box">
       <div style="font-weight:700;font-size:13.5px;">${si + 1}. ${esc(st.label)}</div>
@@ -1097,7 +2497,7 @@ function renderStepItem(st, si, scope, lab, forceAll) {
       <div class="step-q"><strong>这一步在想什么：</strong>${esc(st.promptBridge)}</div>
 
       ${!wOpen ? `<button type="button" class="btn btn-sm btn-primary" data-lab-why="${si}" data-lab-scope="${scope}">看逻辑拆解</button>` : `
-        <div class="step-ans"><strong>逻辑拆解：</strong>${esc(st.whyNext)}</div>
+        <div class="step-ans calm-reveal"><strong>逻辑拆解：</strong>${highlightUnderline(st.whyNext, kp)}</div>
         ${!sOpen ? `
           <button type="button" class="btn btn-sm" data-lab-skip="${si}" data-lab-scope="${scope}">${hasContrast ? '如果跳过这步，写成普通版会怎样？ ▾' : '如果跳过这步会怎样？ ▾'}</button>
         ` : (hasContrast ? `
@@ -1112,6 +2512,8 @@ function renderStepItem(st, si, scope, lab, forceAll) {
           </div>
         `)}
       `}
+      ${(!forceAll && ctx) ? renderMarkBar(ctx.sampleId, ctx.pageId, 'step', anchor, ctx.pillarId, st.quoteSpan, '这步没懂') : ''}
+      ${ctx ? renderInlineAnns(ctx.sampleId, ctx.pageId, anchor) : ''}
     </div>
   `;
 }
@@ -1123,6 +2525,12 @@ function renderFork(sample, fork, idx, p, forceAll) {
   const lab = getLab(scope, forceAll);
   const steps = fork.microSteps || [];
   const curIdx = Math.min(lab.stepIdx, Math.max(steps.length - 1, 0));
+  const pageId = `fork_${idx}`;
+  const keyPhrases = getSampleKeyPhrases(sample);
+  const stepCtx = { sampleId: sample.id, pageId, forkId: fork.id, pillarId: inferPillarForPage(sample, pageId), keyPhrases };
+  const selAnns = (memoryState.annotations || []).filter(a =>
+    a.sampleId === sample.id && a.pageId === pageId && a.targetType === 'selection'
+  );
 
   return `
     <section class="card">
@@ -1153,16 +2561,27 @@ function renderFork(sample, fork, idx, p, forceAll) {
       ` : ''}
 
       ${open ? `
-        ${fork.paragraphs.map(para => `
-          <div class="para-card">
-            <div class="para-head">
-              <span>${esc(para.label)}（逐字原文）</span>
-              <span>点句子切步骤 · 点虚线看词义</span>
+        ${fork.paragraphs.map((para, pi) => {
+          const pAnchor = `${fork.id}:p${pi}`;
+          const pAnns = (memoryState.annotations || []).filter(a => a.sampleId === sample.id && a.pageId === pageId && a.anchorKey === pAnchor);
+          return `
+            <div class="para-card">
+              <div class="para-head">
+                <span>${esc(para.label)}（逐字原文 · 划选任意句子可直接贴便利贴）</span>
+                <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>点句子切步骤 · 点虚线看词义</span>
+                  ${!forceAll ? `<button type="button" class="mark-btn ${pAnns.length > 0 ? 'has-notes' : ''}" data-mark-open="1" data-kind="note" data-sample="${esc(sample.id)}" data-page="${pageId}" data-target-type="selection" data-anchor="${esc(pAnchor)}" data-pillar="${stepCtx.pillarId}" data-excerpt="${esc(para.exact_quote.slice(0, 110))}">${pAnns.length > 0 ? `📌 已贴 ${pAnns.length} 张 · 再贴` : '📌 贴本段便利贴'}</button>` : ''}
+                </span>
+              </div>
+              <p class="para-text">${renderParaSpotlight(para.exact_quote, fork, scope, lab, sample.id, pageId)}</p>
+              ${renderInlineAnns(sample.id, pageId, pAnchor)}
             </div>
-            <p class="para-text">${renderParaSpotlight(para.exact_quote, fork, scope, lab)}</p>
-          </div>
-        `).join('')}
+          `;
+        }).join('')}
         ${renderGlossBar(fork.glossary, scope)}
+        ${selAnns.filter(a => !a.anchorKey.startsWith(fork.id + ':p')).length ? `
+          <div class="ann-list">${selAnns.filter(a => !a.anchorKey.startsWith(fork.id + ':p')).map(a => renderStickyCard(a)).join('')}</div>
+        ` : ''}
 
         <div class="lab">
           <div class="lab-top">
@@ -1175,11 +2594,11 @@ function renderFork(sample, fork, idx, p, forceAll) {
             ` : ''}
           </div>
 
-          ${lab.mode === 'all' ? steps.map((st, si) => renderStepItem(st, si, scope, lab, forceAll)).join('') : `
+          ${lab.mode === 'all' ? steps.map((st, si) => renderStepItem(st, si, scope, lab, forceAll, stepCtx)).join('') : `
             <div class="rail">
               ${steps.map((s, si) => `<button type="button" class="rail-pill ${si === curIdx ? 'active' : ''}" data-lab-step="${si}" data-lab-scope="${scope}">${si + 1}. ${esc(s.label.split('：')[0])}</button>`).join('')}
             </div>
-            ${steps[curIdx] ? renderStepItem(steps[curIdx], curIdx, scope, lab, false) : ''}
+            ${steps[curIdx] ? renderStepItem(steps[curIdx], curIdx, scope, lab, false, stepCtx) : ''}
             <div class="step-foot">
               <button type="button" class="btn btn-sm" data-lab-step="${Math.max(0, curIdx - 1)}" data-lab-scope="${scope}" ${curIdx === 0 ? 'disabled style="opacity:.4"' : ''}>← 上一句</button>
               <button type="button" class="btn btn-sm" data-lab-step="${Math.min(steps.length - 1, curIdx + 1)}" data-lab-scope="${scope}" ${curIdx >= steps.length - 1 ? 'disabled style="opacity:.4"' : ''}>下一句 →</button>
@@ -1201,36 +2620,46 @@ function renderFork(sample, fork, idx, p, forceAll) {
           </div>
         ` : ''}
 
-        ${fork.hasFormula && lab.formulaOpen ? `
-          <div class="formula-box">
-            <div style="font-weight:700;font-size:13.5px;color:var(--primary);">写不空洞的论证：4 步公式 + 1 个滑坡自检</div>
-            <div class="formula-steps">
-              <div class="f-step"><strong>① 设现实前提</strong>用“如果在……情况下”限定范围，踩在大多数人真有体会的经验上。</div>
-              <div class="f-step"><strong>② 补中间齿轮</strong>追问“凭什么前一步必然推出后一步？”不能直接跳到结论。</div>
-              <div class="f-step"><strong>③ 推具体后果</strong>先写想法怎么偏，再写行动怎么变，或放大到群体。</div>
-              <div class="f-step"><strong>④ 放边界内例子</strong>只剪刚好印证这几步的 3 个动作，不复述无关故事背景。</div>
-              <div class="f-step"><strong>⑤ 滑坡自检</strong>每跨一步反问：有没有可能前面发生了，后面却没发生？</div>
+        ${fork.hasFormula && lab.formulaOpen ? (() => {
+          const fe = fork.formulaExample;
+          const badTitle = fe ? fe.badTitle : '假“如果就”（滑坡空话 · 42 分）';
+          const slipperyBad = fe ? fe.slipperyBad : '如果大家只顾着省时省力，就会变得浮躁，然后学习退步、人生失败。';
+          const slipperyWhy = fe ? fe.slipperyWhy : '断层：中间跳过三层因果，读者一问“凭什么图省事就一定人生失败？”立刻垮掉。';
+          const goodTitle = fe ? fe.goodTitle : '真推演（补齐中间因果齿轮 · 58 分）';
+          const realSteps = (fe && Array.isArray(fe.realSteps) && fe.realSteps.length) ? fe.realSteps : [
+            { tag: '前提', text: '图省事的捷径念头占了上风' },
+            { tag: '齿轮', text: '把日常打磨当成无聊过场，遇枯燥便失耐心' },
+            { tag: '后果', text: '真正难题压上来时迅速退缩半途而废' }
+          ];
+          return `
+            <div class="formula-box">
+              <div style="font-weight:700;font-size:13.5px;color:var(--primary);">写不空洞的论证：4 步公式 + 1 个滑坡自检</div>
+              <div class="formula-steps">
+                <div class="f-step"><strong>① 设现实前提</strong>用“如果在……情况下”限定范围，踩在大多数人真有体会的经验上。</div>
+                <div class="f-step"><strong>② 补中间齿轮</strong>追问“凭什么前一步必然推出后一步？”不能直接跳到结论。</div>
+                <div class="f-step"><strong>③ 推具体后果</strong>先写想法怎么偏，再写行动怎么变，或放大到群体。</div>
+                <div class="f-step"><strong>④ 放边界内例子</strong>只剪刚好印证这几步的 3 个动作，不复述无关故事背景。</div>
+                <div class="f-step"><strong>⑤ 滑坡自检</strong>每跨一步反问：有没有可能前面发生了，后面却没发生？</div>
+              </div>
+              <div class="kv-row" style="margin:0;">
+                <div class="kv-box" style="background:var(--danger-bg);border-color:var(--danger-border);">
+                  <div class="kv-k" style="color:var(--danger);">${esc(badTitle)}</div>
+                  “${esc(slipperyBad)}”<br/>
+                  <span style="color:var(--danger);font-size:12.3px;">${esc(slipperyWhy)}</span>
+                </div>
+                <div class="kv-box" style="background:#F1F9F5;border-color:#B8DEC9;">
+                  <div class="kv-k">${esc(goodTitle)}</div>
+                  ${realSteps.map((rs, ri) => `${ri > 0 ? ' → ' : ''}<span class="badge badge-primary">${esc(rs.tag)}</span> ${esc(rs.text)}`).join('')}
+                </div>
+              </div>
+              ${!forceAll ? `
+                <div style="margin-top:10px;">
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-goto-ai-lab">去“动手仿写”用 AI 按这 4 步公式现练一个话题 →</button>
+                </div>
+              ` : ''}
             </div>
-            <div class="kv-row" style="margin:0;">
-              <div class="kv-box" style="background:var(--danger-bg);border-color:var(--danger-border);">
-                <div class="kv-k" style="color:var(--danger);">假“如果就”（滑坡空话 · 42 分）</div>
-                “如果大家偏爱牛顿苹果的故事，就会不脚踏实地，然后科技停滞、国家落后。”<br/>
-                <span style="color:var(--danger);font-size:12.3px;">断层：中间跳过三层，读者一问“凭什么听个故事科技就停滞？”立刻垮掉。</span>
-              </div>
-              <div class="kv-box" style="background:#F1F9F5;border-color:#B8DEC9;">
-                <div class="kv-k">真推演（原文第 3 段 · 58 分）</div>
-                <span class="badge badge-primary">前提</span> 潜意识信灵感 →
-                <span class="badge badge-primary">齿轮</span> 选择性忽略辛苦过程 →
-                <span class="badge badge-primary">后果</span> 遇枯燥退缩半途而废。
-              </div>
-            </div>
-            ${!forceAll ? `
-              <div style="margin-top:10px;">
-                <button type="button" class="btn btn-sm btn-primary" id="btn-goto-ai-lab">去“动手仿写”用 AI 按这 4 步公式现练一个话题 →</button>
-              </div>
-            ` : ''}
-          </div>
-        ` : ''}
+          `;
+        })() : ''}
 
         ${fork.evidenceCompare && lab.evOpen ? `
           <div class="ev-box">
@@ -1250,7 +2679,7 @@ function renderFork(sample, fork, idx, p, forceAll) {
           </div>
         ` : ''}
 
-        ${fork.bone ? `<div class="bone-bar"><strong>本段关键写法（${esc(fork.bone.knife)}）：</strong>${esc(fork.bone.text)}</div>` : ''}
+        ${fork.bone ? `<div class="bone-bar"><strong>本段关键写法（${esc(fork.bone.knife)}）：</strong>${highlightUnderline(fork.bone.text, keyPhrases)}</div>` : ''}
       ` : ''}
     </section>
   `;
@@ -1261,8 +2690,12 @@ function renderSummary(sample, p, forceAll) {
   const pils = sample.pillars || [];
   const hasPils = pils.length > 0;
   let tab = p.summaryTab;
-  if (!hasPils && tab === 'principles') tab = 'structure';
+  if (tab !== 'principles' && tab !== 'compare') tab = hasPils ? 'principles' : 'compare';
+  if (!hasPils && tab === 'principles') tab = 'compare';
   const bones = sample.step2.map(f => f.bone).filter(Boolean).sort((a, b) => a.index - b.index);
+  const preMap = sample.step3.preWriteMap;
+  const tChain = sample.step3.transferChain;
+  const keyPhrases = getSampleKeyPhrases(sample);
 
   const prinTable = hasPils ? `
     <div class="table-wrap">
@@ -1287,13 +2720,13 @@ function renderSummary(sample, p, forceAll) {
       <table>
         <thead><tr><th style="width:76px;">段落</th><th>这一段在做什么</th><th style="width:82px;">关键写法</th></tr></thead>
         <tbody>
-          ${sample.step3.xrayRows.map(r => `<tr><td><strong>${esc(r.para)}</strong></td><td>${esc(r.summary)}</td><td>${esc(r.bone)}</td></tr>`).join('')}
+          ${sample.step3.xrayRows.map(r => `<tr><td><strong>${esc(r.para)}</strong></td><td>${highlightUnderline(r.summary, keyPhrases)}</td><td>${esc(r.bone)}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>
     <div class="sub-h">三个关键写法</div>
     <div class="kv-row">
-      ${bones.map(b => `<div class="kv-box" style="background:var(--amber-bg);border-color:var(--amber-border);"><div class="kv-k" style="color:var(--amber);">写法 ${b.index}｜${esc(b.knife)}</div>${esc(b.text)}</div>`).join('')}
+      ${bones.map(b => `<div class="kv-box" style="background:var(--amber-bg);border-color:var(--amber-border);"><div class="kv-k" style="color:var(--amber);">写法 ${b.index}｜${esc(b.knife)}</div>${highlightUnderline(b.text, keyPhrases)}</div>`).join('')}
     </div>
   `;
 
@@ -1311,33 +2744,80 @@ function renderSummary(sample, p, forceAll) {
   return `
     <section class="card">
       <div class="page-kicker">第四步 · 全文总结</div>
-      <h1 class="page-title">审题概念与议论文原理全景</h1>
-      <div class="chain">
-        <div><strong>概念：</strong>${esc(ca.keyTerms.map(k => k.term).join(' / '))}</div>
-        <div><strong>→ 本质问题：</strong>${esc(ca.coreIssue)}</div>
-        <div><strong>→ 本文立意：</strong>${esc(ca.authorThesis)}</div>
-      </div>
+      <h1 class="page-title">审题钥匙、全篇骨架与原理全景</h1>
+
+      ${preMap ? `
+        <div class="prewrite-box calm-reveal">
+          <div style="font-weight:700;font-size:14.5px;color:var(--primary);">${esc(preMap.title)}</div>
+          <div style="font-size:12.8px;color:var(--ink-2);margin-top:2px;">${esc(preMap.subtitle)}</div>
+          <div class="prewrite-grid">
+            ${(preMap.locks || []).map(lk => `
+              <div class="prewrite-card">
+                <div><span class="lock-badge lock-${esc(lk.group)}">${esc(lk.step)}</span></div>
+                <div class="sig-row">
+                  ${(lk.signalWords || []).map(sw => `<span class="sig-pill lock-${esc(lk.group)}">${esc(sw)}</span>`).join('')}
+                </div>
+                <div style="color:var(--ink);line-height:1.55;">${highlightUnderline(lk.deduce, keyPhrases)}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="chain" style="margin-top:6px;">
+            <div><strong>核心推论收束 · 概念：</strong>${esc(ca.keyTerms.map(k => k.term).join(' / '))}</div>
+            <div><strong>→ 本质问题：</strong>${highlightUnderline(ca.coreIssue, keyPhrases)}</div>
+            <div><strong>→ 本文立意：</strong>${highlightUnderline(ca.authorThesis, keyPhrases)}</div>
+          </div>
+        </div>
+      ` : `
+        <div class="chain">
+          <div><strong>概念：</strong>${esc(ca.keyTerms.map(k => k.term).join(' / '))}</div>
+          <div><strong>→ 本质问题：</strong>${highlightUnderline(ca.coreIssue, keyPhrases)}</div>
+          <div><strong>→ 本文立意：</strong>${highlightUnderline(ca.authorThesis, keyPhrases)}</div>
+        </div>
+      `}
+
+      <div class="sub-h">成文时：全篇骨架与 3 个关键写法</div>
+      ${structTable}
+
+      ${tChain ? `
+        <div class="transfer-box calm-reveal">
+          <div style="font-weight:700;font-size:14.5px;color:var(--primary);">${esc(tChain.title || '举一反三 · 可带走的通用逻辑链')}</div>
+          ${tChain.limitNote ? `<div style="font-size:12.6px;color:var(--muted);margin-top:3px;">${esc(tChain.limitNote)}</div>` : ''}
+          ${tChain.formula ? `<div class="tc-formula">${highlightUnderline(tChain.formula, keyPhrases)}</div>` : ''}
+          ${Array.isArray(tChain.transfers) && tChain.transfers.length ? `
+            <div class="kv-row" style="margin:8px 0 0;">
+              ${tChain.transfers.map(tr => `
+                <div class="kv-box" style="background:#fff;">
+                  <div class="kv-k">${esc(tr.topic)}</div>
+                  <div>${highlightUnderline(tr.apply, keyPhrases)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
 
       ${!forceAll ? `
         <div class="tabs">
-          ${hasPils ? `<button type="button" class="tab-btn ${tab === 'principles' ? 'active' : ''}" data-sum-tab="principles">原理全景 (6)</button>` : ''}
-          <button type="button" class="tab-btn ${tab === 'structure' ? 'active' : ''}" data-sum-tab="structure">段落结构与写法</button>
+          ${hasPils ? `<button type="button" class="tab-btn ${tab === 'principles' ? 'active' : ''}" data-sum-tab="principles">议论文原理全景 (6)</button>` : ''}
           <button type="button" class="tab-btn ${tab === 'compare' ? 'active' : ''}" data-sum-tab="compare">同题分数对比</button>
         </div>
-        ${tab === 'principles' ? prinTable : tab === 'structure' ? structTable : cmpTable}
+        ${tab === 'principles' ? prinTable : cmpTable}
       ` : `
-        ${hasPils ? `<div class="sub-h">原理全景</div>${prinTable}` : ''}
-        <div class="sub-h">段落结构与关键写法</div>${structTable}
+        ${hasPils ? `<div class="sub-h">议论文原理全景</div>${prinTable}` : ''}
         <div class="sub-h">${esc(sample.step3.compareTitle)}</div>${cmpTable}
       `}
     </section>
   `;
 }
 
-function renderAiLab(p) {
+function renderAiLab(p, sample) {
   const isLocal = aiState.backendType === 'local';
   const hasByok = !!aiState.userKey.trim();
   const ready = isLocal || hasByok;
+  const selMem = selectMemoryForAi(sample || (state.activeSampleId ? SAMPLES[state.activeSampleId] : null), aiState.mode);
+  const propHab = aiState.result?._pendingHabitId
+    ? memoryState.habits.find(h => h.id === aiState.result._pendingHabitId)
+    : null;
 
   return `
     <div class="ai-lab" id="ai-lab-card">
@@ -1347,8 +2827,34 @@ function renderAiLab(p) {
           <span class="ai-status ${ready ? 'ok' : ''}">
             ${isLocal ? '本地代理已就绪 · 优先 4.7（自动重试）' : (hasByok ? '已填免费 Key · 优先 4.7（直连智谱）' : '未配置密钥（点击下方填入即可免费用）')}
           </span>
-          <button type="button" class="btn btn-sm" id="btn-toggle-prompt">${aiState.showPrompt ? '收起提示词 ▴' : '查看内置 CRISP 提示词 ▾'}</button>
+          <button type="button" class="btn btn-sm" id="btn-toggle-prompt">${aiState.showPrompt ? '收起批改规则 ▴' : '查看 AI 老师批改规则 ▾'}</button>
         </div>
+      </div>
+
+      <div class="ai-mem-bar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span><strong>专属老师记忆：</strong>${selMem.items.length === 0 ? '目前还没有待改毛病或本篇疑惑（去前面点「没懂」或批改一次就会长出来）' : (memUi.aiUseMemory ? `这次将带上你的 <strong>${selMem.activeItems.length}</strong> 条相关记忆（共筛出 ${selMem.items.length} 条）` : '已临时暂停带入个人记忆')}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${selMem.items.length > 0 ? `<button type="button" class="btn btn-sm btn-ghost" id="btn-toggle-aimem-use">${memUi.aiUseMemory ? '本次不带记忆' : '恢复带记忆'}</button>` : ''}
+            ${selMem.items.length > 0 ? `<button type="button" class="btn btn-sm" id="btn-toggle-aimem">${memUi.showAiMemList ? '收起记忆条 ▴' : '查看/调整 ▾'}</button>` : ''}
+          </div>
+        </div>
+        ${memUi.showAiMemList && selMem.items.length > 0 ? `
+          <div style="margin-top:6px;">
+            ${selMem.items.map(it => {
+              const excluded = !memUi.aiUseMemory || !!memUi.aiExcludedIds[it.id];
+              return `
+                <div class="ai-mem-item ${excluded ? 'off' : ''}">
+                  <div>
+                    <strong>[${esc(it.badge)}]</strong> ${esc(it.title)}
+                    ${it.detail ? `<div style="color:var(--muted);font-size:11.8px;">${esc(it.detail)}</div>` : ''}
+                  </div>
+                  <button type="button" class="btn btn-sm" data-aimem-excl="${esc(it.id)}">${memUi.aiExcludedIds[it.id] ? '重新带上' : '本次屏蔽'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
       </div>
 
       ${!isLocal ? `
@@ -1368,7 +2874,7 @@ function renderAiLab(p) {
       ` : ''}
 
       ${aiState.showPrompt ? `
-        <div class="ai-prompt-pre">${esc(aiState.mode === 'generate' ? CRISP_GENERATE_PROMPT : CRISP_DIAGNOSE_PROMPT)}</div>
+        <div class="ai-prompt-pre">${esc(aiState.mode === 'generate' ? AI_GENERATE_PROMPT : AI_DIAGNOSE_PROMPT)}</div>
       ` : ''}
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -1400,7 +2906,7 @@ function renderAiLab(p) {
           <span style="font-size:12.5px;color:var(--muted);">粘入你写的一段话（哪怕只有两三句），检查是不是空话或有没有“假如果就”滑坡：</span>
           <button type="button" class="btn btn-sm" id="btn-fill-draft">带入我上面写的仿写草稿</button>
         </div>
-        <textarea class="textarea" id="ai-draft-in" placeholder="例如：如果人们偏爱戏剧性的瞬间，就会不脚踏实地，然后学习退步，最后人生失败。">${esc(aiState.draft)}</textarea>
+        <textarea class="textarea" id="ai-draft-in" placeholder="例如：如果大家只顾着省时省力，就会慢慢变懒，最后失去独立思考能力。">${esc(aiState.draft)}</textarea>
         <div style="margin-top:8px;">
           <button type="button" class="btn btn-primary" id="btn-ai-run" ${aiState.busy ? 'disabled style="opacity:.6"' : ''}>
             ${aiState.busy ? '正在优先请求 4.7 诊断…' : '查是不是空话 / 有没有滑坡'}
@@ -1428,22 +2934,28 @@ function renderAiLab(p) {
           </div>
           ${aiState.result.languageUpgrades && aiState.result.languageUpgrades.length ? `
             <div class="ai-block">
-              <div class="ai-block-k">语言升格对照（从平淡白开水 → 58 分考场表达）</div>
+              <div class="ai-block-k">表达对照：原句 → 精炼改写</div>
               ${aiState.result.languageUpgrades.map(u => `
                 <div class="up-row">
-                  <span style="color:var(--muted);text-decoration:line-through;">平淡：${esc(u.plain)}</span>
-                  <span style="color:var(--primary);font-weight:700;">精准：${esc(u.sharp)}</span>
+                  <span style="color:var(--muted);text-decoration:line-through;">原句：${esc(u.plain)}</span>
+                  <span style="color:var(--primary);font-weight:700;">改写：${esc(u.sharp)}</span>
                 </div>
               `).join('')}
             </div>
           ` : ''}
           <div class="ai-para"><strong style="display:block;margin-bottom:4px;">合成示范段（仿 58 分标杆紧致文风）：</strong>${esc(aiState.result.paragraph)}</div>
-          <div class="ai-note">由智谱免费模型 <strong>${esc(aiState.modelUsed)}</strong> 生成 · 仅供思路参考；常见生活情景可直接类比，若涉及具体新闻或名言，进考场前请自行核实出处。</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="ai-note" style="margin-top:0;">由智谱免费模型 <strong>${esc(aiState.modelUsed)}</strong> 生成 · 仅供思路参考；常见生活情景可直接类比，若涉及具体新闻或名言，进考场前请自行核实出处。</div>
+            <button type="button" class="btn btn-sm" id="btn-ai-save-rev">把这题收进换题复习卡</button>
+          </div>
         </div>
       ` : ''}
 
       ${aiState.result && aiState.mode === 'diagnose' ? `
         <div class="ai-res">
+          ${aiState.result.memoryCallout ? `
+            <div class="ai-callout"><strong>专属老师对照你的档案：</strong>${esc(aiState.result.memoryCallout)}</div>
+          ` : ''}
           <div class="ai-block"><div class="ai-block-k">诊断结论</div>${esc(aiState.result.verdict)}</div>
           <div class="kv-row" style="margin:0;">
             <div class="ai-block"><div class="ai-block-k" style="color:var(--amber);">缺了哪步中间齿轮</div>${esc(aiState.result.missingGear)}</div>
@@ -1451,17 +2963,30 @@ function renderAiLab(p) {
           </div>
           ${aiState.result.languageUpgrades && aiState.result.languageUpgrades.length ? `
             <div class="ai-block">
-              <div class="ai-block-k">语言升格对照（从平淡白开水 → 58 分考场表达）</div>
+              <div class="ai-block-k">表达对照：原句 → 精炼改写</div>
               ${aiState.result.languageUpgrades.map(u => `
                 <div class="up-row">
-                  <span style="color:var(--muted);text-decoration:line-through;">平淡：${esc(u.plain)}</span>
-                  <span style="color:var(--primary);font-weight:700;">精准：${esc(u.sharp)}</span>
+                  <span style="color:var(--muted);text-decoration:line-through;">原句：${esc(u.plain)}</span>
+                  <span style="color:var(--primary);font-weight:700;">改写：${esc(u.sharp)}</span>
                 </div>
               `).join('')}
             </div>
           ` : ''}
           <div class="ai-para"><strong style="display:block;margin-bottom:4px;">改紧半步示范段：</strong>${esc(aiState.result.revisedParagraph)}</div>
           <div class="ai-block"><div class="ai-block-k">下一步怎么改</div>${esc(aiState.result.tip)}</div>
+          ${propHab ? `
+            <div class="ai-propose">
+              <div><strong>老师提议记进你的长期档案（需你点头才算数）：</strong><span class="badge badge-primary">${esc(PILLAR_NAME_MAP[propHab.pillarId] || '论证过程')}</span></div>
+              <div style="font-weight:700;color:var(--ink);">${esc(propHab.title)}</div>
+              ${propHab.evidence ? `<div style="font-size:12px;color:var(--muted);">依据：${esc(propHab.evidence)}</div>` : ''}
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                ${propHab.status === 'pending' ? `
+                  <button type="button" class="btn btn-sm btn-primary" data-hab-confirm="${esc(propHab.id)}">✓ 对，记进档案</button>
+                  <button type="button" class="btn btn-sm" data-hab-reject="${esc(propHab.id)}">✕ 这次不算</button>
+                ` : `<span class="badge ${propHab.status === 'confirmed' ? 'badge-green' : ''}">${propHab.status === 'confirmed' ? '✓ 已记入个人档案' : '已忽略'}</span>`}
+              </div>
+            </div>
+          ` : ''}
           <div class="ai-note">由智谱免费模型 <strong>${esc(aiState.modelUsed)}</strong> 诊断</div>
         </div>
       ` : ''}
@@ -1472,20 +2997,33 @@ function renderAiLab(p) {
 function renderPractice(sample, p, forceAll) {
   const tab = p.practiceTab;
   const cards = allCards(sample);
+  const coreCards = cards.filter(c => c.type !== '拓展概念');
+  const extCards = cards.filter(c => c.type === '拓展概念');
+  const keyPhrases = getSampleKeyPhrases(sample);
   const txt = practiceText(p);
 
   const cardsHtml = `
     <div class="nb-grid">
-      ${cards.map(c => {
+      ${coreCards.map(c => {
         const st = state.notebook[c.id]?.status;
+        const hasMicro = c.type === '概念' && (c.labelVsLogic || (c.crossPrompts && c.crossPrompts.length));
+        const mOpen = forceAll || !!(p.conceptMicroOpen && p.conceptMicroOpen[c.id]);
         return `
           <div class="nb-card ${st === 'saved' ? 'saved' : st === 'skipped' ? 'skipped' : ''}">
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <strong style="font-size:14.5px;color:var(--primary);">${esc(c.term)}</strong>
-                <span class="badge">${c.type}</span>
+                <span class="badge">${c.type === '概念' && hasMicro ? '核心概念' : c.type}</span>
               </div>
-              <div style="font-size:13px;color:var(--ink-2);">${esc(c.plain)}</div>
+              ${c.type === '概念' && (c.lifePain || c.mechanism) ? `
+                ${c.lifePain ? `<div style="font-size:12.5px;color:var(--amber);margin-bottom:4px;"><strong>常见场景：</strong>${esc(c.lifePain)}</div>` : ''}
+                <div style="font-size:13px;color:var(--ink-2);"><strong>本质含义：</strong>${esc(c.mechanism || c.plain)}</div>
+              ` : `
+                <div style="font-size:13px;color:var(--ink-2);">${esc(c.plain)}</div>
+              `}
+              ${c.type === '概念' && c.usageSentence ? `
+                <div class="usage-line"><strong>论述用句：</strong>${highlightUnderline(c.usageSentence, keyPhrases)}</div>
+              ` : ''}
               ${c.type === '动词' ? `
                 <div class="verb-cmp">
                   <span style="color:var(--muted);text-decoration:line-through;">普通：${esc(c.before)}</span>
@@ -1493,8 +3031,29 @@ function renderPractice(sample, p, forceAll) {
                 </div>
                 <div style="font-size:12px;color:var(--muted);margin-top:4px;">造句：${esc(c.example)}</div>
               ` : `
-                <div style="font-size:12px;color:var(--muted);margin-top:4px;">适用题：${esc(c.scenarios)}</div>
-                ${c.pitfall ? `<div style="font-size:12px;color:var(--amber);margin-top:2px;">注意：${esc(c.pitfall)}</div>` : ''}
+                ${hasMicro ? `
+                  ${!forceAll ? `
+                    <div style="margin-top:6px;">
+                      <button type="button" class="btn btn-sm" data-toggle-micro="${esc(c.id)}">${mOpen ? '收起写法对照与跨题用法 ▴' : '展开：写法对照与跨题用法 ▾'}</button>
+                    </div>
+                  ` : ''}
+                  ${mOpen ? `
+                    <div class="micro-box calm-reveal">
+                      ${c.labelVsLogic ? `
+                        <div style="color:var(--danger);"><strong>❌ 空泛说法：</strong>${esc(c.labelVsLogic.badLabel)}</div>
+                        <div style="color:#124831;"><strong>✅ 放进段落：</strong>${highlightUnderline(c.labelVsLogic.goodLogic, keyPhrases)}</div>
+                      ` : ''}
+                      ${c.crossPrompts && c.crossPrompts.length ? `
+                        <div style="color:var(--ink-2);"><strong>跨题切法：</strong>${c.crossPrompts.map(cp => `<div>· <em>${esc(cp.topic)}</em>：${esc(cp.how)}</div>`).join('')}</div>
+                      ` : ''}
+                      ${c.scenarios ? `<div style="color:var(--muted);">适用题：${esc(c.scenarios)}</div>` : ''}
+                      ${c.pitfall ? `<div style="color:var(--amber);">注意：${esc(c.pitfall)}</div>` : ''}
+                    </div>
+                  ` : ''}
+                ` : `
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px;">适用题：${esc(c.scenarios)}</div>
+                  ${c.pitfall ? `<div style="font-size:12px;color:var(--amber);margin-top:2px;">注意：${esc(c.pitfall)}</div>` : ''}
+                `}
               `}
             </div>
             <div style="display:flex;gap:6px;">
@@ -1505,6 +3064,30 @@ function renderPractice(sample, p, forceAll) {
         `;
       }).join('')}
     </div>
+    ${extCards.length ? `
+      <div class="sub-h">本篇顺手带走的语言载体（已默认收进积累本，不喜欢可随时删掉）</div>
+      <div class="nb-grid">
+        ${extCards.map(c => {
+          const st = state.notebook[c.id]?.status;
+          return `
+            <div class="nb-card ${st === 'saved' ? 'saved' : st === 'removed' ? 'skipped' : ''}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <strong style="font-size:14.5px;color:var(--primary);">${esc(c.term)}</strong>
+                  <span class="badge badge-primary">拓展概念</span>
+                </div>
+                <div style="font-size:13px;color:var(--ink-2);"><strong>核心意思：</strong>${esc(c.plain)}</div>
+                ${c.usageSentence ? `<div class="usage-line"><strong>论述用句：</strong>${highlightUnderline(c.usageSentence, keyPhrases)}</div>` : ''}
+                ${c.scenarios ? `<div style="font-size:12px;color:var(--muted);margin-top:5px;">适用题：${esc(c.scenarios)}</div>` : ''}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm ${st === 'saved' ? 'btn-primary' : ''}" data-collect-card="${c.id}">${st === 'saved' ? '✓ 已在积累本（点此删掉）' : '+ 收回积累本'}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
     <div style="font-size:12.5px;color:var(--muted);margin-top:10px;">${esc(sample.notebook.readOnlyReminder)}</div>
   `;
 
@@ -1539,11 +3122,23 @@ function renderPractice(sample, p, forceAll) {
         <div style="font-size:12.8px;color:var(--primary);font-weight:600;">${esc(sample.step4.halfStepAnswer)}</div>
       ` : ''}
     </div>
-    ${renderAiLab(p)}
+    ${renderAiLab(p, sample)}
   `;
 
   const flawsOpen = forceAll || p.flawsOpen;
+  const sampleAnnCnt = (memoryState.annotations || []).filter(a => a.sampleId === sample.id).length;
+  const sampleRevCnt = (memoryState.reviewCards || []).filter(c => c.sampleId === sample.id).length;
   const wrapHtml = `
+    <div class="due-banner" style="margin-top:4px;margin-bottom:14px;">
+      <div class="due-main">
+        <div class="due-title"><span>本篇记忆与定期复习</span></div>
+        <div class="due-sub">你在本篇标了 ${sampleAnnCnt} 处疑惑/笔记 · 已生成 ${sampleRevCnt} 张复习卡。学完这篇后，建议把半步改紧和换题练习放进间隔复习队列。</div>
+      </div>
+      <div class="due-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-add-sample-rev">加入半步与换题复习卡</button>
+        <button type="button" class="btn btn-sm" id="btn-open-review-tab">打开今日复习 →</button>
+      </div>
+    </div>
     <div class="sub-h" style="margin-top:4px;">${esc(sample.step5.title)}（别照抄这些毛病）</div>
     ${!flawsOpen ? `
       <button type="button" class="btn btn-sm" id="btn-open-flaws">看看这篇高分卷的真实毛病 ▾</button>
@@ -1552,20 +3147,83 @@ function renderPractice(sample, p, forceAll) {
         ${sample.step5.flaws.map(f => `<div class="kv-box"><div class="kv-k">${esc(f.tag)} · ${esc(f.title)}</div>${esc(f.detail)}</div>`).join('')}
       </div>
     `}
-    <div class="sub-h">隔天复习（口头回忆）</div>
-    ${sample.step6.warmup.map((w, i) => `
-      <div class="kv-box" style="margin-bottom:8px;">
-        <div><strong>${i + 1}. </strong>${esc(w.plain)}（提示：${esc(w.hint)}）</div>
-        <div style="margin-top:5px;">
-          <button type="button" class="btn btn-sm" data-warmup="${i}">${(forceAll || p.warmupOpen[i]) ? '隐藏' : '看答案'}</button>
-          ${(forceAll || p.warmupOpen[i]) ? `<span style="margin-left:8px;color:var(--primary);font-weight:700;">${esc(w.answer)}</span>` : ''}
+    <div class="sub-h">隔天复习（概念切题与诊断微练）</div>
+    ${sample.step6.warmup.map((w, i) => {
+      const hasOpts = Array.isArray(w.options) && w.options.length > 0;
+      const wChosen = (p.warmupChoice || {})[i];
+      const wRevealed = forceAll || (hasOpts ? !!wChosen : !!p.warmupOpen[i]);
+      const chosenOpt = wChosen && hasOpts ? w.options.find(o => o.key === wChosen) : null;
+      return `
+        <div class="kv-box" style="margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong>${i + 1}. </strong>
+            ${w.kind ? `<span class="badge badge-primary">${esc(w.kind)}</span>` : ''}
+            <span>${esc(w.plain)}</span>
+          </div>
+          <div style="font-size:12.2px;color:var(--muted);">提示：${esc(w.hint)}</div>
+          ${hasOpts ? `
+            <div class="opt-list" style="margin:7px 0 4px;">
+              ${w.options.map(o => {
+                let cls = 'opt-btn';
+                if (wRevealed) {
+                  if (o.isBest) cls += ' hit';
+                  else if (wChosen === o.key) cls += ' diff';
+                }
+                return `
+                  <button type="button" class="${cls}" ${forceAll ? 'disabled' : `data-warmup-opt="${i}" data-opt="${esc(o.key)}"`}>
+                    <span class="opt-key">${esc(o.key)}</span>
+                    <span style="flex:1;">${esc(o.text)}</span>
+                    ${wRevealed && o.isBest ? '<span class="badge badge-green">切中因果</span>' : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${wRevealed ? `
+              <div class="step-ans" style="margin-top:6px;margin-bottom:0;">
+                ${chosenOpt && !forceAll ? `<strong>${chosenOpt.isBest ? '✓ 选对了：' : '可以再推进半步：'}</strong>` : '<strong>参考思路：</strong>'}
+                ${esc(w.answer)}
+              </div>
+            ` : ''}
+          ` : `
+            <div style="margin-top:5px;">
+              <button type="button" class="btn btn-sm" data-warmup="${i}">${wRevealed ? '隐藏' : '看答案'}</button>
+              ${wRevealed ? `<span style="margin-left:8px;color:var(--primary);font-weight:700;">${esc(w.answer)}</span>` : ''}
+            </div>
+          `}
         </div>
-      </div>
-    `).join('')}
+      `;
+    }).join('')}
     <div class="sub-h">3 天 / 7 天换壳题</div>
     <div class="kv-row">
-      <div class="kv-box"><div class="kv-k">第 3 天</div>${esc(sample.step6.day3)}</div>
-      <div class="kv-box"><div class="kv-k">第 7 天</div>${esc(sample.step6.day7)}</div>
+      ${[
+        { key: 'day3', label: '第 3 天', prompt: sample.step6.day3, guide: sample.step6.day3Guide },
+        { key: 'day7', label: '第 7 天', prompt: sample.step6.day7, guide: sample.step6.day7Guide }
+      ].map(tr => {
+        const gOpen = forceAll || !!(p.transferGuideOpen && p.transferGuideOpen[tr.key]);
+        return `
+          <div class="kv-box">
+            <div class="kv-k">${tr.label}</div>
+            <div>${esc(tr.prompt)}</div>
+            ${tr.guide ? `
+              ${!forceAll ? `
+                <div style="margin-top:8px;">
+                  <button type="button" class="btn btn-sm" data-toggle-tr="${tr.key}">${gOpen ? '收起推进思路与自检 ▴' : '先自己构思，再核对推进思路与自检 ▾'}</button>
+                </div>
+              ` : ''}
+              ${gOpen ? `
+                <div class="tr-guide">
+                  <div><strong>切入视角：</strong>${esc(tr.guide.coreLens)}</div>
+                  ${Array.isArray(tr.guide.steps) && tr.guide.steps.length ? `<ul>${tr.guide.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ul>` : ''}
+                  ${tr.guide.pitfall ? `<div style="color:var(--amber);"><strong>防跑偏提醒：</strong>${esc(tr.guide.pitfall)}</div>` : ''}
+                  ${Array.isArray(tr.guide.selfChecks) && tr.guide.selfChecks.length ? `
+                    <div><strong>自检 3 问：</strong><ul>${tr.guide.selfChecks.map(sc => `<li>${esc(sc)}</li>`).join('')}</ul></div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
     </div>
     <details style="margin-top:10px;font-size:12.5px;color:var(--muted);">
       <summary style="cursor:pointer;">材料来源与局限</summary>
@@ -1581,7 +3239,7 @@ function renderPractice(sample, p, forceAll) {
       <h1 class="page-title">积累词卡、动手练与复习</h1>
       ${!forceAll ? `
         <div class="tabs">
-          <button type="button" class="tab-btn ${tab === 'cards' ? 'active' : ''}" data-prac-tab="cards">词卡 (5)</button>
+          <button type="button" class="tab-btn ${tab === 'cards' ? 'active' : ''}" data-prac-tab="cards">词卡 (${cards.length})</button>
           <button type="button" class="tab-btn ${tab === 'write' ? 'active' : ''}" data-prac-tab="write">动手仿写 & AI 复刻</button>
           <button type="button" class="tab-btn ${tab === 'review' ? 'active' : ''}" data-prac-tab="review">不足与复习</button>
         </div>
@@ -1639,10 +3297,15 @@ function renderPillarsHtml(sample, activePageId) {
       ${pils.map(pil => {
         const rel = showAllRel || (pil.pages || []).includes(activePageId);
         const isOpen = openPillarId === pil.id;
+        const pm = memoryState.pillars[pil.id];
+        const mm = pm && pm.level !== 'unseen' ? MASTERY_META[pm.level] : null;
         return `
           <div class="pil-item ${rel ? 'relevant' : ''} ${isOpen ? 'open' : ''}">
             <button type="button" class="pil-head" data-toggle-pillar="${pil.id}">
-              <span>${esc(pil.name)}</span>
+              <span style="display:flex;align-items:center;gap:6px;">
+                <span>${esc(pil.name)}</span>
+                ${mm ? `<span class="pm-badge ${mm.cls}">${mm.label}</span>` : ''}
+              </span>
               ${rel && !showAllRel ? '<span class="badge badge-primary">本页</span>' : `<span style="font-size:11px;color:var(--muted);">${isOpen ? '▾' : '▸'}</span>`}
             </button>
             ${isOpen ? `
@@ -1709,18 +3372,57 @@ function renderEssay(sample) {
     ${pilHtml}
   `;
 
+  const sampleAnns = (memoryState.annotations || []).filter(a => a.sampleId === sample.id);
+  const unresolvedDoubtCnt = sampleAnns.filter(a => a.kind === 'doubt' && !a.resolved).length;
+  const pageLabelMap = Object.fromEntries(pages.map(pg => [pg.id, pg.label]));
+  const trayHtml = sampleAnns.length > 0 ? `
+    <div class="essay-sticky-tray">
+      <div class="tray-head">
+        <span><strong>📌 本篇你共贴了 ${sampleAnns.length} 张便利贴</strong>${unresolvedDoubtCnt > 0 ? `（<span style="color:var(--amber);font-weight:700;">${unresolvedDoubtCnt} 条疑惑待解</span>）` : ''}</span>
+        <button type="button" class="btn btn-sm" id="btn-toggle-essay-tray">${memUi.essayTrayOpen ? '收起便利贴列表 ▴' : '展开查看全部 ▾'}</button>
+      </div>
+      ${memUi.essayTrayOpen ? `
+        <div class="tray-list">
+          ${sampleAnns.map(a => {
+            const km = ANN_KIND_META[a.kind] || ANN_KIND_META.note;
+            const pgName = pageLabelMap[a.pageId] || a.pageId;
+            const txt = (a.noteText || a.excerpt || '').replace(/\s+/g, ' ').trim();
+            return `
+              <button type="button" class="tray-item" data-sticky-goto="${esc(a.id)}|${esc(a.pageId)}">
+                <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <span class="badge">${esc(pgName)}</span>
+                  <strong>${km.icon}</strong>
+                  ${esc(txt.slice(0, 40))}${txt.length > 40 ? '…' : ''}
+                  ${a.kind === 'doubt' && a.resolved ? '<span class="badge badge-green">已通</span>' : ''}
+                </span>
+                <span style="color:var(--primary);font-weight:600;flex-shrink:0;">定位 →</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : ''}
+    </div>
+  ` : '';
+
   return `
     <div class="shell">
       <aside class="left-nav">
         <div class="nav-head"><span>目录</span><span>${curIdx + 1} / ${pages.length}</span></div>
         <div class="thin-track"><div class="thin-fill" style="width:${pct}%;"></div></div>
         <div class="nav-list">
-          ${pages.map(pg => `
-            <button type="button" class="nav-item ${!forceAll && p.pageId === pg.id ? 'active' : ''} ${pg.done ? 'done' : ''}" data-nav="${pg.id}">
-              <span>${esc(pg.label)}</span>
-              <span class="nav-dot"></span>
-            </button>
-          `).join('')}
+          ${pages.map(pg => {
+            const pgAnns = sampleAnns.filter(a => a.pageId === pg.id);
+            const hasDoubt = pgAnns.some(a => a.kind === 'doubt' && !a.resolved);
+            return `
+              <button type="button" class="nav-item ${!forceAll && p.pageId === pg.id ? 'active' : ''} ${pg.done ? 'done' : ''}" data-nav="${pg.id}">
+                <span>${esc(pg.label)}</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">
+                  ${pgAnns.length > 0 ? `<span class="nav-pin-badge ${hasDoubt ? 'has-doubt' : ''}" title="本页贴了 ${pgAnns.length} 张便利贴">📌${pgAnns.length}</span>` : ''}
+                  <span class="nav-dot"></span>
+                </span>
+              </button>
+            `;
+          }).join('')}
         </div>
         <div style="border-top:1px solid var(--soft);margin-top:8px;padding-top:8px;">
           <button type="button" class="btn btn-sm btn-ghost" style="width:100%;text-align:left;" id="btn-back-home">← 返回 5 类题库</button>
@@ -1729,12 +3431,14 @@ function renderEssay(sample) {
       <main class="main-col">
         <div class="sample-switcher">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${['sample_02', 'sample_03', 'sample_18'].map(sid => `
+            ${getSortedSampleIds().map(sid => `
               <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : ''}" data-open-sample="${sid}">样本 ${SAMPLES[sid].number}《${esc(SAMPLES[sid].title.slice(0, 6))}…》</button>
             `).join('')}
           </div>
           ${state.mode === 'teacher' && !forceAll ? `<button type="button" class="btn btn-sm btn-amber" id="btn-jump-teacher">直达评价卡 ↓</button>` : ''}
         </div>
+        ${state.slowMode ? `<div class="slow-banner calm-reveal">🧘 慢思考模式：已隐去干扰栏，放慢节奏精读并写下你的类比、反例或生活联结。</div>` : ''}
+        ${trayHtml}
         ${mainBody}
       </main>
       <aside class="right-panel">${pilHtml}</aside>
@@ -1744,6 +3448,7 @@ function renderEssay(sample) {
 
 function renderNbDrawer() {
   const saved = Object.values(state.notebook).filter(x => x.status === 'saved');
+  const removed = Object.values(state.notebook).filter(x => x.status === 'removed');
   const filtered = state.nbFilter === 'all' ? saved : saved.filter(x => x.type === state.nbFilter);
   document.getElementById('drawer-nb').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -1751,41 +3456,62 @@ function renderNbDrawer() {
       <button type="button" class="btn btn-sm" id="btn-close-nb">关闭</button>
     </div>
     <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
-      <div style="display:flex;gap:4px;">
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
         <button type="button" class="btn btn-sm ${state.nbFilter === 'all' ? 'btn-primary' : ''}" data-nb-filter="all">全部 (${saved.length})</button>
-        <button type="button" class="btn btn-sm ${state.nbFilter === '概念' ? 'btn-primary' : ''}" data-nb-filter="概念">概念</button>
-        <button type="button" class="btn btn-sm ${state.nbFilter === '动词' ? 'btn-primary' : ''}" data-nb-filter="动词">动词</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === '概念' ? 'btn-primary' : ''}" data-nb-filter="概念">核心概念</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === '拓展概念' ? 'btn-primary' : ''}" data-nb-filter="拓展概念">拓展概念</button>
+        <button type="button" class="btn btn-sm ${state.nbFilter === '动词' ? 'btn-primary' : ''}" data-nb-filter="动词">精准动词</button>
       </div>
       <button type="button" class="btn btn-sm ${state.nbQuizMode ? 'btn-amber' : ''}" id="btn-nb-quiz">${state.nbQuizMode ? '退出自测' : '遮住自测'}</button>
     </div>
-    ${filtered.length === 0 ? `<div style="color:var(--muted);font-size:13.5px;">点击原文虚线词或“词卡”即可收藏到这里。</div>` : filtered.map(item => `
-      <div class="nb-card saved" style="margin-bottom:10px;">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${esc(item.card.term)}</strong>
-            <span class="badge">${item.type}</span>
+    ${filtered.length === 0 ? `<div style="color:var(--muted);font-size:13.5px;">点击原文虚线词，或进入全文总结 / 词卡页就会自动带入本篇核心概念。</div>` : filtered.map(item => {
+      const sObj = SAMPLES[item.sampleId];
+      const kp = sObj ? getSampleKeyPhrases(sObj) : [];
+      return `
+        <div class="nb-card saved" style="margin-bottom:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${esc(item.card.term)}</strong>
+              <span class="badge">${item.type === '概念' ? '核心概念' : item.type}</span>
+            </div>
+            ${state.nbQuizMode ? `
+              <details style="margin-top:6px;font-size:13px;"><summary>想一想意思，点开核对</summary><div style="margin-top:4px;">${esc(item.card.mechanism || item.card.plain)}</div></details>
+            ` : `
+              <div style="font-size:13px;color:var(--ink-2);margin-top:4px;">${esc(item.card.mechanism || item.card.plain)}</div>
+              ${item.card.usageSentence ? `<div class="usage-line"><strong>论述用句：</strong>${highlightUnderline(item.card.usageSentence, kp)}</div>` : ''}
+              ${item.card.example ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">造句：${esc(item.card.example)}</div>` : ''}
+            `}
           </div>
-          ${state.nbQuizMode ? `
-            <details style="margin-top:6px;font-size:13px;"><summary>想一想意思，点开核对</summary><div style="margin-top:4px;">${esc(item.card.plain)}</div></details>
-          ` : `
-            <div style="font-size:13px;color:var(--ink-2);margin-top:4px;">${esc(item.card.plain)}</div>
-            ${item.card.example ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">造句：${esc(item.card.example)}</div>` : ''}
-          `}
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
+            <span>《${esc(item.sampleTitle)}》</span>
+            <button type="button" class="btn btn-sm btn-ghost" data-collect-card="${item.card.id}">× 删掉</button>
+          </div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
-          <span>《${esc(item.sampleTitle)}》</span>
-          <button type="button" class="btn btn-sm btn-ghost" data-collect-card="${item.card.id}">移出</button>
-        </div>
+      `;
+    }).join('')}
+    ${removed.length > 0 ? `
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-restore-removed">恢复已删默认词 (${removed.length})</button>
       </div>
-    `).join('')}
+    ` : ''}
   `;
 }
 
 function render() {
+  if (typeof document !== 'undefined' && document.body && document.body.classList) {
+    document.body.classList.toggle('slow-mode', !!state.slowMode);
+  }
+  const curSample = (state.view === 'essay' && state.activeSampleId) ? SAMPLES[state.activeSampleId] : null;
+  if (curSample) {
+    const curPageId = getProg(curSample.id).pageId;
+    if (state.viewMode === 'all' || curPageId === 'summary' || curPageId === 'practice') {
+      autoCollectSampleNotebook(curSample);
+    }
+  }
   renderTopbar();
   const app = document.getElementById('app');
-  if (state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId]) {
-    app.innerHTML = renderEssay(SAMPLES[state.activeSampleId]);
+  if (curSample) {
+    app.innerHTML = renderEssay(curSample);
   } else {
     state.view = 'home';
     app.innerHTML = renderHome();
@@ -1797,8 +3523,13 @@ function toggleCard(cardId, action) {
   if (!card) return;
   const cur = state.notebook[cardId];
   if (action === 'saved') {
-    if (cur && cur.status === 'saved') { delete state.notebook[cardId]; toast(`已移出「${card.term}」`); }
-    else { state.notebook[cardId] = { status: 'saved', mastery: 1, sampleId: card.sampleId, sampleTitle: card.sampleTitle, type: card.type, card }; toast(`已收藏「${card.term}」`); }
+    if (cur && cur.status === 'saved') {
+      state.notebook[cardId] = Object.assign({}, cur, { status: 'removed' });
+      toast(`已从积累本删掉「${card.term}」`);
+    } else {
+      state.notebook[cardId] = { status: 'saved', mastery: 1, sampleId: card.sampleId, sampleTitle: card.sampleTitle, type: card.type, card };
+      toast(`已收藏「${card.term}」`);
+    }
   } else {
     if (cur && cur.status === 'skipped') delete state.notebook[cardId];
     else { state.notebook[cardId] = { status: 'skipped', mastery: 0, sampleId: card.sampleId, sampleTitle: card.sampleTitle, type: card.type, card }; }
@@ -1841,6 +3572,366 @@ function copyText(text) {
   }
 }
 
+function hideSelPopover() {
+  const pop = document.getElementById('sel-popover');
+  if (pop) pop.classList.remove('open');
+  memUi.selPayload = null;
+}
+
+function openNoteComposer(cfg) {
+  hideSelPopover();
+  const sample = SAMPLES[cfg.sampleId];
+  memUi.composer = {
+    id: cfg.id || null,
+    sampleId: cfg.sampleId,
+    sampleTitle: sample ? sample.title : (cfg.sampleTitle || ''),
+    pageId: cfg.pageId || 'step1',
+    targetType: cfg.targetType || 'step',
+    anchorKey: cfg.anchorKey || '',
+    excerpt: cfg.excerpt || '',
+    kind: cfg.kind || 'doubt',
+    pillarId: PILLAR_NAME_MAP[cfg.pillarId] ? cfg.pillarId : inferPillarForPage(sample, cfg.pageId),
+    noteText: cfg.noteText || ''
+  };
+  renderNoteModal();
+  document.getElementById('modal-note').classList.add('open');
+  const ta = document.getElementById('note-text-in');
+  if (ta) ta.focus();
+}
+
+function renderNoteModal() {
+  const c = memUi.composer;
+  if (!c) return;
+  const chips = [
+    '没看懂这一步是怎么推出来的',
+    '不知道换成新考题怎么用',
+    '容易和普通泛泛而谈搞混'
+  ];
+  document.getElementById('note-modal-body').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>添加标记与个人笔记</strong>
+      <button type="button" class="btn btn-sm" id="btn-close-note">关闭</button>
+    </div>
+    ${c.excerpt ? `<div class="rev-excerpt" style="margin-bottom:10px;">「${esc(c.excerpt)}」</div>` : ''}
+    <div style="margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;">标记类型</div>
+      <div class="seg">
+        <button type="button" class="seg-btn ${c.kind === 'doubt' ? 't-active' : ''}" data-note-kind="doubt">❓ 这里没懂（进复习卡）</button>
+        <button type="button" class="seg-btn ${c.kind === 'note' ? 'active' : ''}" data-note-kind="note">✏️ 我的笔记</button>
+        <button type="button" class="seg-btn ${c.kind === 'star' ? 'active' : ''}" data-note-kind="star">⭐ 收思路</button>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <label for="note-pillar-sel" style="font-size:12px;font-weight:700;color:var(--muted);">归属议论文要素</label>
+      <select id="note-pillar-sel" class="input-line" style="flex:0 1 auto;min-width:140px;padding:4px 8px;font-size:12.5px;">
+        ${PILLAR_DEFS.map(d => `<option value="${d.id}" ${c.pillarId === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+      </select>
+    </div>
+    ${c.kind === 'doubt' ? `
+      <div class="chip-row">
+        ${chips.map(txt => `<button type="button" class="chip-btn" data-note-chip="${esc(txt)}">${esc(txt)}</button>`).join('')}
+      </div>
+    ` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+      <button type="button" class="chip-btn" data-deep-chip="生活联结：这让我想起……\n">🔗 生活联结</button>
+      <button type="button" class="chip-btn" data-deep-chip="跨界类比：这就像……\n">🔄 跨界类比</button>
+      <button type="button" class="chip-btn" data-deep-chip="找个反例：但如果遇到……就不一定成立：\n">⚡ 找个反例</button>
+    </div>
+    <textarea class="textarea" id="note-text-in" placeholder="${c.kind === 'doubt' ? '写一句具体卡在哪（也可留空直接点保存，系统照样放进明天的复习卡）…' : '记下你的理解、联想到的例子或考场提醒…'}">${esc(c.noteText || '')}</textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button type="button" class="btn btn-sm" id="btn-cancel-note">取消</button>
+      <button type="button" class="btn btn-sm btn-primary" id="btn-save-note">保存${c.kind === 'doubt' ? '并加入复习卡' : ''}</button>
+    </div>
+  `;
+}
+
+function openMemDrawer(tab) {
+  if (tab) memUi.tab = tab;
+  if (memUi.tab === 'review') {
+    const ds = getDueStats();
+    if (!memUi.activeRevId || !memoryState.reviewCards.some(c => c.id === memUi.activeRevId)) {
+      memUi.activeRevId = ds.dueCards[0]?.id || null;
+      memUi.revShownAt = Date.now();
+      memUi.revUsedHint = false;
+      memUi.revRevealed = false;
+      memUi.revRecallText = '';
+      memUi.revSelfChecks = {};
+    }
+  }
+  renderMemDrawer();
+  document.getElementById('modal-mem').classList.add('open');
+}
+
+function renderMemDrawer() {
+  const ds = getDueStats();
+  const now = Date.now();
+  const pendingHabits = (memoryState.habits || []).filter(h => h.status === 'pending');
+  const confirmedHabits = (memoryState.habits || []).filter(h => h.status === 'confirmed' || h.status === 'resolved');
+  const stageNames = { 1: '第 1 阶 · 解惑回头看', 2: '第 2 阶 · 半步接龙', 3: '第 3 阶 · 换题迁移' };
+
+  let bodyHtml = '';
+  if (memUi.tab === 'review') {
+    let activeCard = ds.dueCards.find(c => c.id === memUi.activeRevId);
+    if (!activeCard && memUi.activeRevId) {
+      activeCard = memoryState.reviewCards.find(c => c.id === memUi.activeRevId) || null;
+    }
+    if (!activeCard && ds.dueCards.length > 0) {
+      activeCard = ds.dueCards[0];
+      memUi.activeRevId = activeCard.id;
+      memUi.revShownAt = now;
+      memUi.revUsedHint = false;
+      memUi.revRevealed = false;
+      memUi.revRecallText = '';
+      memUi.revSelfChecks = {};
+    }
+
+    let cardHtml = '';
+    if (activeCard) {
+      const rPct = Math.round(fsrsRetrievability(activeCard, now) * 100);
+      const pAgain = fsrsComputeNext(activeCard, 'again', now);
+      const pHard = fsrsComputeNext(activeCard, 'hard', now);
+      const pGood = fsrsComputeNext(activeCard, 'good', now);
+      cardHtml = `
+        <div class="rev-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="rev-stage-badge">${stageNames[activeCard.stage] || stageNames[1]}</span>
+              <span class="badge">${esc(PILLAR_NAME_MAP[activeCard.pillarId] || '论证过程')}</span>
+            </div>
+            <span style="font-size:11.5px;color:var(--muted);">稳固度 ${(activeCard.S || 0.5).toFixed(1)} 天 · 当前记忆度 ${rPct}%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>${esc(activeCard.title)}</strong>
+            ${activeCard.sampleId ? `<button type="button" class="btn btn-sm btn-ghost" data-jump-ann="${esc(activeCard.sampleId)}|${esc(activeCard.pageId)}">跳回原处 →</button>` : ''}
+          </div>
+          ${activeCard.excerpt ? `<div class="rev-excerpt">${esc(activeCard.excerpt)}</div>` : ''}
+          ${activeCard.noteText ? `<div style="font-size:12.6px;color:var(--ink-2);"><strong>当时记的：</strong>${esc(activeCard.noteText)}</div>` : ''}
+          <div style="font-size:13.3px;font-weight:600;color:var(--ink);">${esc(activeCard.prompt)}</div>
+          <textarea class="textarea" id="rev-recall-in" style="min-height:68px;" placeholder="先用自己的话写一两句（或先在心里想好再核对）…">${esc(memUi.revRecallText || '')}</textarea>
+          ${!memUi.revRevealed ? `
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-sm" id="btn-rev-hint">${memUi.revUsedHint ? '提示已展开' : '给点提示'}</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-rev-reveal">写好了，核对参考思路</button>
+            </div>
+            ${memUi.revUsedHint && activeCard.hint ? `<div class="kv-box" style="font-size:12.6px;"><strong>提示：</strong>${esc(activeCard.hint)}</div>` : ''}
+          ` : `
+            <div class="rev-answer-box"><strong>参考思路：</strong>\n${esc(activeCard.answer)}</div>
+            ${Array.isArray(activeCard.selfChecks) && activeCard.selfChecks.length ? `
+              <div class="rev-checks">
+                <div style="font-size:12px;font-weight:700;color:var(--primary);">写完自检：</div>
+                ${activeCard.selfChecks.map((sc, sci) => `
+                  <label class="rev-check-item">
+                    <input type="checkbox" data-rev-chk="${sci}" ${memUi.revSelfChecks[sci] ? 'checked' : ''} />
+                    <span>${esc(sc)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div style="font-size:12px;color:var(--muted);">按掌握情况点选，自动安排下次复习时间：</div>
+            <div class="rev-rate-row">
+              <button type="button" class="rev-rate-btn again" data-rev-rate="again"><strong>还是懵</strong><span>${pAgain.nextDays === 0 ? '本轮再来' : `${pAgain.nextDays} 天后`}</span></button>
+              <button type="button" class="rev-rate-btn hard" data-rev-rate="hard"><strong>有点模糊</strong><span>${pHard.nextDays} 天后再看</span></button>
+              <button type="button" class="rev-rate-btn good" data-rev-rate="good"><strong>${activeCard.stage === 1 ? '讲通了 · 解锁进阶卡' : '讲通了 · 拉长间隔'}</strong><span>${pGood.nextDays} 天后</span></button>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-sm" id="btn-rev-to-ai">带进 AI 实验室现练这一步 →</button>
+            </div>
+          `}
+        </div>
+      `;
+    } else {
+      cardHtml = `
+        <div class="kv-box" style="padding:14px;">
+          <div class="kv-k">今天的复习卡已经全部翻完</div>
+          ${ds.upcomingCards.length === 0 ? '目前还没有复习卡。去范文里点「❓ 这里没懂」，或者在「积累与练习 → 不足与复习」点加入本篇练习卡，它就会按遗忘曲线排进来。' : '还没到期的卡正按照你的记忆稳固度倒计时，快忘的时候才会推给你。想加练也可以点下方「提前复习」。'}
+        </div>
+      `;
+    }
+
+    const upHtml = ds.upcomingCards.length > 0 ? `
+      <div class="sub-h" style="margin-top:16px;">排队中的复习卡（${ds.upcomingCards.length} 张 · 未到期不打扰）</div>
+      ${ds.upcomingCards.slice(0, 8).map(c => {
+        const leftDays = Math.max(1, Math.ceil((c.dueAt - now) / DAY_MS));
+        return `
+          <div class="habit-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:12.8px;">${esc(c.title)}</div>
+              <div style="font-size:11.8px;color:var(--muted);">${stageNames[c.stage] || ''} · ${leftDays} 天后到期 · 稳固度 ${(c.S || 0.5).toFixed(1)} 天</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-rev-pick="${esc(c.id)}">提前复习</button>
+          </div>
+        `;
+      }).join('')}
+    ` : '';
+
+    bodyHtml = `
+      <div class="rev-metrics">
+        <span>今日到期：<strong>${ds.dueCount}</strong> 张</span>
+        <span>· 预计 <strong>${ds.minutes}</strong> 分钟</span>
+        <span>· 快忘了：<strong>${ds.fadingCount}</strong> 张</span>
+        <span>· 总卡数：<strong>${memoryState.reviewCards.length}</strong></span>
+      </div>
+      ${cardHtml}
+      ${upHtml}
+    `;
+  } else if (memUi.tab === 'profile') {
+    const pendingHtml = pendingHabits.length > 0 ? `
+      <div class="sub-h" style="margin-top:4px;">待你点头确认（${pendingHabits.length} 条 · 你确认才算进个人档案）</div>
+      ${pendingHabits.map(h => `
+        <div class="pending-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong>${esc(h.title)}</strong>
+            <span class="badge">${esc(PILLAR_NAME_MAP[h.pillarId] || '论证过程')}</span>
+          </div>
+          ${h.evidence ? `<div style="font-size:12px;color:#5C3008;">依据：${esc(h.evidence)}</div>` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" data-hab-confirm="${esc(h.id)}">✓ 对，记进档案</button>
+            <button type="button" class="btn btn-sm" data-hab-reject="${esc(h.id)}">✕ 不对，划掉</button>
+          </div>
+        </div>
+      `).join('')}
+    ` : '';
+
+    const habitsHtml = confirmedHabits.length === 0 ? `
+      <div class="kv-box">还没有已确认的个人写作毛病。在「AI 诊断」里批改一次，或直接在下方自己记一条你常犯的问题，AI 老师以后就会优先盯着它帮你改。</div>
+    ` : confirmedHabits.map(h => {
+      const mm = MASTERY_META[h.status === 'resolved' ? 'solid' : (h.level || 'shaky')];
+      return `
+        <div class="habit-card ${h.pausedForAi ? 'paused' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:13.2px;">${esc(h.title)}</strong>
+            <div style="display:flex;gap:4px;align-items:center;">
+              <span class="badge">${esc(PILLAR_NAME_MAP[h.pillarId] || '论证过程')}</span>
+              <span class="pm-badge ${mm.cls}">${h.status === 'resolved' ? '已改掉' : mm.label}</span>
+            </div>
+          </div>
+          ${h.evidence ? `<div style="font-size:12px;color:var(--muted);">证据：${esc(h.evidence)}</div>` : ''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <button type="button" class="btn btn-sm" data-hab-pause="${esc(h.id)}">${h.pausedForAi ? '恢复给 AI 参考' : '暂停给 AI 参考'}</button>
+            <button type="button" class="btn btn-sm" data-hab-resolve="${esc(h.id)}">${h.status === 'resolved' ? '标回未稳' : '我改掉了'}</button>
+            <button type="button" class="btn btn-sm btn-ghost" data-hab-del="${esc(h.id)}">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    bodyHtml = `
+      ${pendingHtml}
+      <div class="sub-h" style="margin-top:${pendingHtml ? '14px' : '4px'};">6 大议论文要素掌握度（单次答对不算稳，跨天/换题才升档）</div>
+      <div class="pillar-mastery-grid">
+        ${PILLAR_DEFS.map(d => {
+          const pm = memoryState.pillars[d.id] || { level: 'unseen', positiveCount: 0, negativeCount: 0, lastEvidence: '' };
+          const mm = MASTERY_META[pm.level] || MASTERY_META.unseen;
+          return `
+            <div class="pm-item">
+              <div class="pm-head">
+                <strong>${esc(d.name)}</strong>
+                <span class="pm-badge ${mm.cls}">${mm.label}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);">过关 ${pm.positiveCount || 0} 次 · 卡壳 ${pm.negativeCount || 0} 次</div>
+              ${pm.lastEvidence ? `<div style="font-size:11.5px;color:var(--ink-2);line-height:1.45;">${esc(pm.lastEvidence.slice(0, 40))}${pm.lastEvidence.length > 40 ? '…' : ''}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="sub-h">我的写作习惯与高频毛病便签（${confirmedHabits.length}）</div>
+      ${habitsHtml}
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <select id="hab-manual-pillar" class="input-line" style="flex:0 1 auto;min-width:110px;padding:6px 8px;font-size:12.5px;">
+          ${PILLAR_DEFS.map(d => `<option value="${d.id}" ${memUi.manualHabitPillar === d.id ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+        </select>
+        <input type="text" class="input-line" id="hab-manual-in" style="min-width:180px;" placeholder="自己补一条想让老师盯紧的毛病…" value="${esc(memUi.manualHabitText || '')}" />
+        <button type="button" class="btn btn-sm btn-primary" id="btn-hab-add">记入档案</button>
+      </div>
+    `;
+  } else if (memUi.tab === 'notes') {
+    const anns = memoryState.annotations || [];
+    const filtered = anns.filter(a => {
+      if (memUi.annFilter === 'unresolved') return a.kind === 'doubt' && !a.resolved;
+      if (memUi.annFilter === 'all') return true;
+      return a.kind === memUi.annFilter;
+    });
+    bodyHtml = `
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="btn btn-sm ${memUi.annFilter === 'all' ? 'btn-primary' : ''}" data-ann-filter="all">全部 (${anns.length})</button>
+        <button type="button" class="btn btn-sm ${memUi.annFilter === 'unresolved' ? 'btn-amber' : ''}" data-ann-filter="unresolved">未解疑惑</button>
+        <button type="button" class="btn btn-sm ${memUi.annFilter === 'doubt' ? 'btn-primary' : ''}" data-ann-filter="doubt">❓ 没懂</button>
+        <button type="button" class="btn btn-sm ${memUi.annFilter === 'note' ? 'btn-primary' : ''}" data-ann-filter="note">✏️ 笔记</button>
+        <button type="button" class="btn btn-sm ${memUi.annFilter === 'star' ? 'btn-primary' : ''}" data-ann-filter="star">⭐ 思路</button>
+      </div>
+      ${filtered.length === 0 ? `<div class="kv-box">这里还没有标记或笔记。进入任意一篇范文，划选句子或点卡片上的「❓ 这里没懂 / ✏️ 记笔记」就会汇总到这里。</div>` : filtered.map(a => {
+        const km = ANN_KIND_META[a.kind] || ANN_KIND_META.note;
+        return `
+          <div class="ann-chip ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}" style="margin-bottom:8px;">
+            <div class="ann-top">
+              <div class="ann-meta">
+                <strong>${km.icon} 《${esc(a.sampleTitle)}》</strong>
+                <span>· ${esc(PILLAR_NAME_MAP[a.pillarId] || '论证过程')}</span>
+                <span>· ${fmtTime(a.updatedAt || a.createdAt)}</span>
+                ${a.resolved ? '<span class="badge badge-green">已通</span>' : ''}
+              </div>
+              <div class="ann-actions">
+                <button type="button" class="ann-act-btn" data-jump-ann="${esc(a.sampleId)}|${esc(a.pageId)}">跳回原处 →</button>
+                <button type="button" class="ann-act-btn" data-ann-edit="${esc(a.id)}">编辑</button>
+                <button type="button" class="ann-act-btn" data-ann-pause="${esc(a.id)}">${a.pausedForAi ? '恢复AI参考' : '暂停AI参考'}</button>
+                ${a.kind === 'doubt' ? `<button type="button" class="ann-act-btn" data-ann-resolve="${esc(a.id)}">${a.resolved ? '标回未懂' : '我懂了'}</button>` : ''}
+                <button type="button" class="ann-act-btn" data-ann-del="${esc(a.id)}">删</button>
+              </div>
+            </div>
+            ${a.excerpt ? `<div style="font-size:12px;color:var(--muted);">「${esc(a.excerpt)}」</div>` : ''}
+            ${a.noteText ? `<div style="color:var(--ink);">${esc(a.noteText)}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+    `;
+  } else {
+    const curSample = state.activeSampleId ? SAMPLES[state.activeSampleId] : null;
+    const previewMem = selectMemoryForAi(curSample, aiState.mode);
+    const evs = (memoryState.events || []).slice(0, 30);
+    bodyHtml = `
+      <div class="sub-h" style="margin-top:4px;">下次调用 AI 老师会带上什么（实时透明预览 · 最多 3 条）</div>
+      ${previewMem.activeItems.length === 0 ? `<div class="kv-box">当前暂无会带入 AI 的记忆（可在「我的档案」或范文标记中新增）。</div>` : previewMem.activeItems.map(it => `
+        <div class="ai-mem-item">
+          <div><strong>[${esc(it.badge)}]</strong> ${esc(it.title)}</div>
+        </div>
+      `).join('')}
+
+      <div class="sub-h">档案备份与迁移（换电脑/将来接云端用）</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-export-mem">导出学习档案（备份文件）</button>
+        <button type="button" class="btn btn-sm" id="btn-import-mem">导入档案恢复</button>
+        <button type="button" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger-border);" id="btn-reset-mem">清空本地记忆</button>
+      </div>
+
+      <div class="sub-h">原始学习轨迹（最近 ${evs.length} 条）</div>
+      ${evs.length === 0 ? `<div class="kv-box">还没有学习事件记录。选一次段落思路、标一次没懂或复习一张卡，轨迹就会记在这里。</div>` : evs.map(ev => `
+        <div class="habit-card" style="padding:8px 10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.8px;color:var(--muted);">
+            <span>${fmtTime(ev.ts)} · ${esc(PILLAR_NAME_MAP[ev.pillarId] || '')}${ev.thinkSeconds ? ` · 想了 ${ev.thinkSeconds} 秒` : ''}</span>
+            <button type="button" class="ann-act-btn" data-evt-del="${esc(ev.id)}">忘掉这条</button>
+          </div>
+          <div style="font-size:12.6px;color:var(--ink);">${esc(ev.summary)}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  document.getElementById('drawer-mem').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>我的档案与科学复习</strong>
+      <button type="button" class="btn btn-sm" id="btn-close-mem">关闭</button>
+    </div>
+    <div class="tabs" style="margin-top:0;">
+      <button type="button" class="tab-btn ${memUi.tab === 'review' ? 'active' : ''}" data-mem-tab="review">今日复习 (${ds.dueCount})</button>
+      <button type="button" class="tab-btn ${memUi.tab === 'profile' ? 'active' : ''}" data-mem-tab="profile">我的档案${pendingHabits.length > 0 ? ` (${pendingHabits.length}待对)` : ''}</button>
+      <button type="button" class="tab-btn ${memUi.tab === 'notes' ? 'active' : ''}" data-mem-tab="notes">标记与笔记 (${memoryState.annotations.length})</button>
+      <button type="button" class="tab-btn ${memUi.tab === 'trace' ? 'active' : ''}" data-mem-tab="trace">轨迹与备份</button>
+    </div>
+    ${bodyHtml}
+  `;
+}
+
 // Prefix cleaner & JSON extractor for browser BYOK calls
 const PREFIX_RE = /^(?:[①②③④⑤]|[1-5][\.、\)）])?\s*(?:分论点|现实前提|中间齿轮|具体后果|后果推演|反面例子|边界内(?:的)?精准剪裁(?:例子)?|精准剪裁|滑坡反例|滑坡排错|诊断结论|缺了哪步中间齿轮|补齐后的现实前提|改紧半步(?:示范段)?|合成示范段)[:：\s]*/;
 function cleanField(val) {
@@ -1871,13 +3962,16 @@ async function detectBackend() {
   if (state.view === 'essay') render();
 }
 
-async function callZhipuByok(mode, topic, draft, only47) {
+async function callZhipuByok(mode, topic, draft, only47, memoryContext = '') {
   const key = aiState.userKey.trim();
   if (!key) throw new Error('请先在上方填入你的智谱免费 API Key');
-  const sysPrompt = mode === 'generate' ? CRISP_GENERATE_PROMPT : CRISP_DIAGNOSE_PROMPT;
-  const userMsg = mode === 'generate'
-    ? `请严格按 CRISP 规范与标杆范文质感，围绕这个高中议论文话题生成论证示范：\n${topic}`
+  const sysPrompt = mode === 'generate' ? AI_GENERATE_PROMPT : AI_DIAGNOSE_PROMPT;
+  let userMsg = mode === 'generate'
+    ? `请严格按规范与标杆范文质感，围绕这个高中议论文话题生成论证示范：\n${topic}`
     : `${topic ? `作文话题：${topic}\n\n` : ''}学生草稿：\n${draft}`;
+  if (memoryContext) {
+    userMsg += `\n\n[学生个人档案与记忆 · 请像带过他的专属语文老师一样自然照应]\n${memoryContext}`;
+  }
   const reqKeys = mode === 'generate'
     ? ['thesis', 'premise', 'bridge', 'consequence', 'exampleBad', 'exampleGood', 'slipperyBad', 'slipperyWhy', 'paragraph']
     : ['verdict', 'missingGear', 'premiseFix', 'revisedParagraph', 'tip'];
@@ -1892,7 +3986,7 @@ async function callZhipuByok(mode, topic, draft, only47) {
       const bodyObj = {
         model,
         messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userMsg }],
-        max_tokens: 1400,
+        max_tokens: 1500,
         temperature: 0.4
       };
       if (model.includes('4.7') || model.includes('4.5')) bodyObj.thinking = { type: 'disabled' };
@@ -1915,6 +4009,20 @@ async function callZhipuByok(mode, topic, draft, only47) {
         parsed.languageUpgrades = ups
           .map(u => ({ plain: cleanField(u?.plain), sharp: cleanField(u?.sharp) }))
           .filter(u => u.plain && u.sharp);
+        if (mode === 'diagnose') {
+          parsed.memoryCallout = cleanField(parsed.memoryCallout || '');
+          const ph = parsed.proposedHabit;
+          if (ph && typeof ph === 'object' && String(ph.title || '').trim()) {
+            parsed.proposedHabit = {
+              title: cleanField(ph.title),
+              pillarId: PILLAR_NAME_MAP[ph.pillarId] ? ph.pillarId : 'p4',
+              evidence: cleanField(ph.evidence || ''),
+              isImprovement: !!ph.isImprovement
+            };
+          } else {
+            parsed.proposedHabit = null;
+          }
+        }
         return { modelUsed: model, result: parsed };
       } catch (err) {
         logs.push(`${model}#${i + 1}: ${err.message}`);
@@ -1929,20 +4037,64 @@ async function runAiLab() {
   if (aiState.busy) return;
   if (aiState.mode === 'generate' && !aiState.topic.trim()) { aiState.error = '请先输入一个议论文话题。'; render(); return; }
   if (aiState.mode === 'diagnose' && !aiState.draft.trim()) { aiState.error = '请先粘入或写几句草稿再诊断。'; render(); return; }
+  const curSample = state.activeSampleId ? SAMPLES[state.activeSampleId] : null;
+  const selMem = selectMemoryForAi(curSample, aiState.mode);
   aiState.busy = true; aiState.error = ''; aiState.result = null; render();
   try {
     if (aiState.backendType === 'local') {
       const resp = await fetch('/api/generate-arg', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: aiState.mode, only47: !!aiState.only47, topic: aiState.topic.trim(), draft: aiState.draft.trim() })
+        body: JSON.stringify({
+          mode: aiState.mode,
+          only47: !!aiState.only47,
+          topic: aiState.topic.trim(),
+          draft: aiState.draft.trim(),
+          memoryContext: selMem.promptBlock
+        })
       });
       const d = await resp.json();
       if (!resp.ok || !d.ok) throw new Error(d.error || '本地代理调用失败');
       aiState.result = d.result; aiState.modelUsed = d.modelUsed || '';
     } else {
-      const out = await callZhipuByok(aiState.mode, aiState.topic.trim(), aiState.draft.trim(), !!aiState.only47);
+      const out = await callZhipuByok(aiState.mode, aiState.topic.trim(), aiState.draft.trim(), !!aiState.only47, selMem.promptBlock);
       aiState.result = out.result; aiState.modelUsed = out.modelUsed;
+    }
+
+    if (aiState.mode === 'diagnose' && aiState.result) {
+      const ph = aiState.result.proposedHabit;
+      logEvent({
+        type: 'ai_diagnose',
+        sampleId: curSample ? curSample.id : '',
+        pillarId: (ph && ph.pillarId) || 'p4',
+        outcome: (ph && ph.isImprovement) ? 'positive' : 'negative',
+        summary: `AI 诊断草稿：${(aiState.result.verdict || '').slice(0, 64)}`
+      });
+      if (ph && ph.title) {
+        if (ph.isImprovement) {
+          recordPillarEvidence(ph.pillarId, {
+            sampleId: curSample ? curSample.id : '',
+            outcome: 'positive',
+            summary: `仿写有进步：${ph.evidence || ph.title}`,
+            isTransfer: true
+          });
+        } else {
+          const addedHab = addPendingHabit({
+            title: ph.title,
+            pillarId: ph.pillarId,
+            categoryId: curSample ? curSample.categoryId : 'all',
+            evidence: ph.evidence || '',
+            source: 'ai_diagnose',
+            sampleId: curSample ? curSample.id : ''
+          });
+          if (addedHab) aiState.result._pendingHabitId = addedHab.id;
+          recordPillarEvidence(ph.pillarId, {
+            sampleId: curSample ? curSample.id : '',
+            outcome: 'negative',
+            summary: ph.evidence || ph.title
+          });
+        }
+      }
     }
   } catch (err) {
     aiState.error = err.message || '请求失败';
@@ -1954,7 +4106,56 @@ async function runAiLab() {
 document.addEventListener('click', (e) => {
   const t = e.target;
 
-  // Always check glossary click BEFORE sentence jump!
+  // Priority order: sticky pin -> glossary -> prompt lock -> sentence jump!
+  const stickyJump = t.closest('[data-sticky-jump]');
+  if (stickyJump) {
+    const aid = stickyJump.dataset.stickyJump;
+    memUi.stickyOpen[aid] = true;
+    render();
+    setTimeout(() => {
+      const el = document.getElementById('sticky-' + aid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 40);
+    return;
+  }
+  const stickyTog = t.closest('[data-sticky-toggle]');
+  if (stickyTog) {
+    const aid = stickyTog.dataset.stickyToggle;
+    memUi.stickyOpen[aid] = !memUi.stickyOpen[aid];
+    render(); return;
+  }
+  if (t.closest('#btn-toggle-essay-tray')) {
+    memUi.essayTrayOpen = !memUi.essayTrayOpen;
+    render(); return;
+  }
+  const stickyGoto = t.closest('[data-sticky-goto]');
+  if (stickyGoto) {
+    const [aid, pid] = stickyGoto.dataset.stickyGoto.split('|');
+    if (state.activeSampleId && SAMPLES[state.activeSampleId]) {
+      const sCur = SAMPLES[state.activeSampleId];
+      const pCur = getProg(sCur.id);
+      state.viewMode = 'page';
+      pCur.pageId = pid || 'step1';
+      if (pCur.pageId === 'step1') pCur.step1Open = true;
+      if (pCur.pageId === 'lixiang') pCur.lixiangOpen = true;
+      if (pCur.pageId.startsWith('fork_')) {
+        const fi = Number(pCur.pageId.split('_')[1]);
+        const fkObj = sCur.step2 && sCur.step2[fi];
+        if (fkObj && !pCur.forks[fkObj.id]) pCur.forks[fkObj.id] = 'skip';
+      }
+      syncDefaultPillar(sCur, pCur.pageId);
+      memUi.stickyOpen[aid] = true;
+      memUi.essayTrayOpen = false;
+      save(); render();
+      setTimeout(() => {
+        const el = document.getElementById('sticky-' + aid);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+    }
+    return;
+  }
+
+  // Always check glossary click BEFORE lock & sentence jump!
   const gloss = t.closest('[data-gloss-term]');
   if (gloss) {
     const sc = gloss.dataset.glossScope, term = gloss.dataset.glossTerm;
@@ -1964,6 +4165,335 @@ document.addEventListener('click', (e) => {
   const closeGloss = t.closest('[data-close-gloss]');
   if (closeGloss) { activeGloss[closeGloss.dataset.closeGloss] = null; render(); return; }
 
+  const lockChip = t.closest('[data-lock-phrase]');
+  if (lockChip && state.activeSampleId && SAMPLES[state.activeSampleId]) {
+    const pCur = getProg(state.activeSampleId);
+    const phr = lockChip.dataset.lockPhrase;
+    pCur.activeLockPhrase = pCur.activeLockPhrase === phr ? '' : phr;
+    save(); render(); return;
+  }
+  if (t.closest('[data-close-lock]') && state.activeSampleId && SAMPLES[state.activeSampleId]) {
+    getProg(state.activeSampleId).activeLockPhrase = '';
+    save(); render(); return;
+  }
+
+  // Selection popover & Note modal actions (must run before jump-step and activeSampleId gate)
+  const popBtn = t.closest('[data-sel-kind]');
+  if (popBtn && memUi.selPayload) {
+    const pld = memUi.selPayload;
+    openNoteComposer({ ...pld, kind: popBtn.dataset.selKind });
+    return;
+  }
+  const markBtn = t.closest('[data-mark-open]');
+  if (markBtn) {
+    openNoteComposer({
+      sampleId: markBtn.dataset.sample,
+      pageId: markBtn.dataset.page,
+      targetType: markBtn.dataset.targetType,
+      anchorKey: markBtn.dataset.anchor,
+      pillarId: markBtn.dataset.pillar,
+      excerpt: markBtn.dataset.excerpt,
+      kind: markBtn.dataset.kind || 'doubt'
+    });
+    return;
+  }
+  if (t.closest('#btn-close-note') || t.closest('#btn-cancel-note') || t.id === 'modal-note') {
+    document.getElementById('modal-note').classList.remove('open');
+    memUi.composer = null;
+    return;
+  }
+  const nk = t.closest('[data-note-kind]');
+  if (nk && memUi.composer) {
+    const ta = document.getElementById('note-text-in');
+    if (ta) memUi.composer.noteText = ta.value;
+    memUi.composer.kind = nk.dataset.noteKind;
+    renderNoteModal();
+    return;
+  }
+  const nChip = t.closest('[data-note-chip]');
+  if (nChip && memUi.composer) {
+    const ta = document.getElementById('note-text-in');
+    const add = nChip.dataset.noteChip;
+    const cur = (ta ? ta.value : memUi.composer.noteText || '').trim();
+    memUi.composer.noteText = cur ? `${cur}；${add}` : add;
+    if (ta) ta.value = memUi.composer.noteText;
+    return;
+  }
+  const dChip = t.closest('[data-deep-chip]');
+  if (dChip && memUi.composer) {
+    const ta = document.getElementById('note-text-in');
+    const add = dChip.dataset.deepChip;
+    const cur = (ta ? ta.value : memUi.composer.noteText || '');
+    memUi.composer.noteText = cur ? (cur.endsWith('\n') ? cur + add : cur + '\n' + add) : add;
+    if (ta) { ta.value = memUi.composer.noteText; ta.focus(); }
+    return;
+  }
+  if (t.closest('#btn-save-note') && memUi.composer) {
+    const ta = document.getElementById('note-text-in');
+    const sel = document.getElementById('note-pillar-sel');
+    memUi.composer.noteText = ta ? ta.value : memUi.composer.noteText;
+    if (sel) memUi.composer.pillarId = sel.value;
+    const savedAnn = upsertAnnotation(memUi.composer);
+    memUi.stickyOpen[savedAnn.id] = true;
+    document.getElementById('modal-note').classList.remove('open');
+    memUi.composer = null;
+    toast(savedAnn.kind === 'doubt' ? '已标为没懂，并自动加入今日复习卡' : '笔记已保存');
+    render();
+    if (document.getElementById('modal-mem').classList.contains('open')) renderMemDrawer();
+    return;
+  }
+
+  // Global Memory & Review Drawer actions
+  if (t.closest('#btn-open-mem')) { openMemDrawer(); return; }
+  if (t.closest('#btn-home-start-review')) { openMemDrawer('review'); return; }
+  if (t.closest('#btn-home-open-profile')) { openMemDrawer('profile'); return; }
+  if (t.closest('#btn-close-mem') || t.id === 'modal-mem') {
+    document.getElementById('modal-mem').classList.remove('open');
+    return;
+  }
+  const mTab = t.closest('[data-mem-tab]');
+  if (mTab) {
+    memUi.tab = mTab.dataset.memTab;
+    if (memUi.tab === 'review') {
+      const ds = getDueStats();
+      memUi.activeRevId = ds.dueCards[0]?.id || null;
+      memUi.revShownAt = Date.now();
+      memUi.revUsedHint = false;
+      memUi.revRevealed = false;
+      memUi.revRecallText = '';
+      memUi.revSelfChecks = {};
+    }
+    renderMemDrawer();
+    return;
+  }
+  const annF = t.closest('[data-ann-filter]');
+  if (annF) { memUi.annFilter = annF.dataset.annFilter; renderMemDrawer(); return; }
+
+  const revPick = t.closest('[data-rev-pick]');
+  if (revPick) {
+    memUi.activeRevId = revPick.dataset.revPick;
+    memUi.revShownAt = Date.now();
+    memUi.revUsedHint = false;
+    memUi.revRevealed = false;
+    memUi.revRecallText = '';
+    memUi.revSelfChecks = {};
+    renderMemDrawer();
+    return;
+  }
+  const revChk = t.closest('[data-rev-chk]');
+  if (revChk) {
+    const idx = revChk.dataset.revChk;
+    memUi.revSelfChecks[idx] = !!revChk.checked;
+    return;
+  }
+  if (t.closest('#btn-rev-hint')) {
+    memUi.revUsedHint = true;
+    renderMemDrawer();
+    return;
+  }
+  if (t.closest('#btn-rev-reveal')) {
+    const ta = document.getElementById('rev-recall-in');
+    if (ta) memUi.revRecallText = ta.value;
+    memUi.revRevealed = true;
+    renderMemDrawer();
+    return;
+  }
+  const revRate = t.closest('[data-rev-rate]');
+  if (revRate && memUi.activeRevId) {
+    const card = memoryState.reviewCards.find(c => c.id === memUi.activeRevId);
+    if (card) {
+      const rating = revRate.dataset.revRate;
+      const thinkSeconds = memUi.revShownAt ? Math.round((Date.now() - memUi.revShownAt) / 1000) : 0;
+      const res = fsrsApplyRating(card, rating, thinkSeconds, memUi.revUsedHint);
+      if (card.sourceRef && card.sourceRef.startsWith('ann_')) {
+        const linkedAnn = memoryState.annotations.find(a => a.id === card.sourceRef);
+        if (linkedAnn && rating === 'good' && !res.calibrated) linkedAnn.resolved = true;
+      }
+      logEvent({
+        type: 'review',
+        sampleId: card.sampleId,
+        pillarId: card.pillarId,
+        outcome: rating === 'again' ? 'negative' : 'positive',
+        thinkSeconds,
+        usedHint: memUi.revUsedHint,
+        summary: `复习《${card.title}》：自评${rating === 'again' ? '还是懵' : rating === 'hard' ? '有点模糊' : '讲通了'}${res.calibrated ? '（因超时/看提示自动缩回短期复习）' : ''}`
+      });
+      recordPillarEvidence(card.pillarId, {
+        sampleId: card.sampleId,
+        outcome: rating === 'again' ? 'negative' : 'positive',
+        summary: `复习《${card.title}》${rating === 'again' ? '仍卡壳' : '回忆过关'}`,
+        isTransfer: card.stage >= 3
+      });
+      let unlocked = 0;
+      if (card.stage === 1 && rating === 'good' && !res.calibrated && SAMPLES[card.sampleId]) {
+        unlocked = createSamplePackReviewCards(SAMPLES[card.sampleId]);
+      }
+      saveMemory();
+      const msg = res.calibrated
+        ? `你用了提示或思考较久，已稳妥安排 ${res.nextDays} 天后再复习`
+        : (unlocked > 0
+          ? `已讲通！自动解锁 ${unlocked} 张半步/换题进阶卡（本卡 ${res.nextDays} 天后再看）`
+          : (res.nextDays === 0 ? '已排回本轮再看一次' : `已安排 ${res.nextDays} 天后再看`));
+      toast(msg);
+    }
+    const ds = getDueStats();
+    memUi.activeRevId = ds.dueCards.find(c => c.id !== memUi.activeRevId)?.id || ds.dueCards[0]?.id || null;
+    memUi.revShownAt = Date.now();
+    memUi.revUsedHint = false;
+    memUi.revRevealed = false;
+    memUi.revRecallText = '';
+    memUi.revSelfChecks = {};
+    render();
+    renderMemDrawer();
+    return;
+  }
+  if (t.closest('#btn-rev-to-ai')) {
+    const card = memoryState.reviewCards.find(c => c.id === memUi.activeRevId);
+    if (card && SAMPLES[card.sampleId]) {
+      const targetSid = card.sampleId;
+      state.view = 'essay'; state.activeSampleId = targetSid; state.viewMode = 'page';
+      const p = getProg(targetSid);
+      p.pageId = 'practice'; p.practiceTab = 'write';
+      aiState.mode = memUi.revRecallText.trim() ? 'diagnose' : 'generate';
+      if (memUi.revRecallText.trim()) aiState.draft = memUi.revRecallText.trim();
+      else aiState.topic = (card.excerpt || card.title).replace(/^(第 [37] 天迁移题：|普通写法：)/, '').slice(0, 60);
+      syncDefaultPillar(SAMPLES[targetSid], 'practice');
+      document.getElementById('modal-mem').classList.remove('open');
+      save(); render();
+      setTimeout(() => { const el = document.getElementById('ai-lab-card'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    }
+    return;
+  }
+
+  const jAnn = t.closest('[data-jump-ann]');
+  if (jAnn) {
+    const [sid, pid] = jAnn.dataset.jumpAnn.split('|');
+    if (SAMPLES[sid]) {
+      state.view = 'essay'; state.activeSampleId = sid; state.viewMode = 'page';
+      const p = getProg(sid);
+      p.pageId = pid || 'step1';
+      if (p.pageId === 'step1') p.step1Open = true;
+      if (p.pageId === 'lixiang') p.lixiangOpen = true;
+      syncDefaultPillar(SAMPLES[sid], p.pageId);
+      document.getElementById('modal-mem').classList.remove('open');
+      save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
+  const annEd = t.closest('[data-ann-edit]');
+  if (annEd) {
+    const a = memoryState.annotations.find(x => x.id === annEd.dataset.annEdit);
+    if (a) openNoteComposer(a);
+    return;
+  }
+  const annRes = t.closest('[data-ann-resolve]');
+  if (annRes) {
+    const a = memoryState.annotations.find(x => x.id === annRes.dataset.annResolve);
+    if (a) {
+      a.resolved = !a.resolved;
+      a.updatedAt = Date.now();
+      if (a.resolved) {
+        recordPillarEvidence(a.pillarId, { sampleId: a.sampleId, outcome: 'positive', summary: `弄懂了《${a.sampleTitle}》的疑问` });
+      }
+      saveMemory(); render();
+      if (document.getElementById('modal-mem').classList.contains('open')) renderMemDrawer();
+      toast(a.resolved ? '已标为弄懂了' : '已标回未懂');
+    }
+    return;
+  }
+  const annPause = t.closest('[data-ann-pause]');
+  if (annPause) {
+    const a = memoryState.annotations.find(x => x.id === annPause.dataset.annPause);
+    if (a) { a.pausedForAi = !a.pausedForAi; saveMemory(); renderMemDrawer(); toast(a.pausedForAi ? 'AI 暂不读取这条' : '已恢复给 AI 参考'); }
+    return;
+  }
+  const annDel = t.closest('[data-ann-del]');
+  if (annDel) {
+    const id = annDel.dataset.annDel;
+    memoryState.annotations = memoryState.annotations.filter(a => a.id !== id);
+    memoryState.reviewCards = memoryState.reviewCards.filter(c => c.sourceRef !== id);
+    saveMemory(); render();
+    if (document.getElementById('modal-mem').classList.contains('open')) renderMemDrawer();
+    toast('已删除标记');
+    return;
+  }
+
+  const habConf = t.closest('[data-hab-confirm]');
+  if (habConf) {
+    const h = memoryState.habits.find(x => x.id === habConf.dataset.habConfirm);
+    if (h) { h.status = 'confirmed'; h.updatedAt = Date.now(); saveMemory(); render(); if (document.getElementById('modal-mem').classList.contains('open')) renderMemDrawer(); toast('已记入你的长期档案'); }
+    return;
+  }
+  const habRej = t.closest('[data-hab-reject]');
+  if (habRej) {
+    const h = memoryState.habits.find(x => x.id === habRej.dataset.habReject);
+    if (h) { h.status = 'rejected'; h.updatedAt = Date.now(); saveMemory(); render(); if (document.getElementById('modal-mem').classList.contains('open')) renderMemDrawer(); toast('已划掉，不进档案'); }
+    return;
+  }
+  const habPause = t.closest('[data-hab-pause]');
+  if (habPause) {
+    const h = memoryState.habits.find(x => x.id === habPause.dataset.habPause);
+    if (h) { h.pausedForAi = !h.pausedForAi; saveMemory(); render(); renderMemDrawer(); toast(h.pausedForAi ? '已暂停给 AI 参考' : '已恢复给 AI 参考'); }
+    return;
+  }
+  const habRes = t.closest('[data-hab-resolve]');
+  if (habRes) {
+    const h = memoryState.habits.find(x => x.id === habRes.dataset.habResolve);
+    if (h) {
+      h.status = h.status === 'resolved' ? 'confirmed' : 'resolved';
+      h.level = h.status === 'resolved' ? 'solid' : 'shaky';
+      h.updatedAt = Date.now();
+      saveMemory(); render(); renderMemDrawer();
+      toast(h.status === 'resolved' ? '太棒了，已标为改掉' : '已标回待加强');
+    }
+    return;
+  }
+  const habDel = t.closest('[data-hab-del]');
+  if (habDel) {
+    memoryState.habits = memoryState.habits.filter(h => h.id !== habDel.dataset.habDel);
+    saveMemory(); render(); renderMemDrawer(); toast('已删除这条档案');
+    return;
+  }
+  if (t.closest('#btn-hab-add')) {
+    const inp = document.getElementById('hab-manual-in');
+    const sel = document.getElementById('hab-manual-pillar');
+    const txt = (inp ? inp.value : memUi.manualHabitText).trim();
+    if (!txt) { toast('先写一句要记的毛病或习惯'); return; }
+    addPendingHabit({ title: txt, pillarId: sel ? sel.value : memUi.manualHabitPillar, evidence: '自己手动记下', source: 'manual', autoConfirm: true });
+    memUi.manualHabitText = '';
+    render(); renderMemDrawer(); toast('已记进个人档案');
+    return;
+  }
+  const evtDel = t.closest('[data-evt-del]');
+  if (evtDel) {
+    memoryState.events = memoryState.events.filter(ev => ev.id !== evtDel.dataset.evtDel);
+    saveMemory(); renderMemDrawer(); toast('已忘掉这条记录');
+    return;
+  }
+  if (t.closest('#btn-export-mem')) {
+    const blob = new Blob([JSON.stringify(memoryState, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `essaymind-memory-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('已导出学习档案备份文件');
+    return;
+  }
+  if (t.closest('#btn-import-mem')) {
+    const fin = document.getElementById('mem-import-file');
+    if (fin) fin.click();
+    return;
+  }
+  if (t.closest('#btn-reset-mem')) {
+    if (confirm('确定清空本地保存的所有笔记、复习卡和写作档案吗？建议先点左边导出备份。')) {
+      memoryState = defaultMemoryState();
+      saveMemory(); render(); renderMemDrawer();
+      toast('已清空本地记忆');
+    }
+    return;
+  }
+
   if (t.closest('#btn-home') || t.closest('#btn-back-home') || t.closest('#btn-home-foot')) {
     state.view = 'home'; activeGloss = {};
     if (t.closest('#btn-home-foot')) toast('太棒了，本篇已走完！');
@@ -1972,6 +4502,12 @@ document.addEventListener('click', (e) => {
 
   if (t.closest('#mode-student')) { state.mode = 'student'; save(); render(); toast('已切到学生模式'); return; }
   if (t.closest('#mode-teacher')) { state.mode = 'teacher'; save(); render(); toast('已切到老师审阅模式'); return; }
+  if (t.closest('#btn-slow-mode')) {
+    state.slowMode = !state.slowMode;
+    save(); render();
+    toast(state.slowMode ? '已开启慢思考模式，放慢节奏精读' : '已退出慢思考模式');
+    return;
+  }
   if (t.closest('#view-page')) { state.viewMode = 'page'; forkLab = {}; save(); render(); return; }
   if (t.closest('#view-all')) { state.viewMode = 'all'; forkLab = {}; save(); render(); return; }
 
@@ -2008,6 +4544,12 @@ document.addEventListener('click', (e) => {
     const nbF = t.closest('[data-nb-filter]');
     if (nbF) { state.nbFilter = nbF.dataset.nbFilter; renderNbDrawer(); return; }
     if (t.closest('#btn-nb-quiz')) { state.nbQuizMode = !state.nbQuizMode; renderNbDrawer(); return; }
+    if (t.closest('#btn-restore-removed')) {
+      let rc = 0;
+      Object.values(state.notebook).forEach(x => { if (x.status === 'removed') { x.status = 'saved'; rc++; } });
+      if (rc > 0) { save(); render(); renderNbDrawer(); toast(`已恢复 ${rc} 条默认积累词`); }
+      return;
+    }
     return;
   }
 
@@ -2028,12 +4570,23 @@ document.addEventListener('click', (e) => {
   if (t.closest('#btn-open-step1')) { p.step1Open = true; save(); render(); return; }
   const conBtn = t.closest('[data-toggle-concept]');
   if (conBtn) { const k = conBtn.dataset.toggleConcept; p.conceptOpen[k] = !p.conceptOpen[k]; save(); render(); return; }
+  const ddBtn = t.closest('[data-deep-dim]');
+  if (ddBtn) {
+    p.deepDimChoice = p.deepDimChoice || {};
+    p.deepDimChoice[ddBtn.dataset.deepDim] = ddBtn.dataset.opt;
+    save(); render(); return;
+  }
   if (t.closest('#btn-open-lixiang')) { p.lixiangOpen = true; save(); render(); return; }
   if (t.closest('#btn-toggle-bp')) { p.blueprintOpen = !p.blueprintOpen; save(); render(); return; }
   if (t.closest('#btn-toggle-pitfalls')) { p.pitfallsOpen = !p.pitfallsOpen; save(); render(); return; }
 
   const fk = t.closest('[data-choose-fork]');
-  if (fk) { p.forks[fk.dataset.chooseFork] = fk.dataset.opt; save(); render(); return; }
+  if (fk) {
+    p.forks[fk.dataset.chooseFork] = fk.dataset.opt;
+    const fIdx = sample.step2.findIndex(x => x.id === fk.dataset.chooseFork);
+    if (fIdx !== -1) recordForkChoiceMemory(sample, sample.step2[fIdx], fIdx, fk.dataset.opt);
+    save(); render(); return;
+  }
 
   const jump = t.closest('[data-jump-step]');
   if (jump) { const lab = getLab(jump.dataset.jumpScope, false); lab.mode = 'step'; lab.ablationOpen = false; lab.stepIdx = Number(jump.dataset.jumpStep); render(); return; }
@@ -2069,6 +4622,37 @@ document.addEventListener('click', (e) => {
   if (t.closest('#btn-open-flaws')) { p.flawsOpen = true; save(); render(); return; }
   const wBtn = t.closest('[data-warmup]');
   if (wBtn) { const i = wBtn.dataset.warmup; p.warmupOpen[i] = !p.warmupOpen[i]; save(); render(); return; }
+  const wOpt = t.closest('[data-warmup-opt]');
+  if (wOpt) {
+    const wi = wOpt.dataset.warmupOpt;
+    p.warmupChoice = p.warmupChoice || {};
+    p.warmupChoice[wi] = wOpt.dataset.opt;
+    const wItem = (sample.step6?.warmup || [])[Number(wi)];
+    const optObj = (wItem?.options || []).find(o => o.key === wOpt.dataset.opt);
+    if (optObj) {
+      recordPillarEvidence('p4', {
+        sampleId: sample.id,
+        outcome: optObj.isBest ? 'positive' : 'negative',
+        summary: `《${sample.title}》隔天微练${optObj.isBest ? '切中因果' : '选了表层改法'}`,
+        isTransfer: true
+      });
+    }
+    save(); render(); return;
+  }
+  const micBtn = t.closest('[data-toggle-micro]');
+  if (micBtn) {
+    const cid = micBtn.dataset.toggleMicro;
+    p.conceptMicroOpen = p.conceptMicroOpen || {};
+    p.conceptMicroOpen[cid] = !p.conceptMicroOpen[cid];
+    save(); render(); return;
+  }
+  const trBtn = t.closest('[data-toggle-tr]');
+  if (trBtn) {
+    const tk = trBtn.dataset.toggleTr;
+    p.transferGuideOpen = p.transferGuideOpen || {};
+    p.transferGuideOpen[tk] = !p.transferGuideOpen[tk];
+    save(); render(); return;
+  }
 
   const col = t.closest('[data-collect-card]');
   if (col) { toggleCard(col.dataset.collectCard, 'saved'); return; }
@@ -2078,6 +4662,61 @@ document.addEventListener('click', (e) => {
   const nbF = t.closest('[data-nb-filter]');
   if (nbF) { state.nbFilter = nbF.dataset.nbFilter; renderNbDrawer(); return; }
   if (t.closest('#btn-nb-quiz')) { state.nbQuizMode = !state.nbQuizMode; renderNbDrawer(); return; }
+  if (t.closest('#btn-restore-removed')) {
+    let rc = 0;
+    Object.values(state.notebook).forEach(x => { if (x.status === 'removed') { x.status = 'saved'; rc++; } });
+    if (rc > 0) { save(); render(); renderNbDrawer(); toast(`已恢复 ${rc} 条默认积累词`); }
+    return;
+  }
+
+  if (t.closest('#btn-add-sample-rev')) {
+    const added = createSamplePackReviewCards(sample);
+    render();
+    toast(added > 0 ? `已加入 ${added} 张半步与换题复习卡` : '本篇的练习复习卡已经在队列里了');
+    return;
+  }
+  if (t.closest('#btn-open-review-tab')) { openMemDrawer('review'); return; }
+  if (t.closest('#btn-toggle-aimem')) { memUi.showAiMemList = !memUi.showAiMemList; render(); return; }
+  if (t.closest('#btn-toggle-aimem-use')) { memUi.aiUseMemory = !memUi.aiUseMemory; render(); return; }
+  const aiEx = t.closest('[data-aimem-excl]');
+  if (aiEx) {
+    const id = aiEx.dataset.aimemExcl;
+    if (memUi.aiExcludedIds[id]) delete memUi.aiExcludedIds[id];
+    else memUi.aiExcludedIds[id] = true;
+    render(); return;
+  }
+  if (t.closest('#btn-ai-save-rev') && aiState.result && aiState.mode === 'generate') {
+    const r = aiState.result;
+    const srcRef = `ai:${sample.id}:${aiState.topic.slice(0, 24)}`;
+    if (!memoryState.reviewCards.some(c => c.sourceRef === srcRef)) {
+      memoryState.reviewCards.unshift({
+        id: uid('rev'),
+        sourceRef: srcRef,
+        cardType: 'transfer',
+        sampleId: sample.id,
+        pageId: 'practice',
+        anchorKey: 'ai',
+        pillarId: 'p4',
+        stage: 3,
+        D: 5.2,
+        S: 0.5,
+        reps: 0,
+        lapses: 0,
+        dueAt: Date.now(),
+        lastReviewAt: null,
+        title: `换题迁移 · ${aiState.topic.slice(0, 18)}`,
+        excerpt: `分论点：${r.thesis}`,
+        noteText: `前提：${r.premise}`,
+        prompt: '先不看参考段，试着按“前提 → 中间齿轮 → 后果 → 剪裁例子”写出 3 句完整推演：',
+        hint: `中间齿轮提示：${r.bridge}`,
+        answer: r.paragraph
+      });
+      saveMemory(); render(); toast('已收进今日复习卡（换题迁移）');
+    } else {
+      toast('这道换题复习卡已经在队列里了');
+    }
+    return;
+  }
 
   // AI Lab actions
   if (t.closest('#btn-toggle-keybox')) { aiState.showKeyBox = !aiState.showKeyBox; render(); return; }
@@ -2119,11 +4758,14 @@ document.addEventListener('click', (e) => {
   const tnBtn = t.closest('[data-tn-key]');
   if (tnBtn) { getTeacherNote(sample.id)[tnBtn.dataset.tnKey] = tnBtn.dataset.tnVal; save(); render(); return; }
   if (t.closest('#btn-copy-this-review')) { copyText(formatTeacherFeedback([sample.id])); return; }
-  if (t.closest('#btn-copy-all-reviews')) { copyText(formatTeacherFeedback(['sample_02', 'sample_03', 'sample_18'])); return; }
+  if (t.closest('#btn-copy-all-reviews')) { copyText(formatTeacherFeedback(getSortedSampleIds())); return; }
 });
 
 document.addEventListener('input', (e) => {
   const t = e.target;
+  if (t.id === 'note-text-in' && memUi.composer) { memUi.composer.noteText = t.value; return; }
+  if (t.id === 'rev-recall-in') { memUi.revRecallText = t.value; return; }
+  if (t.id === 'hab-manual-in') { memUi.manualHabitText = t.value; return; }
   if (t.id === 'ai-topic-in') { aiState.topic = t.value; return; }
   if (t.id === 'ai-draft-in') { aiState.draft = t.value; return; }
   if (!state.activeSampleId || !SAMPLES[state.activeSampleId]) return;
@@ -2141,6 +4783,87 @@ document.addEventListener('input', (e) => {
     getTeacherNote(sample.id).comment = t.value; save();
   }
 });
+
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'note-pillar-sel' && memUi.composer) { memUi.composer.pillarId = t.value; return; }
+  if (t.id === 'hab-manual-pillar') { memUi.manualHabitPillar = t.value; return; }
+  if (t.id === 'mem-import-file' && t.files && t.files[0]) {
+    const file = t.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.annotations) || !Array.isArray(parsed.reviewCards)) {
+          throw new Error('格式不对，请选择 EssayMind 导出的档案文件');
+        }
+        memoryState = normalizeMemoryState(parsed);
+        saveMemory();
+        render();
+        if (document.getElementById('modal-mem').classList.contains('open')) renderMemDrawer();
+        toast('学习档案已恢复');
+      } catch (err) {
+        toast(err.message || '导入失败');
+      } finally {
+        t.value = '';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+});
+
+document.addEventListener('mouseup', (e) => {
+  if (e.target.closest('#sel-popover') || e.target.closest('#modal-note') || e.target.closest('#modal-mem')) return;
+  if (e.target.closest('input, textarea, select, button')) { hideSelPopover(); return; }
+  setTimeout(() => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) { hideSelPopover(); return; }
+    const txt = sel.toString().replace(/\s+/g, ' ').trim();
+    if (txt.length < 4 || txt.length > 140) { hideSelPopover(); return; }
+    const range = sel.getRangeAt(0);
+    const anc = range.commonAncestorContainer;
+    const el = anc.nodeType === 1 ? anc : anc.parentElement;
+    if (!el || !el.closest('.main-col .card')) { hideSelPopover(); return; }
+    if (state.view !== 'essay' || !state.activeSampleId || !SAMPLES[state.activeSampleId]) { hideSelPopover(); return; }
+    const sample = SAMPLES[state.activeSampleId];
+    const p = getProg(sample.id);
+    const rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelPopover(); return; }
+
+    memUi.selPayload = {
+      sampleId: sample.id,
+      pageId: state.viewMode === 'all' ? 'step1' : p.pageId,
+      targetType: 'selection',
+      anchorKey: `sel:${p.pageId}:${txt.slice(0, 16)}`,
+      pillarId: inferPillarForPage(sample, p.pageId),
+      excerpt: txt
+    };
+    const pop = document.getElementById('sel-popover');
+    pop.innerHTML = `
+      <button type="button" class="sel-pop-btn" data-sel-kind="doubt">❓ 这里没懂</button>
+      <button type="button" class="sel-pop-btn" data-sel-kind="note">✏️ 记笔记</button>
+      <button type="button" class="sel-pop-btn" data-sel-kind="star">⭐ 收思路</button>
+    `;
+    pop.classList.add('open');
+    const pw = pop.offsetWidth || 240;
+    const left = clamp(rect.left + rect.width / 2 - pw / 2, 10, window.innerWidth - pw - 10);
+    const top = rect.top > 52 ? (rect.top - 42) : (rect.bottom + 8);
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }, 15);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    hideSelPopover();
+    const nm = document.getElementById('modal-note');
+    if (nm && nm.classList.contains('open')) { nm.classList.remove('open'); memUi.composer = null; }
+  }
+});
+
+window.addEventListener('scroll', () => {
+  if (memUi.selPayload) hideSelPopover();
+}, { passive: true });
 
 function refreshLit(sample, p) {
   const txt = practiceText(p);

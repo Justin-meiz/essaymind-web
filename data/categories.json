@@ -1,5 +1,5 @@
 {
-  "version": "v4.1",
+  "version": "v5.1",
   "categories": [
     {
       "id": "cat_01",
@@ -33,7 +33,7 @@
       "name": "跨学科隐喻与物象迁移类",
       "subtitle": "拆清几何/寓言/物象的真实机制，选定唯一本体逐节点迁移，防跑偏防掉书袋",
       "samples": [
-        { "id": "sample_07", "number": 7, "title": "合理分割散压力，加强节点促稳定", "exam": "2026 佛山一模", "score": "58/60", "tag": "几何变形迁移", "status": "queued" },
+        { "id": "sample_07", "number": 7, "title": "合理分割散压力，加强节点促稳定", "exam": "2026 佛山一模", "score": "58/60", "tag": "几何变形迁移", "status": "ready" },
         { "id": "sample_14", "number": 14, "title": "洞穴外的阳光", "exam": "2026 南京盐城一模", "score": "1 号头卷", "tag": "井底之蛙新解", "status": "queued" },
         { "id": "sample_17", "number": 17, "title": "做坚韧不断的扁担", "exam": "2026 广州二模", "score": "1 号标杆", "tag": "竹→扁担→长征三阶", "status": "queued" }
       ]
@@ -45,7 +45,7 @@
       "subtitle": "把跨领域多材料拧成一根结构线；给结论已说满的正向题找出由实入虚的新台阶",
       "samples": [
         { "id": "sample_04", "number": 4, "title": "无声处敛惊雷，危难时耀星火", "exam": "2025 全国一卷", "score": "老师示范文", "tag": "三则历史多材料", "status": "queued" },
-        { "id": "sample_09", "number": 9, "title": "期待的份量", "exam": "2026 南京二模", "score": "56/60", "tag": "跨领域双材料结构", "status": "queued" },
+        { "id": "sample_09", "number": 9, "title": "期待的份量", "exam": "2026 南京二模", "score": "56/60", "tag": "跨领域双材料结构", "status": "ready" },
         { "id": "sample_10", "number": 10, "title": "看见一种绿色的情怀", "exam": "2027 广州十校", "score": "55/60", "tag": "正向自足题三层释放", "status": "queued" }
       ]
     },
