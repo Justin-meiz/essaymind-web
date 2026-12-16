@@ -9,6 +9,9 @@ import re
 import time
 import urllib.error
 import urllib.request
+import uuid
+from email.parser import BytesParser
+from email.policy import default as email_default
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -253,6 +256,64 @@ def call_llm_with_fallback(mode, topic, draft, only47=False, memory_context=""):
     raise RuntimeError("模型重试与降级均未成功：" + " | ".join(fallback_log))
 
 
+def parse_multipart_file(content_type, body):
+    raw = b"Content-Type: " + content_type.encode("latin-1", errors="ignore") + b"\r\n\r\n" + body
+    msg = BytesParser(policy=email_default).parsebytes(raw)
+    if not msg.is_multipart():
+        return None, None, None
+    for part in msg.iter_parts():
+        if part.get_content_disposition() == "form-data":
+            name = part.get_param("name", header="content-disposition")
+            if name == "file":
+                fname = part.get_filename() or "audio.wav"
+                ctype = part.get_content_type() or "audio/wav"
+                data = part.get_payload(decode=True) or b""
+                return fname, ctype, data
+    return None, None, None
+
+
+def call_asr_transcription(filename, content_type, audio_bytes):
+    api_key = CFG.get("LLM_API_KEY", "")
+    base_url = CFG.get("LLM_BASE_URL", "").rstrip("/")
+    if not api_key or not base_url:
+        raise RuntimeError("本地 .env.local 或环境变量缺少 LLM_API_KEY")
+
+    boundary = "----EssayMindAsr" + uuid.uuid4().hex
+    safe_name = re.sub(r'["\r\n\\]', "_", os.path.basename(filename or "audio.wav"))
+    safe_ctype = re.sub(r'[\r\n]', "", content_type or "audio/wav")
+
+    parts = [
+        f"--{boundary}\r\n".encode("utf-8"),
+        b'Content-Disposition: form-data; name="model"\r\n\r\nglm-asr-2512\r\n',
+        f"--{boundary}\r\n".encode("utf-8"),
+        f'Content-Disposition: form-data; name="file"; filename="{safe_name}"\r\n'.encode("utf-8"),
+        f"Content-Type: {safe_ctype}\r\n\r\n".encode("utf-8"),
+        audio_bytes,
+        f"\r\n--{boundary}--\r\n".encode("utf-8"),
+    ]
+    payload = b"".join(parts)
+    url = f"{base_url}/audio/transcriptions"
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "Content-Length": str(len(payload)),
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "EssayMind-LocalServer/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        return str(resp_data.get("text", "") or "").strip()
+    except urllib.error.HTTPError as e:
+        err_txt = e.read().decode("utf-8", errors="replace")[:160]
+        raise RuntimeError(f"语音识别请求失败 (HTTP {e.code}): {err_txt}")
+    except Exception as e:
+        raise RuntimeError(f"语音识别异常 ({type(e).__name__}): {str(e)[:120]}")
+
+
 class PreviewHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=BASE_DIR, **kwargs)
@@ -290,6 +351,26 @@ class PreviewHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         clean_path = self.path.split("?", 1)[0]
+        if clean_path == "/api/asr":
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0 or length > 25 * 1024 * 1024:
+                    self.send_json(400, {"ok": False, "error": "音频文件大小不合规"})
+                    return
+                ctype = self.headers.get("Content-Type", "")
+                if "multipart/form-data" not in ctype.lower():
+                    self.send_json(400, {"ok": False, "error": "需要 multipart/form-data 上传音频"})
+                    return
+                body = self.rfile.read(length)
+                fname, ftype, fbytes = parse_multipart_file(ctype, body)
+                if not fbytes:
+                    self.send_json(400, {"ok": False, "error": "未收到有效音频文件字段 file"})
+                    return
+                text = call_asr_transcription(fname, ftype, fbytes)
+                self.send_json(200, {"ok": True, "text": text})
+            except Exception as e:
+                self.send_json(502, {"ok": False, "error": str(e)})
+            return
         if clean_path != "/api/generate-arg":
             self.send_error(404, "Not Found")
             return

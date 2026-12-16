@@ -827,6 +827,94 @@
     margin-top: 6px; line-height: 1.55;
   }
 
+  /* v5.3 Cover, Output Gate, I/O Mirror & Voice Input */
+  .cover-wrap {
+    max-width: 780px; margin: 34px auto 60px; padding: 0 18px;
+  }
+  .cover-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 34px 32px; box-shadow: 0 8px 28px rgba(31, 30, 27, 0.05);
+  }
+  .cover-kicker {
+    display: inline-block; font-size: 12.2px; font-weight: 700; color: var(--primary);
+    background: var(--primary-bg); padding: 3px 10px; border-radius: 99px; margin-bottom: 12px;
+  }
+  .cover-title {
+    font-size: 27px; font-weight: 800; line-height: 1.32; color: var(--ink); margin: 0 0 10px;
+  }
+  .cover-sub {
+    font-size: 14.8px; color: var(--ink-2); margin: 0 0 20px; line-height: 1.7;
+  }
+  .cover-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px;
+  }
+  .cover-box {
+    border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: #FCFBF9;
+  }
+  .cover-box.out {
+    border-color: var(--amber-border); background: var(--amber-bg);
+  }
+  .cover-box h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); }
+  .cover-box p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+  .cover-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .io-pill {
+    font-size: 11.8px; font-weight: 600; color: var(--ink-2); background: var(--soft);
+    padding: 3px 8px; border-radius: 99px; white-space: nowrap;
+  }
+  .io-mirror-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 14px; margin-bottom: 14px; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.8px; color: var(--ink-2);
+  }
+  .gate-warn {
+    margin-top: 8px; padding: 8px 11px; border-radius: 7px; font-size: 12.8px;
+    background: var(--amber-bg); border: 1px solid var(--amber-border); color: #6B3608; font-weight: 600;
+  }
+  .io-compare {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+    margin: 10px 0 12px;
+  }
+  .io-col {
+    border: 1px solid var(--border); background: #FCFBF9; border-radius: 8px;
+    padding: 9px 11px; font-size: 13px; line-height: 1.6;
+  }
+  .io-col.ok { border-color: #B8DEC9; background: #F1F9F5; }
+  .io-k { font-size: 11.8px; font-weight: 700; color: var(--primary); margin-bottom: 3px; }
+  .fork-think-box {
+    background: #FCFBF9; border: 1px dashed var(--primary-border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .voice-btn {
+    display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+  }
+  .voice-btn.recording {
+    background: var(--danger-bg); border-color: var(--danger); color: var(--danger);
+    animation: voicePulse 1.1s ease-in-out infinite;
+  }
+  @keyframes voicePulse {
+    from, to { box-shadow: 0 0 0 0 rgba(155, 44, 44, 0.25); }
+    50% { box-shadow: 0 0 0 5px rgba(155, 44, 44, 0); }
+  }
+  .voice-tip {
+    margin-top: 6px; padding: 7px 10px; border-radius: 7px; font-size: 12.2px; line-height: 1.55;
+    background: #F4F8FF; border: 1px solid #BFDBFE; color: #1E3A8A;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  @keyframes inputShake {
+    from, to { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .shake { animation: inputShake .24s ease-in-out 2; border-color: var(--amber) !important; }
+  @media (max-width: 720px) {
+    .cover-grid, .io-compare { grid-template-columns: 1fr; }
+    .cover-card { padding: 22px 18px; }
+    .cover-title { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .voice-btn.recording, .shake { animation: none !important; }
+  }
+
   @media (max-width: 1079px) {
     body.slow-mode .shell { grid-template-columns: 1fr; max-width: 740px; }
     .shell { grid-template-columns: 1fr; max-width: 720px; padding-top: 14px; }
@@ -963,18 +1051,26 @@ const STATE_KEY = 'essaymind_v42_state';
 const BYOK_KEY = 'essaymind_zhipu_key';
 
 const state = Object.assign({
-  view: 'home',          // 'home' | 'essay'
+  view: 'home',          // 'cover' | 'home' | 'essay'
   activeSampleId: null,
   activeCategory: 'all',
   mode: 'student',       // 'student' | 'teacher'
   viewMode: 'page',      // 'page' | 'all'
   slowMode: false,
+  seenCover: false,
+  outputGate: true,
+  ioStats: { inputs: 0, outputs: 0 },
   notebook: {},
   progress: {},
   teacherNotes: {},
   nbFilter: 'all',
   nbQuizMode: false
 }, SafeStore.get(STATE_KEY, {}));
+if (!state.ioStats || typeof state.ioStats !== 'object') state.ioStats = { inputs: 0, outputs: 0 };
+state.ioStats.inputs = Number(state.ioStats.inputs || 0);
+state.ioStats.outputs = Number(state.ioStats.outputs || 0);
+state.seenCover = !!state.seenCover;
+state.outputGate = state.outputGate !== false;
 
 let openPillarId = 'p1';
 let activeGloss = {};
@@ -1000,6 +1096,9 @@ function save() {
     mode: state.mode,
     viewMode: state.viewMode,
     slowMode: !!state.slowMode,
+    seenCover: !!state.seenCover,
+    outputGate: state.outputGate !== false,
+    ioStats: state.ioStats,
     activeCategory: state.activeCategory,
     notebook: state.notebook,
     progress: state.progress,
@@ -1093,6 +1192,8 @@ const memUi = {
   revSelfChecks: {},
   stickyOpen: {},
   essayTrayOpen: false,
+  step1GateWarn: false,
+  summaryGateWarn: false,
   showAiMemList: false,
   aiUseMemory: true,
   aiExcludedIds: {},
@@ -1686,6 +1787,7 @@ function getProg(sid) {
       pageId: 'step1',
       step1Open: false,
       thinkText: '',
+      step1OutCounted: false,
       conceptOpen: {},
       deepDimChoice: {},
       activeLockPhrase: '',
@@ -1693,7 +1795,12 @@ function getProg(sid) {
       blueprintOpen: false,
       pitfallsOpen: false,
       forks: {},
+      forkThink: {},
+      forkOutCounted: {},
       summaryTab: 'principles',
+      summaryRecap: '',
+      summaryRecapDone: false,
+      summaryOutCounted: false,
       practiceTab: 'cards',
       path: 'A',
       pathA: {},
@@ -1710,10 +1817,16 @@ function getProg(sid) {
   }
   const p = state.progress[sid];
   p.pageId = p.pageId || 'step1';
+  p.step1OutCounted = !!p.step1OutCounted;
   p.conceptOpen = p.conceptOpen || {};
   p.deepDimChoice = p.deepDimChoice || {};
   p.activeLockPhrase = p.activeLockPhrase || '';
   p.forks = p.forks || {};
+  p.forkThink = p.forkThink || {};
+  p.forkOutCounted = p.forkOutCounted || {};
+  p.summaryRecap = p.summaryRecap || '';
+  p.summaryRecapDone = !!p.summaryRecapDone;
+  p.summaryOutCounted = !!p.summaryOutCounted;
   p.pathA = p.pathA || {};
   p.conceptMicroOpen = p.conceptMicroOpen || {};
   p.warmupOpen = p.warmupOpen || {};
@@ -2157,6 +2270,342 @@ function renderMarkBar(sampleId, pageId, targetType, anchorKey, pillarId, excerp
   `;
 }
 
+function isOutputGateActive() {
+  return state.outputGate !== false && state.mode === 'student' && state.viewMode === 'page';
+}
+
+const voiceState = {
+  activeTarget: null,
+  phase: 'idle', // 'idle' | 'recording' | 'transcribing'
+  mode: '',
+  rec: null,
+  mediaRec: null,
+  stream: null,
+  chunks: [],
+  tipByTarget: {}
+};
+
+function voiceBtnLabel(targetId) {
+  if (voiceState.activeTarget === targetId && voiceState.phase === 'recording') return '⏹ 点停转字';
+  if (voiceState.activeTarget === targetId && voiceState.phase === 'transcribing') return '转写中…';
+  return '🎤 语音';
+}
+
+function renderVoiceBtn(targetId) {
+  const isRec = voiceState.activeTarget === targetId && voiceState.phase === 'recording';
+  const isBusy = voiceState.activeTarget === targetId && voiceState.phase === 'transcribing';
+  return `<button type="button" class="btn btn-sm voice-btn ${isRec ? 'recording' : ''}" data-voice-target="${esc(targetId)}" ${isBusy ? 'disabled style="opacity:.6"' : ''}>${voiceBtnLabel(targetId)}</button>`;
+}
+
+function renderVoiceTip(targetId) {
+  const tip = voiceState.tipByTarget[targetId];
+  if (!tip) return '';
+  return `
+    <div class="voice-tip calm-reveal">
+      <span>${esc(tip)}</span>
+      <button type="button" class="ann-act-btn" data-close-voice-tip="${esc(targetId)}" title="关闭提示">✕</button>
+    </div>
+  `;
+}
+
+function setVoiceTip(targetId, msg) {
+  if (msg) voiceState.tipByTarget[targetId] = msg;
+  else delete voiceState.tipByTarget[targetId];
+  render();
+  if (document.getElementById('modal-note')?.classList.contains('open')) renderNoteModal();
+  if (document.getElementById('modal-mem')?.classList.contains('open')) renderMemDrawer();
+}
+
+function appendVoiceText(targetId, text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  const cur = String(el.value || '');
+  const sep = !cur ? '' : (/[\s，。！？；：、\n]$/.test(cur) ? '' : (el.tagName === 'TEXTAREA' ? ' ' : ''));
+  el.value = cur + sep + clean;
+  try {
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  } catch {
+    if (targetId === 'think-in' && state.activeSampleId) getProg(state.activeSampleId).thinkText = el.value;
+    else if (targetId === 'fork-think-in' && state.activeSampleId) {
+      const fk = el.dataset?.forkThink;
+      if (fk) getProg(state.activeSampleId).forkThink[fk] = el.value;
+    } else if (targetId === 'summary-recap-in' && state.activeSampleId) getProg(state.activeSampleId).summaryRecap = el.value;
+    else if (targetId === 'prac-b' && state.activeSampleId) getProg(state.activeSampleId).pathB = el.value;
+    else if (targetId === 'note-text-in' && memUi.composer) memUi.composer.noteText = el.value;
+    else if (targetId === 'rev-recall-in') memUi.revRecallText = el.value;
+  }
+}
+
+async function blobToWav16k(blob) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return { blob, ext: 'webm' };
+    const ctx = new AC();
+    const arrBuf = await blob.arrayBuffer();
+    const audioBuf = await ctx.decodeAudioData(arrBuf);
+    const targetRate = 16000;
+    const offline = window.OfflineAudioContext
+      ? new OfflineAudioContext(1, Math.max(1, Math.ceil(audioBuf.duration * targetRate)), targetRate)
+      : null;
+    let samples;
+    if (offline) {
+      const src = offline.createBufferSource();
+      src.buffer = audioBuf;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      samples = rendered.getChannelData(0);
+    } else {
+      const ch = audioBuf.getChannelData(0);
+      const ratio = audioBuf.sampleRate / targetRate;
+      const newLen = Math.max(1, Math.round(ch.length / ratio));
+      samples = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        samples[i] = ch[Math.min(ch.length - 1, Math.floor(i * ratio))];
+      }
+    }
+    try { await ctx.close(); } catch {}
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    let off = 44;
+    for (let i = 0; i < samples.length; i++, off += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return { blob: new Blob([buf], { type: 'audio/wav' }), ext: 'wav' };
+  } catch {
+    return { blob, ext: 'webm' };
+  }
+}
+
+function stopVoiceTracks() {
+  try {
+    if (voiceState.stream && voiceState.stream.getTracks) {
+      voiceState.stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+    }
+  } catch {}
+  voiceState.stream = null;
+}
+
+function fallbackToVoiceLayer3(targetId) {
+  voiceState.activeTarget = null;
+  voiceState.phase = 'idle';
+  voiceState.mode = '';
+  stopVoiceTracks();
+  setVoiceTip(
+    targetId,
+    '当前环境暂不支持网页直录：请直接点手机输入法键盘上的 🎤 语音图标（电脑按 Win+H 或 Mac 听写键）免费高精度转字；也可改用 Edge 浏览器或在「AI 实验室」填智谱密钥启用高精度识别。'
+  );
+  setTimeout(() => {
+    try { const el = document.getElementById(targetId); if (el) el.focus(); } catch {}
+  }, 30);
+}
+
+function startWebSpeechTier2(targetId) {
+  try {
+    const isWeChat = /MicroMessenger/i.test(String(navigator.userAgent || ''));
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (isWeChat || !SR) {
+      fallbackToVoiceLayer3(targetId);
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'zh-CN';
+    rec.interimResults = true;
+    rec.continuous = false;
+    const baseVal = String((document.getElementById(targetId) || {}).value || '');
+    let finalTxt = '';
+    voiceState.activeTarget = targetId;
+    voiceState.phase = 'recording';
+    voiceState.mode = 'webspeech';
+    voiceState.rec = rec;
+    setVoiceTip(targetId, '正在使用免费浏览器听写（Edge / Safari），说完再点按钮结束…');
+
+    rec.onresult = (ev) => {
+      try {
+        let interim = '';
+        finalTxt = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) finalTxt += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        const el = document.getElementById(targetId);
+        if (el) {
+          const combined = (finalTxt + interim).trim();
+          const sep = !baseVal ? '' : (/[\s，。！？；：、\n]$/.test(baseVal) ? '' : ' ');
+          el.value = combined ? (baseVal + sep + combined) : baseVal;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      } catch {}
+    };
+    rec.onerror = () => {
+      voiceState.rec = null;
+      fallbackToVoiceLayer3(targetId);
+    };
+    rec.onend = () => {
+      if (voiceState.mode === 'webspeech' && voiceState.activeTarget === targetId) {
+        voiceState.activeTarget = null;
+        voiceState.phase = 'idle';
+        voiceState.mode = '';
+        voiceState.rec = null;
+        if (!finalTxt.trim()) {
+          delete voiceState.tipByTarget[targetId];
+        } else {
+          delete voiceState.tipByTarget[targetId];
+          toast('语音已转成文字');
+        }
+        render();
+        if (document.getElementById('modal-note')?.classList.contains('open')) renderNoteModal();
+        if (document.getElementById('modal-mem')?.classList.contains('open')) renderMemDrawer();
+      }
+    };
+    rec.start();
+  } catch {
+    fallbackToVoiceLayer3(targetId);
+  }
+}
+
+async function toggleVoiceInput(targetId) {
+  try {
+    if (voiceState.activeTarget === targetId && voiceState.phase === 'recording') {
+      if (voiceState.mode === 'asr' && voiceState.mediaRec) {
+        try { voiceState.mediaRec.stop(); } catch { fallbackToVoiceLayer3(targetId); }
+      } else if (voiceState.mode === 'webspeech' && voiceState.rec) {
+        try { voiceState.rec.stop(); } catch { fallbackToVoiceLayer3(targetId); }
+      }
+      return;
+    }
+    if (voiceState.phase === 'transcribing') return;
+    if (voiceState.activeTarget) {
+      try { voiceState.mediaRec?.stop(); } catch {}
+      try { voiceState.rec?.stop(); } catch {}
+      stopVoiceTracks();
+      voiceState.activeTarget = null;
+      voiceState.phase = 'idle';
+    }
+
+    const canAsr = (aiState.backendType === 'local' || !!aiState.userKey.trim())
+      && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+      && typeof MediaRecorder !== 'undefined';
+
+    if (canAsr) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const mr = new MediaRecorder(stream);
+        voiceState.activeTarget = targetId;
+        voiceState.phase = 'recording';
+        voiceState.mode = 'asr';
+        voiceState.stream = stream;
+        voiceState.mediaRec = mr;
+        voiceState.chunks = chunks;
+        setVoiceTip(targetId, '正在录音（将使用账号智谱语音额度高精度转写），说完点「点停转字」…');
+
+        mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        mr.onerror = () => {
+          stopVoiceTracks();
+          startWebSpeechTier2(targetId);
+        };
+        mr.onstop = async () => {
+          stopVoiceTracks();
+          voiceState.phase = 'transcribing';
+          setVoiceTip(targetId, '正在调用智谱语音识别转写文字（使用账号智谱语音额度）…');
+          try {
+            const rawBlob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+            const wav = await blobToWav16k(rawBlob);
+            const fd = new FormData();
+            fd.append('model', 'glm-asr-2512');
+            fd.append('file', wav.blob, `voice.${wav.ext}`);
+            let resp;
+            if (aiState.backendType === 'local') {
+              resp = await fetch('/api/asr', { method: 'POST', body: fd });
+            } else {
+              resp = await fetch('https://open.bigmodel.cn/api/paas/v4/audio/transcriptions', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${aiState.userKey.trim()}` },
+                body: fd
+              });
+            }
+            const data = await resp.json();
+            if (!resp.ok || data?.ok === false) throw new Error(data?.error || data?.error?.message || '转写失败');
+            const text = String(data?.text || '').trim();
+            voiceState.activeTarget = null;
+            voiceState.phase = 'idle';
+            voiceState.mode = '';
+            voiceState.mediaRec = null;
+            delete voiceState.tipByTarget[targetId];
+            if (text) {
+              appendVoiceText(targetId, text);
+              toast('语音转写完成（已填入输入框）');
+            } else {
+              toast('没有听清说话内容，请再试一次');
+            }
+            render();
+            if (document.getElementById('modal-note')?.classList.contains('open')) renderNoteModal();
+            if (document.getElementById('modal-mem')?.classList.contains('open')) renderMemDrawer();
+          } catch {
+            voiceState.mediaRec = null;
+            startWebSpeechTier2(targetId);
+          }
+        };
+        mr.start();
+        return;
+      } catch {
+        stopVoiceTracks();
+        startWebSpeechTier2(targetId);
+        return;
+      }
+    }
+
+    startWebSpeechTier2(targetId);
+  } catch {
+    fallbackToVoiceLayer3(targetId);
+  }
+}
+
+function renderCover() {
+  return `
+    <div class="cover-wrap calm-reveal">
+      <div class="cover-card">
+        <span class="cover-kicker">EssayMind · 高中思辨议论文逆向工坊</span>
+        <h1 class="cover-title">光看拆解不输出，这个网页对你没有用。</h1>
+        <p class="cover-sub">真正把 58 分思维变成自己的本事，靠的是<strong>「输入（拆透高分底层逻辑）+ 输出（走出舒适区，亲口说或落笔写）」</strong>双轮驱动。每次先开口表达 10 秒，大脑才会把别人的套路变成自己的能力。</p>
+        <div class="cover-grid">
+          <div class="cover-box">
+            <h3>📥 输入 · 看透 58 分逻辑</h3>
+            <p>不背范文。逐句拆开高分作者“这一步凭什么能推出下一步”，用概念把题目和现实切开。</p>
+          </div>
+          <div class="cover-box out">
+            <h3>🔥 输出 · 10 秒微表达走出舒适区</h3>
+            <p>审题、分段、看总结前先花 10 秒说一句判断或感想（支持直接点 🎤 语音说一句，降低动笔阻力），再立刻对照标杆思路。</p>
+          </div>
+        </div>
+        <div class="cover-actions">
+          <button type="button" class="btn btn-primary" id="btn-cover-output">🔥 开启「先输出再看解析」进入题库（推荐）</button>
+          <button type="button" class="btn" id="btn-cover-browse">👀 先轻松速览（不拦路，随时可开输出）</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderTopbar() {
   const inEssay = state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId];
   const s = inEssay ? SAMPLES[state.activeSampleId] : null;
@@ -2168,9 +2617,12 @@ function renderTopbar() {
         <span class="brand-mark">思</span>
         <span class="top-title">${s ? `《${esc(s.title)}》` : 'EssayMind 议论文工坊'}</span>
       </button>
-      ${s ? `<span class="top-meta">${esc(s.exam)} · ${esc(s.badge.split('·').pop().trim())}</span>` : `<span class="top-meta">v4.3 · 个人记忆闭环</span>`}
+      ${s ? `<span class="top-meta">${esc(s.exam)} · ${esc(s.badge.split('·').pop().trim())}</span>` : `<span class="top-meta">v5.3 · 双轮输出工坊</span>`}
+      ${s ? `<span class="io-pill" title="已浏览步骤与完成微输出次数">输入 ${state.ioStats.inputs} · 输出 ${state.ioStats.outputs}</span>` : ''}
     </div>
     <div class="top-actions">
+      <button type="button" class="btn btn-sm btn-ghost" id="btn-open-cover">理念封面</button>
+      <button type="button" class="btn btn-sm ${state.outputGate ? 'btn-amber' : ''}" id="btn-toggle-output-gate" title="切换先输出再看解析或轻松速览">${state.outputGate ? '🔥 先输出: 开' : '👀 速览模式'}</button>
       ${s && (s.pillars || []).length ? `<button type="button" class="btn btn-sm mobile-only" id="btn-open-pillars">要素原理</button>` : ''}
       ${s ? `
         <div class="seg" role="group" aria-label="浏览方式">
@@ -2195,6 +2647,18 @@ function renderHome() {
   const filtered = state.activeCategory === 'all' ? cats : cats.filter(c => c.id === state.activeCategory);
   const ds = getDueStats();
   const hasAnyMem = memoryState.annotations.length > 0 || memoryState.reviewCards.length > 0 || memoryState.habits.length > 0;
+  const needOutputNudge = !state.outputGate && state.ioStats.inputs >= 3 && state.ioStats.outputs === 0;
+  const ioMirrorHtml = `
+    <div class="io-mirror-bar">
+      <div>
+        <strong>输入与输出记录：</strong>输入 ${state.ioStats.inputs} 步 · 输出 ${state.ioStats.outputs} 句
+        ${needOutputNudge ? `<span style="color:var(--amber);margin-left:8px;">你已经看了 ${state.ioStats.inputs} 步但还没有开口或动笔，要不要打开「先输出」试写一句？</span>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${needOutputNudge ? `<button type="button" class="btn btn-sm btn-primary" id="btn-enable-output-gate">开启先输出</button>` : ''}
+      </div>
+    </div>
+  `;
 
   const dueBannerHtml = (ds.dueCount > 0 || ds.pendingCount > 0 || hasAnyMem) ? `
     <div class="due-banner">
@@ -2232,6 +2696,7 @@ function renderHome() {
       ` : ''}
 
       ${dueBannerHtml}
+      ${ioMirrorHtml}
 
       <section class="hero">
         <h1>高中思辨议论文逆向工坊</h1>
@@ -2326,11 +2791,21 @@ function renderStep1(sample, p, open, forceAll) {
       ${renderInlineAnns(sample.id, 'step1', 'step1:prompt')}
 
       <div class="think-row">
-        <input type="text" class="input-line" id="think-in" placeholder="写一句审题判断（选填）：命题人在问什么？" value="${esc(p.thinkText || '')}" />
+        <input type="text" class="input-line ${!open && memUi.step1GateWarn ? 'shake' : ''}" id="think-in" placeholder="写一句或语音说一句审题判断（满 6 字解锁）：命题人在问什么？" value="${esc(p.thinkText || '')}" />
+        ${renderVoiceBtn('think-in')}
         ${!open ? `<button type="button" class="btn btn-primary" id="btn-open-step1">看概念拆解</button>` : ''}
+        ${!open && isOutputGateActive() ? `<button type="button" class="btn btn-sm btn-ghost" id="btn-skip-step1-gate">本次跳过直接看</button>` : ''}
       </div>
+      ${renderVoiceTip('think-in')}
+      ${!open && memUi.step1GateWarn ? `<div class="gate-warn calm-reveal">先走出舒适区：用语音或打字写 1 句判断（满 6 字解锁），或点旁边跳过先看</div>` : ''}
 
       ${open ? `
+        ${(p.thinkText || '').trim().length >= 6 ? `
+          <div class="io-compare calm-reveal">
+            <div class="io-col"><div class="io-k">你刚才的审题判断</div>${esc(p.thinkText.trim())}</div>
+            <div class="io-col ok"><div class="io-k">本题核心问题</div>${esc(sample.step1.realQuestion)}</div>
+          </div>
+        ` : ''}
         <div class="sub-h">限定词（看漏了容易怎么写偏）</div>
         <div class="kv-row">
           ${sample.step1.switches.map(sw => `<div class="kv-box"><div class="kv-k">「${esc(sw.keyword)}」</div>${esc(sw.explain)}</div>`).join('')}
@@ -2542,6 +3017,17 @@ function renderFork(sample, fork, idx, p, forceAll) {
       </div>
       ${fork.leadIn ? `<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">${esc(fork.leadIn)}</div>` : ''}
 
+      ${!forceAll && !open ? `
+        <div class="fork-think-box">
+          <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:6px;">先用 1 句大白话或语音说说：这段如果是你，准备往哪推？</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" class="input-line" id="fork-think-in" data-fork-think="${esc(fork.id)}" value="${esc((p.forkThink || {})[fork.id] || '')}" placeholder="选填：开口说一句或写一句你的推进方向…" />
+            ${renderVoiceBtn('fork-think-in')}
+          </div>
+          ${renderVoiceTip('fork-think-in')}
+        </div>
+      ` : ''}
+
       ${!forceAll ? `
         <div class="opt-list">
           ${fork.options.map(o => {
@@ -2562,6 +3048,15 @@ function renderFork(sample, fork, idx, p, forceAll) {
       ` : ''}
 
       ${open ? `
+        ${((p.forkThink || {})[fork.id] || '').trim().length >= 4 ? (() => {
+          const authorOpt = (fork.options || []).find(o => o.isAuthorChoice);
+          return `
+            <div class="io-compare calm-reveal">
+              <div class="io-col"><div class="io-k">你刚才的构思</div>${esc(p.forkThink[fork.id].trim())}</div>
+              <div class="io-col ok"><div class="io-k">58 分作者的推进</div>${esc(authorOpt ? authorOpt.text : fork.analysis)}</div>
+            </div>
+          `;
+        })() : ''}
         ${fork.paragraphs.map((para, pi) => {
           const pAnchor = `${fork.id}:p${pi}`;
           const pAnns = (memoryState.annotations || []).filter(a => a.sampleId === sample.id && a.pageId === pageId && a.anchorKey === pAnchor);
@@ -2697,6 +3192,25 @@ function renderSummary(sample, p, forceAll) {
   const preMap = sample.step3.preWriteMap;
   const tChain = sample.step3.transferChain;
   const keyPhrases = getSampleKeyPhrases(sample);
+  const needRecapGate = !forceAll && isOutputGateActive() && !p.summaryRecapDone;
+
+  if (needRecapGate) {
+    return `
+      <section class="card calm-reveal">
+        <div class="page-kicker">第四步 · 10 秒微复述</div>
+        <h1 class="page-title">先走出舒适区：用自己的话带走 1 个思路</h1>
+        <p style="font-size:13.8px;color:var(--ink-2);margin:0 0 10px;">看总结前，先用 1 句大白话（满 6 字）说说这篇最值得你带走的 1 个思路：</p>
+        <textarea class="textarea ${memUi.summaryGateWarn ? 'shake' : ''}" id="summary-recap-in" style="min-height:76px;" placeholder="直接点 🎤 语音说一句，或打字写下你的核心收获（满 6 字解锁全文总结）…">${esc(p.summaryRecap || '')}</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          ${renderVoiceBtn('summary-recap-in')}
+          <button type="button" class="btn btn-primary" id="btn-submit-summary-recap">提交并对照全文总结</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-skip-summary-recap">本次跳过直接看</button>
+        </div>
+        ${renderVoiceTip('summary-recap-in')}
+        ${memUi.summaryGateWarn ? `<div class="gate-warn calm-reveal">先走出舒适区：用语音或打字写满 6 个字说说你的收获，或点旁边跳过先看</div>` : ''}
+      </section>
+    `;
+  }
 
   const prinTable = hasPils ? `
     <div class="table-wrap">
@@ -2746,6 +3260,13 @@ function renderSummary(sample, p, forceAll) {
     <section class="card">
       <div class="page-kicker">第四步 · 全文总结</div>
       <h1 class="page-title">审题钥匙、全篇骨架与原理全景</h1>
+
+      ${(p.summaryRecap || '').trim().length >= 6 ? `
+        <div class="io-compare calm-reveal" style="margin-bottom:12px;">
+          <div class="io-col"><div class="io-k">你刚刚复述的思路</div>${esc(p.summaryRecap.trim())}</div>
+          <div class="io-col ok"><div class="io-k">核对本文核心立意</div>${highlightUnderline(ca.authorThesis, keyPhrases)}</div>
+        </div>
+      ` : ''}
 
       ${preMap ? `
         <div class="prewrite-box calm-reveal">
@@ -3110,8 +3631,12 @@ function renderPractice(sample, p, forceAll) {
         <input type="text" class="input-line prac-in" data-slot="${i}" value="${esc((p.pathA && p.pathA[i]) || '')}" placeholder="写下这一句…" />
       </div>
     `).join('') : `
-      <div style="font-size:13px;color:var(--ink-2);margin-bottom:6px;">${esc(sample.step4.pathBPrompt)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div style="font-size:13px;color:var(--ink-2);">${esc(sample.step4.pathBPrompt)}</div>
+        ${renderVoiceBtn('prac-b')}
+      </div>
       <textarea class="textarea" id="prac-b" placeholder="写下 100–150 字…">${esc(p.pathB || '')}</textarea>
+      ${renderVoiceTip('prac-b')}
     `}
     <div style="margin-top:12px;">
       <button type="button" class="btn btn-sm" id="btn-toggle-half">${p.halfOpen ? '收起仿写对比 ▴' : '看仿写半步对比 ▾'}</button>
@@ -3502,6 +4027,12 @@ function render() {
   if (typeof document !== 'undefined' && document.body && document.body.classList) {
     document.body.classList.toggle('slow-mode', !!state.slowMode);
   }
+  if (!state.seenCover || state.view === 'cover') {
+    state.view = 'cover';
+    renderTopbar();
+    document.getElementById('app').innerHTML = renderCover();
+    return;
+  }
   const curSample = (state.view === 'essay' && state.activeSampleId) ? SAMPLES[state.activeSampleId] : null;
   if (curSample) {
     const curPageId = getProg(curSample.id).pageId;
@@ -3638,7 +4169,11 @@ function renderNoteModal() {
       <button type="button" class="chip-btn" data-deep-chip="跨界类比：这就像……\n">🔄 跨界类比</button>
       <button type="button" class="chip-btn" data-deep-chip="找个反例：但如果遇到……就不一定成立：\n">⚡ 找个反例</button>
     </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+      ${renderVoiceBtn('note-text-in')}
+    </div>
     <textarea class="textarea" id="note-text-in" placeholder="${c.kind === 'doubt' ? '写一句具体卡在哪（也可留空直接点保存，系统照样放进明天的复习卡）…' : '记下你的理解、联想到的例子或考场提醒…'}">${esc(c.noteText || '')}</textarea>
+    ${renderVoiceTip('note-text-in')}
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
       <button type="button" class="btn btn-sm" id="btn-cancel-note">取消</button>
       <button type="button" class="btn btn-sm btn-primary" id="btn-save-note">保存${c.kind === 'doubt' ? '并加入复习卡' : ''}</button>
@@ -3708,7 +4243,11 @@ function renderMemDrawer() {
           ${activeCard.excerpt ? `<div class="rev-excerpt">${esc(activeCard.excerpt)}</div>` : ''}
           ${activeCard.noteText ? `<div style="font-size:12.6px;color:var(--ink-2);"><strong>当时记的：</strong>${esc(activeCard.noteText)}</div>` : ''}
           <div style="font-size:13.3px;font-weight:600;color:var(--ink);">${esc(activeCard.prompt)}</div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+            ${renderVoiceBtn('rev-recall-in')}
+          </div>
           <textarea class="textarea" id="rev-recall-in" style="min-height:68px;" placeholder="先用自己的话写一两句（或先在心里想好再核对）…">${esc(memUi.revRecallText || '')}</textarea>
+          ${renderVoiceTip('rev-recall-in')}
           ${!memUi.revRevealed ? `
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-sm" id="btn-rev-hint">${memUi.revUsedHint ? '提示已展开' : '给点提示'}</button>
@@ -4063,6 +4602,8 @@ async function runAiLab() {
     }
 
     if (aiState.mode === 'diagnose' && aiState.result) {
+      state.ioStats.outputs = (state.ioStats.outputs || 0) + 1;
+      save();
       const ph = aiState.result.proposedHabit;
       logEvent({
         type: 'ai_diagnose',
@@ -4106,6 +4647,49 @@ async function runAiLab() {
 
 document.addEventListener('click', (e) => {
   const t = e.target;
+
+  const closeVTip = t.closest('[data-close-voice-tip]');
+  if (closeVTip) {
+    voiceState.tipByTarget[closeVTip.dataset.closeVoiceTip] = '';
+    render();
+    return;
+  }
+  const vBtn = t.closest('[data-voice-target]');
+  if (vBtn) {
+    toggleVoiceInput(vBtn.dataset.voiceTarget);
+    return;
+  }
+
+  if (t.closest('#btn-cover-output')) {
+    state.seenCover = true;
+    state.outputGate = true;
+    state.view = 'home';
+    save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+  }
+  if (t.closest('#btn-cover-browse')) {
+    state.seenCover = true;
+    state.outputGate = false;
+    state.view = 'home';
+    save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+  }
+  if (t.closest('#btn-open-cover')) {
+    state.view = 'cover';
+    save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+  }
+  if (t.closest('#btn-toggle-output-gate')) {
+    state.outputGate = !state.outputGate;
+    memUi.step1GateWarn = false;
+    memUi.summaryGateWarn = false;
+    toast(state.outputGate ? '已切回「先输出模式」' : '已切到「速览模式」（仍可随时切回先写后看）');
+    save(); render(); return;
+  }
+  if (t.closest('#btn-enable-output-gate')) {
+    state.outputGate = true;
+    memUi.step1GateWarn = false;
+    memUi.summaryGateWarn = false;
+    toast('已开启「先输出模式」');
+    save(); render(); return;
+  }
 
   // Priority order: sticky pin -> glossary -> prompt lock -> sentence jump!
   const stickyJump = t.closest('[data-sticky-jump]');
@@ -4235,6 +4819,9 @@ document.addEventListener('click', (e) => {
     memUi.composer.noteText = ta ? ta.value : memUi.composer.noteText;
     if (sel) memUi.composer.pillarId = sel.value;
     const savedAnn = upsertAnnotation(memUi.composer);
+    if ((memUi.composer.noteText || '').trim().length >= 4) {
+      state.ioStats.outputs = (state.ioStats.outputs || 0) + 1;
+    }
     memUi.stickyOpen[savedAnn.id] = true;
     document.getElementById('modal-note').classList.remove('open');
     memUi.composer = null;
@@ -4496,6 +5083,7 @@ document.addEventListener('click', (e) => {
   }
 
   if (t.closest('#btn-home') || t.closest('#btn-back-home') || t.closest('#btn-home-foot')) {
+    state.seenCover = true;
     state.view = 'home'; activeGloss = {};
     if (t.closest('#btn-home-foot')) toast('太棒了，本篇已走完！');
     save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
@@ -4524,7 +5112,9 @@ document.addEventListener('click', (e) => {
   if (openS) {
     const sid = openS.dataset.openSample;
     if (SAMPLES[sid]) {
+      state.seenCover = true;
       state.view = 'essay'; state.activeSampleId = sid; activeGloss = {};
+      state.ioStats.inputs = (state.ioStats.inputs || 0) + 1;
       const p = getProg(sid);
       syncDefaultPillar(SAMPLES[sid], p.pageId);
       save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4560,6 +5150,9 @@ document.addEventListener('click', (e) => {
   const nav = t.closest('[data-nav]');
   if (nav) {
     state.viewMode = 'page'; p.pageId = nav.dataset.nav; activeGloss = {};
+    state.ioStats.inputs = (state.ioStats.inputs || 0) + 1;
+    memUi.step1GateWarn = false;
+    memUi.summaryGateWarn = false;
     syncDefaultPillar(sample, p.pageId);
     document.getElementById('modal-pil').classList.remove('open');
     save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
@@ -4568,7 +5161,60 @@ document.addEventListener('click', (e) => {
     p.pageId = 'teacher_card'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
   }
 
-  if (t.closest('#btn-open-step1')) { p.step1Open = true; save(); render(); return; }
+  if (t.closest('#btn-skip-step1-gate')) {
+    memUi.step1GateWarn = false;
+    p.step1Open = true;
+    save(); render(); return;
+  }
+  if (t.closest('#btn-open-step1')) {
+    const thinkVal = (p.thinkText || '').trim();
+    if (isOutputGateActive() && thinkVal.length < 6) {
+      memUi.step1GateWarn = true;
+      render();
+      const box = document.getElementById('think-in');
+      if (box) {
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+        box.focus();
+      }
+      return;
+    }
+    memUi.step1GateWarn = false;
+    p.step1Open = true;
+    if (thinkVal.length >= 6 && !p.step1OutCounted) {
+      p.step1OutCounted = true;
+      state.ioStats.outputs = (state.ioStats.outputs || 0) + 1;
+    }
+    save(); render(); return;
+  }
+  if (t.closest('#btn-submit-summary-recap')) {
+    const recapVal = (p.summaryRecap || '').trim();
+    if (recapVal.length < 6) {
+      memUi.summaryGateWarn = true;
+      render();
+      const box = document.getElementById('summary-recap-in');
+      if (box) {
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+        box.focus();
+      }
+      return;
+    }
+    memUi.summaryGateWarn = false;
+    p.summaryRecapDone = true;
+    if (!p.summaryOutCounted) {
+      p.summaryOutCounted = true;
+      state.ioStats.outputs = (state.ioStats.outputs || 0) + 1;
+    }
+    save(); render(); return;
+  }
+  if (t.closest('#btn-skip-summary-recap')) {
+    memUi.summaryGateWarn = false;
+    p.summaryRecapDone = true;
+    save(); render(); return;
+  }
   const conBtn = t.closest('[data-toggle-concept]');
   if (conBtn) { const k = conBtn.dataset.toggleConcept; p.conceptOpen[k] = !p.conceptOpen[k]; save(); render(); return; }
   const ddBtn = t.closest('[data-deep-dim]');
@@ -4586,6 +5232,12 @@ document.addEventListener('click', (e) => {
     p.forks[fk.dataset.chooseFork] = fk.dataset.opt;
     const fIdx = sample.step2.findIndex(x => x.id === fk.dataset.chooseFork);
     if (fIdx !== -1) recordForkChoiceMemory(sample, sample.step2[fIdx], fIdx, fk.dataset.opt);
+    const ft = (p.forkThink && p.forkThink[fk.dataset.chooseFork] || '').trim();
+    p.forkOutCounted = p.forkOutCounted || {};
+    if (ft.length >= 4 && !p.forkOutCounted[fk.dataset.chooseFork]) {
+      p.forkOutCounted[fk.dataset.chooseFork] = true;
+      state.ioStats.outputs = (state.ioStats.outputs || 0) + 1;
+    }
     save(); render(); return;
   }
 
@@ -4773,7 +5425,33 @@ document.addEventListener('input', (e) => {
   const sample = SAMPLES[state.activeSampleId];
   const p = getProg(sample.id);
 
-  if (t.id === 'think-in') { p.thinkText = t.value; save(); return; }
+  if (t.id === 'think-in') {
+    p.thinkText = t.value;
+    if (memUi.step1GateWarn && t.value.trim().length >= 6) {
+      memUi.step1GateWarn = false;
+      const w = document.querySelector('.gate-warn');
+      if (w) w.style.display = 'none';
+    }
+    save(); return;
+  }
+  if (t.id === 'fork-think-in') {
+    const fid = t.dataset.forkThink;
+    if (fid) {
+      p.forkThink = p.forkThink || {};
+      p.forkThink[fid] = t.value;
+      save();
+    }
+    return;
+  }
+  if (t.id === 'summary-recap-in') {
+    p.summaryRecap = t.value;
+    if (memUi.summaryGateWarn && t.value.trim().length >= 6) {
+      memUi.summaryGateWarn = false;
+      const w = document.querySelector('.gate-warn');
+      if (w) w.style.display = 'none';
+    }
+    save(); return;
+  }
   if (t.classList.contains('prac-in')) {
     p.pathA[t.dataset.slot] = t.value; save(); refreshLit(sample, p); return;
   }
