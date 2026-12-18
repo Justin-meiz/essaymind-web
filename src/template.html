@@ -31,6 +31,7 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
+    max-width: 100%; overflow-x: clip;
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
@@ -113,7 +114,7 @@
   }
   .hero h1 { font-size: 20px; margin: 0 0 6px; }
   .hero p { margin: 0 0 14px; font-size: 13.8px; color: var(--ink-2); }
-  .quick-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .quick-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 10px; }
   .quick-pick {
     border: 1px solid var(--border); background: #FCFBF9; border-radius: 8px;
     padding: 11px 13px; text-align: left; transition: all .15s;
@@ -132,7 +133,7 @@
   .cat-sec { margin-bottom: 22px; }
   .cat-title { font-size: 15.5px; font-weight: 700; margin: 0 0 2px; }
   .cat-sub { font-size: 12.8px; color: var(--muted); margin: 0 0 10px; }
-  .sample-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .sample-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; }
   .sample-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
     padding: 13px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
@@ -183,7 +184,10 @@
   .main-col { min-width: 0; }
   .sample-switcher {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 12px; min-width: 0; max-width: 100%;
+  }
+  .sample-strip {
+    display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; max-width: 100%;
   }
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -207,7 +211,7 @@
   }
   .input-line:focus { outline: none; border-color: var(--primary); }
 
-  .kv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+  .kv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 10px 0; }
   .kv-box {
     border: 1px solid var(--border); border-radius: var(--radius-sm);
     padding: 10px 12px; background: #FCFBF9; font-size: 13.3px;
@@ -378,10 +382,6 @@
   .ai-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .ai-status { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); }
   .ai-status.ok { background: #E7F5EE; color: #176243; font-weight: 600; }
-  .byok-bar {
-    background: #fff; border: 1px solid var(--amber-border); border-radius: 7px;
-    padding: 9px 11px; margin-bottom: 10px; font-size: 12.6px;
-  }
   .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
   .chip-btn {
     border: 1px solid var(--border-strong); background: #fff; color: var(--ink-2);
@@ -396,13 +396,6 @@
     padding: 11px 13px; font-size: 14px; line-height: 1.75; color: #124831;
   }
   .ai-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .ai-prompt-pre {
-    margin: 8px 0 12px; padding: 10px 12px; background: #FAF9F6;
-    border: 1px solid var(--border); border-radius: 7px;
-    font-size: 12px; line-height: 1.55; color: var(--ink-2);
-    white-space: pre-wrap; max-height: 280px; overflow-y: auto;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
   .up-row {
     display: flex; flex-direction: column; gap: 4px; font-size: 12.6px;
     padding: 6px 9px; background: #FAF9F6; border-radius: 6px; border: 1px solid var(--border);
@@ -431,7 +424,7 @@
   th { background: var(--soft); font-weight: 700; font-size: 12px; }
   tr:last-child td { border-bottom: none; }
 
-  .nb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+  .nb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 10px; }
   .nb-card { border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
   .nb-card.saved { border-color: var(--primary); background: #F8FBFB; }
   .nb-card.skipped { opacity: 0.55; }
@@ -713,7 +706,7 @@
     border-radius: 9px; padding: 13px 15px; margin-bottom: 12px;
   }
   .prewrite-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
     gap: 9px; margin: 10px 0;
   }
   .prewrite-card {
@@ -916,16 +909,99 @@
   }
 
   @media (max-width: 1079px) {
-    body.slow-mode .shell { grid-template-columns: 1fr; max-width: 740px; }
-    .shell { grid-template-columns: 1fr; max-width: 720px; padding-top: 14px; }
-    .left-nav { position: static; padding: 8px; }
-    .nav-list { flex-direction: row; overflow-x: auto; gap: 4px; }
-    .nav-item { white-space: nowrap; width: auto; padding: 5px 10px; }
+    .topbar {
+      height: auto; min-height: 48px; flex-wrap: wrap;
+      padding: 8px 12px; gap: 6px;
+    }
+    .top-left { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; }
+    .brand-btn { min-width: 0; max-width: 100%; flex: 0 1 auto; }
+    .top-actions {
+      width: 100%; min-width: 0; max-width: 100%; flex-shrink: 1;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      padding-top: 6px; padding-bottom: 2px; border-top: 1px solid var(--soft); gap: 6px;
+    }
+    .top-actions::-webkit-scrollbar,
+    .nav-list::-webkit-scrollbar,
+    .sample-strip::-webkit-scrollbar { display: none; }
+
+    body.slow-mode .shell,
+    .shell {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 720px; width: 100%;
+      padding: 12px 12px 56px; gap: 12px; justify-content: stretch;
+    }
+    .left-nav { position: static; padding: 8px; min-width: 0; max-width: 100%; overflow: hidden; }
+    .main-col { min-width: 0; max-width: 100%; }
+    .nav-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 4px; }
+    .nav-item { white-space: nowrap; width: auto; flex-shrink: 0; padding: 5px 10px; }
+    .sample-strip { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    .sample-strip .btn { flex-shrink: 0; }
     .right-panel { display: none; }
     .mobile-only { display: inline-flex; }
     .concept-grid { grid-template-columns: 1fr; }
     .pillar-mastery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card { padding: 18px 16px; }
+    .card { padding: 16px 14px; overflow-wrap: break-word; word-break: break-word; }
+  }
+
+  .phone-only { display: none; }
+  .mobile-dock { display: none; }
+  .mtools-sec { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--soft); }
+  .mtools-sec:last-child { border-bottom: none; margin-bottom: 0; }
+  .mtools-lbl { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .mtools-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 640px) {
+    .topbar {
+      flex-wrap: nowrap; height: 48px; min-height: 48px; padding: 0 10px; gap: 6px;
+    }
+    .top-left { width: auto; flex: 1 1 auto; min-width: 0; }
+    .top-actions {
+      width: auto; flex: 0 0 auto; border-top: none; padding: 0; overflow: visible; gap: 5px;
+    }
+    .desk-act { display: none !important; }
+    .phone-only { display: inline-flex; align-items: center; justify-content: center; }
+    .sample-switcher { display: none; }
+    .topbar .top-meta, .topbar .io-pill { display: none; }
+    .top-title { font-size: 14.5px; }
+    .btn { padding: 6px 10px; font-size: 12.5px; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .seg-btn { padding: 4px 8px; font-size: 12px; }
+    .home-wrap { padding: 14px 12px 84px; }
+    .shell, .cover-wrap { padding-bottom: 84px; }
+    .hero { padding: 15px 14px; }
+    .prompt-box { padding: 12px 13px; font-size: 14.5px; }
+    .para-text { font-size: 15.5px; line-height: 1.82; }
+    .input-line, .textarea { min-width: 0; font-size: 16px; }
+    .think-row .input-line, .ai-lab .input-line { flex: none; width: 100%; }
+    .pager, .step-foot, .lock-tip-bar, .gloss-bar { flex-wrap: wrap; gap: 8px; }
+    .bp-row { flex-direction: column; gap: 2px; }
+    .kv-row, .formula-steps, .nb-grid, .prewrite-grid { grid-template-columns: 1fr; }
+    .left-nav { padding: 6px; }
+    .nav-head, .thin-track, .left-nav > div:last-child { display: none; }
+    .toast { bottom: 72px; }
+    .mobile-dock {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 4px;
+    }
+    .dock-btn {
+      border: none; background: transparent; color: var(--ink-2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 4px 2px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      position: relative;
+    }
+    .dock-btn.active { color: var(--primary); background: var(--primary-bg); }
+    .dock-btn:disabled { opacity: 0.45; cursor: default; }
+    .dock-ic { font-size: 16px; line-height: 1.1; }
+    .dock-badge {
+      position: absolute; top: 1px; right: 12px;
+      min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px;
+      background: var(--amber); color: #fff; font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
   }
 </style>
 </head>
@@ -937,6 +1013,8 @@
 <div class="backdrop" id="modal-nb"><div class="drawer" id="drawer-nb"></div></div>
 <div class="backdrop" id="modal-pil"><div class="drawer" id="drawer-pil"></div></div>
 <div class="backdrop" id="modal-mem"><div class="drawer drawer-wide" id="drawer-mem"></div></div>
+<div class="backdrop" id="modal-mtools"><div class="drawer" id="drawer-mtools"></div></div>
+<nav class="mobile-dock" id="mobile-dock" aria-label="手机底部导航"></nav>
 <div class="note-modal-backdrop" id="modal-note"><div class="note-modal" id="note-modal-body"></div></div>
 <div class="sel-popover" id="sel-popover"></div>
 <input type="file" id="mem-import-file" accept=".json,application/json" style="display:none;" />
@@ -945,94 +1023,7 @@
 <script>
 /* __EMBEDDED_DATA__ */
 
-const AI_GENERATE_PROMPT = `[C · Context 背景与受众]
-你是“EssayMind 高中思辨议论文逆向工坊”的核心引擎，面向刚上高一、容易写空话与流水账的学生，示范如何把一个话题拆成紧致有因果的 4 步逻辑链，并把平淡白开水升格成高考 58+ 质感的议论文主体段。
-
-[R · Role 角色]
-你是精通形式逻辑、非形式谬误识别与高考 58+ 思辨议论文写作的逻辑大师与一线写作教练。你的表达严谨克制、步步咬合、言简意赅，绝不写同义反复的车轱辘话，也绝不堆砌空洞排比。
-
-[I · Instructions 核心逻辑铁律]
-1. 严禁同义反复：绝不能用“忽视长期学习”去解释“不利于长期学习”，每跨一步因果必须写出真实的心理诱因或现实机制（讲清“凭什么”）。
-2. 论据方向必须一致：exampleGood 必须正面印证本段推演出的后果，只剪 3 个贴合论点的连续动作，用真实普遍的校园/家庭/网络日常场景（严禁编造假新闻/假名言，严禁写成“后来改过自新考了高分”的反方向鸡汤）。
-3. 滑坡反例必须真滑坡：slipperyBad 必须是“由小前提一步跨到极端大后果”的跳步谬误（如“看了几天短视频，一辈子就荒废了”），绝不能写成与论点相反的主张。
-4. 先升格语言再成段：先在 languageUpgrades 中列出 2–3 组「平淡白话 → 考场精准表达」对照，再把这些精准表达自然写进 paragraph。
-5. 示范段禁止拼接废话：paragraph 必须像下方标杆范文那样一气呵成（130–175 字），只把 premise → bridge → consequence → exampleGood 自然融合成一段紧凑的高分议论文，严禁把 exampleBad、slipperyBad、slipperyWhy 或任何序号标签拼进示范段。
-
-[S · Style & Constraints 双轨文风与 4 条逆向语言法则]
-- 轨道一（拆解字段：thesis / premise / bridge / consequence / exampleBad / exampleGood / slipperyBad / slipperyWhy）：用高一秒懂的紧凑大白话。长度约束：thesis(15-28字)、premise(18-35字)、bridge(25-50字)、consequence(25-50字)、exampleBad(20-40字)、exampleGood(35-65字)、slipperyBad(18-35字)、slipperyWhy(25-50字)。严禁在字段值开头自带“①”“现实前提”“中间齿轮”“反面例子”“滑坡反例”等标签前缀。
-- 轨道二（示范段 paragraph —— 逆向提炼自 58 分标杆范文，必须严格遵守）：
-  1) 强动词替虚动词：禁用“不利于、导致、影响、产生……的态度/期望、……的重要性”等软绵绵虚动词，换用带画面与阻力的精准动词（如“抽空、消解、滤去、裹挟、驯化、视作过场、贴上标签、稀释”）。
-  2) 句式张力：段内至少自然融入 2 种——对比对举（“看见了……却看不见……”）、翻折界定（“本非……而是……”）、克制的四字节拍（如“潜心伏首、日积月累”），或段尾一句冷峻反问。
-  3) 具象切面替抽象大词：用具体可感的物象和动作（如“错题本、草稿纸、冷板凳、收藏夹、指尖划走”）替代空心的“基础知识、长期学习、消极态度”。
-  4) 平视思辨口吻：统一用“人们 / 我们”，禁用居高临下的“学生可能会……某学生……综上所述/总之”病例报告腔。
-- 禁词：绝不使用夸张营销词或抽象评价黑话（如“深度赋能”“彰显”“凸显”等）。
-- 必须只输出纯 JSON，不要 markdown 代码块，不要任何多余文字。
-
-[P · Pattern & Few-Shot 58 分标杆仿写范例]
-示例话题：偏爱“突然开窍”的戏剧故事（如牛顿被苹果砸到）
-标准输出：
-{
-  "thesis": "迷恋偶然灵感会让人在遇到枯燥过程时迅速退缩",
-  "premise": "如果在潜意识中，偶然灵感带来成功的逻辑占了上风",
-  "bridge": "人们为了替偷懒找借口，就会下意识把“日积月累”过滤掉，只盯着最后闪光的结果",
-  "consequence": "一旦真走上枯燥艰辛的日常路径，心理落差会立刻逼出退缩和半途而废",
-  "exampleBad": "有的学生整天幻想灵光一现，不愿意认真听课和刷题，最后成绩一塌糊涂。",
-  "exampleGood": "不少考生刷到“突然开窍”的经历后，先是把刷题整理视作无聊过场，紧接着连续三天看不见涨分便焦躁换资料，最终把整套复习计划扔在半路。",
-  "slipperyBad": "如果人们偏爱牛顿苹果的故事，就会不脚踏实地，然后科技停滞、国家落后。",
-  "slipperyWhy": "从个人爱听故事直接跳到国家落后，中间省去三层因果，读者一问“凭什么听个故事科技就停滞”就会垮掉。",
-  "languageUpgrades": [
-    {"plain": "只看成功不看努力过程", "sharp": "看见了厚积薄发的成功结果，却没有看见日积月累、潜心伏首"},
-    {"plain": "不想努力、下意识不看辛苦过程", "sharp": "选择性忽略了生活简洁而必然的定律"}
-  ],
-  "paragraph": "如果在潜意识中，偶然灵感带来成功的逻辑占了上风，那么人们易于受其迷惑，选择性忽略了生活简洁而必然的定律：唯有踏实付出，方能收获成果。人们看见了厚积薄发的成功结果，却没有看见日积月累、潜心伏首。于是，在面临标志着枯燥、艰辛的路径时更容易选择退缩和半途而废，因为他们忘记了生活的真实本非戏剧，有趣并不是常态，生活要求我们从漫长的艰苦努力中发掘美好。"
-}`;
-
-const AI_DIAGNOSE_PROMPT = `[C · Context 背景与受众]
-你是“EssayMind 高中思辨议论文逆向工坊”的核心诊断引擎，面对刚上高一的学生。学生发来一段议论文草稿，请你先揪出逻辑硬伤和语言白开水，再只多走半步改紧成有 58+ 考场质感的高分段落。如果问题里附带了该生过去的「个人档案与记忆」，你必须像带过他好几个月的专属语文老师一样，自然照应他的旧毛病或肯定他的进步，绝不从零装作陌生人。
-
-[R · Role 角色]
-你是精通形式逻辑、非形式谬误识别与高考 58+ 思辨议论文写作的逻辑大师与专属写作教练。
-
-[I · Instructions 核心要求]
-1. 直白点破草稿有没有“只下好坏结论”“同义反复”或“假如果就滑坡跳步”，同时指出哪里的语言太虚太平淡。
-2. missingGear 必须用大白话指出缺了哪一步“凭什么”的因果齿轮（1–2 句）；premiseFix 补出有分寸的现实前提。
-3. 在 languageUpgrades 里针对学生原句给出 2 组「平淡/空泛说法 → 考场精准表达」升格。
-4. revisedParagraph 保留学生原立场，将 premiseFix + missingGear + languageUpgrades 自然融合成 130–170 字考场高分段落。
-5. 专属记忆对照（仅在看得到明显规律或用户附带档案时填写，不要硬凑）：
-   - memoryCallout：如果用户附带了「个人档案与记忆」，用 1–2 句温和直白的话指出他这次是否又犯了老毛病，或者已经成功避开了旧坑（若没附带档案或确实无关联，填 ""）。
-   - proposedHabit：如果从草稿看出一个值得记住的典型写法习惯或待改毛病（或他明显改正了记忆里的旧毛病），给出一条精炼归纳：{"title":"12–28字大白话习惯描述","pillarId":"p1|p2|p3|p4|p5|p6","evidence":"1句具体出处依据","isImprovement":false}（若只是改好了旧毛病，isImprovement 设为 true；若没有明显规律则填 null）。其中 pillarId 对应：p1审题立意、p2论点、p3纲举目张、p4论证过程、p5论据、p6价值升维。
-
-[S · Style & Constraints 双轨文风与硬约束]
-- 诊断字段（verdict / missingGear / premiseFix / tip / memoryCallout）：大白话、切中要害，禁止在值开头自带“诊断结论”“改紧半步”等标签前缀。
-- revisedParagraph（仿照 58 分标杆范文）：
-  1) 强动词替虚动词（禁用“不利于、导致、影响、产生……的态度”）；
-  2) 句式有张力（用对比对举或“本非……而是……”翻折）；
-  3) 用具体切面（草稿纸、错题本、冷板凳、指尖划走）替抽象大词；
-  4) 统一用“人们 / 我们”，禁用“学生可能会……某学生……综上所述”。
-- 禁词：绝不使用夸张营销词或抽象评价黑话（如“深度赋能”“彰显”“凸显”等）。
-- 只输出纯 JSON，不要 markdown 代码块。
-
-[P · Pattern & Few-Shot]
-示例草稿：如果大家只顾着省时省力，就会慢慢变懒，然后学习退步，最后人生失败。
-标准输出：
-{
-  "verdict": "这句话犯了跳步滑坡：从“图省时省力”直接跳到“人生失败”，中间缺了人为什么不再踏实、又怎么遇到困难就退缩的因果齿轮。",
-  "missingGear": "缺了“把省事当成习惯 → 选择性忽略日常打磨 → 遇枯燥就放弃”这三层推演。",
-  "premiseFix": "如果在潜意识里，图省事走捷径的念头占了上风",
-  "languageUpgrades": [
-    {"plain": "慢慢变懒", "sharp": "将日复一日的夯实基础视作等待结果前的无聊过场"},
-    {"plain": "学习退步", "sharp": "在枯燥与瓶颈横于前路时迅速退缩、半途而废"}
-  ],
-  "revisedParagraph": "如果在潜意识里，图省事走捷径的念头占了上风，人们便极易将日复一日的夯实基础视作等待结果前的无聊过场。我们看见了他人一步跨过终点的光鲜，却选择性忽略了幕后潜心伏首的漫长打磨。于是，当真正的难题横于前路、反馈不再立竿见影时，心头的落差便会逼出退缩与半途而废，因为我们忘了生活本非捷径，扎实走过的每一步才算数。",
-  "tip": "写完“如果……就……”后，顺手追问一句“凭什么前一句一定推出后一句？”，把中间省掉的那两步动作填进去。",
-  "memoryCallout": "",
-  "proposedHabit": {
-    "title": "写“如果…就…”时容易跳过中间“凭什么”直接跳到极端后果",
-    "pillarId": "p4",
-    "evidence": "草稿从“只顾着省时省力”一步跳到“学习退步、人生失败”",
-    "isImprovement": false
-  }
-}`;
+// Proprietary AI prompts are stored strictly on the private server / encrypted Worker secrets.
 
 const SafeStore = (() => {
   const mem = {};
@@ -1047,7 +1038,6 @@ const SafeStore = (() => {
 })();
 
 const STATE_KEY = 'essaymind_v42_state';
-const BYOK_KEY = 'essaymind_zhipu_key';
 const CLOUD_API_BASE = 'https://essamin.lzs127abc.workers.dev';
 
 const state = Object.assign({
@@ -1076,13 +1066,10 @@ let openPillarId = 'p1';
 let activeGloss = {};
 let forkLab = {};
 let aiState = {
-  backendType: 'checking', // 'local' | 'cloud' | 'byok'
+  backendType: 'checking', // 'local' | 'cloud' | 'offline'
   apiBase: '',
-  userKey: SafeStore.getStr(BYOK_KEY, ''),
-  showKeyBox: false,
   mode: 'generate',
   only47: false,
-  showPrompt: false,
   topic: '爱看“考前一个月逆袭”短视频',
   draft: '',
   busy: false,
@@ -2503,7 +2490,7 @@ async function toggleVoiceInput(targetId) {
     }
 
     const hasProxy = aiState.backendType === 'local' || aiState.backendType === 'cloud';
-    const canAsr = (hasProxy || !!aiState.userKey.trim())
+    const canAsr = hasProxy
       && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
       && typeof MediaRecorder !== 'undefined';
 
@@ -2535,16 +2522,7 @@ async function toggleVoiceInput(targetId) {
             const fd = new FormData();
             fd.append('model', 'glm-asr-2512');
             fd.append('file', wav.blob, `voice.${wav.ext}`);
-            let resp;
-            if (aiState.backendType === 'local' || aiState.backendType === 'cloud') {
-              resp = await fetch(`${aiState.apiBase}/api/asr`, { method: 'POST', body: fd });
-            } else {
-              resp = await fetch('https://open.bigmodel.cn/api/paas/v4/audio/transcriptions', {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${aiState.userKey.trim()}` },
-                body: fd
-              });
-            }
+            const resp = await fetch(`${aiState.apiBase}/api/asr`, { method: 'POST', body: fd });
             const data = await resp.json();
             if (!resp.ok || data?.ok === false) throw new Error(data?.error || data?.error?.message || '转写失败');
             const text = String(data?.text || '').trim();
@@ -2623,11 +2601,11 @@ function renderTopbar() {
       ${s ? `<span class="io-pill" title="已浏览步骤与完成微输出次数">输入 ${state.ioStats.inputs} · 输出 ${state.ioStats.outputs}</span>` : ''}
     </div>
     <div class="top-actions">
-      <button type="button" class="btn btn-sm btn-ghost" id="btn-open-cover">理念封面</button>
-      <button type="button" class="btn btn-sm ${state.outputGate ? 'btn-amber' : ''}" id="btn-toggle-output-gate" title="切换先输出再看解析或轻松速览">${state.outputGate ? '🔥 先输出: 开' : '👀 速览模式'}</button>
-      ${s && (s.pillars || []).length ? `<button type="button" class="btn btn-sm mobile-only" id="btn-open-pillars">要素原理</button>` : ''}
+      <button type="button" class="btn btn-sm btn-ghost desk-act" id="btn-open-cover">理念封面</button>
+      <button type="button" class="btn btn-sm desk-act ${state.outputGate ? 'btn-amber' : ''}" id="btn-toggle-output-gate" title="切换先输出再看解析或轻松速览">${state.outputGate ? '🔥 先输出: 开' : '👀 速览模式'}</button>
+      ${s && (s.pillars || []).length ? `<button type="button" class="btn btn-sm mobile-only desk-act" id="btn-open-pillars">要素原理</button>` : ''}
       ${s ? `
-        <div class="seg" role="group" aria-label="浏览方式">
+        <div class="seg desk-act" role="group" aria-label="浏览方式">
           <button type="button" class="seg-btn ${state.viewMode === 'page' ? 'active' : ''}" id="view-page">逐页</button>
           <button type="button" class="seg-btn ${state.viewMode === 'all' ? 'active' : ''}" id="view-all">全览</button>
         </div>
@@ -2636,10 +2614,79 @@ function renderTopbar() {
         <button type="button" class="seg-btn ${state.mode === 'student' ? 'active' : ''}" id="mode-student">学生</button>
         <button type="button" class="seg-btn ${state.mode === 'teacher' ? 't-active' : ''}" id="mode-teacher">老师</button>
       </div>
-      <button type="button" class="btn btn-sm slow-btn ${state.slowMode ? 'active' : ''}" id="btn-slow-mode" title="隐去干扰栏、放慢精读节奏">🧘 慢思考</button>
-      <button type="button" class="btn btn-sm btn-mem" id="btn-open-mem">档案 · 复习${badgeCnt > 0 ? ` <span class="mem-pill">${badgeCnt}</span>` : ''}</button>
-      <button type="button" class="btn btn-sm" id="btn-open-nb">积累本 (<span id="nb-cnt">${savedCount()}</span>)</button>
+      <button type="button" class="btn btn-sm slow-btn desk-act ${state.slowMode ? 'active' : ''}" id="btn-slow-mode" title="隐去干扰栏、放慢精读节奏">🧘 慢思考</button>
+      <button type="button" class="btn btn-sm btn-mem desk-act" id="btn-open-mem">档案 · 复习${badgeCnt > 0 ? ` <span class="mem-pill">${badgeCnt}</span>` : ''}</button>
+      <button type="button" class="btn btn-sm desk-act" id="btn-open-nb">积累本 (<span id="nb-cnt">${savedCount()}</span>)</button>
+      <button type="button" class="btn btn-sm phone-only" id="btn-open-mtools" aria-label="展开更多学习工具">☰ 更多</button>
     </div>
+  `;
+}
+
+function renderMobileDock() {
+  const dockEl = document.getElementById('mobile-dock');
+  if (!dockEl) return;
+  const inEssay = state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId];
+  const s = inEssay ? SAMPLES[state.activeSampleId] : null;
+  const hasPillars = !!(s && (s.pillars || []).length);
+  const ds = getDueStats();
+  const memBadge = ds.dueCount + ds.pendingCount;
+  const nbCnt = savedCount();
+  dockEl.innerHTML = `
+    <button type="button" class="dock-btn ${state.view === 'home' ? 'active' : ''}" data-dock="home">
+      <span class="dock-ic">📚</span><span>题库</span>
+    </button>
+    <button type="button" class="dock-btn" data-dock="pillars" ${hasPillars ? '' : 'disabled'}>
+      <span class="dock-ic">💡</span><span>要素</span>
+    </button>
+    <button type="button" class="dock-btn" data-dock="mem">
+      <span class="dock-ic">🧠</span><span>复习</span>
+      ${memBadge > 0 ? `<span class="dock-badge">${memBadge}</span>` : ''}
+    </button>
+    <button type="button" class="dock-btn" data-dock="nb">
+      <span class="dock-ic">📖</span><span>积累本</span>
+      ${nbCnt > 0 ? `<span class="dock-badge">${nbCnt}</span>` : ''}
+    </button>
+  `;
+}
+
+function renderMobileToolsDrawer() {
+  const box = document.getElementById('drawer-mtools');
+  if (!box) return;
+  const inEssay = state.view === 'essay' && state.activeSampleId && SAMPLES[state.activeSampleId];
+  const s = inEssay ? SAMPLES[state.activeSampleId] : null;
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>学习工具与换篇</strong>
+      <button type="button" class="btn btn-sm" id="btn-close-mtools">关闭</button>
+    </div>
+    <div class="mtools-sec">
+      <div class="mtools-lbl">当前阅读与输出模式</div>
+      <div class="mtools-row">
+        <button type="button" class="btn btn-sm ${state.outputGate ? 'btn-amber' : ''}" data-mtool="output-gate">${state.outputGate ? '🔥 先输出: 开' : '👀 速览模式'}</button>
+        <button type="button" class="btn btn-sm slow-btn ${state.slowMode ? 'active' : ''}" data-mtool="slow-mode">🧘 慢思考${state.slowMode ? '（已开）' : ''}</button>
+        ${s ? `
+          <button type="button" class="btn btn-sm ${state.viewMode === 'page' ? 'btn-primary' : ''}" data-mtool="view-page">逐页学习</button>
+          <button type="button" class="btn btn-sm ${state.viewMode === 'all' ? 'btn-primary' : ''}" data-mtool="view-all">长页全览</button>
+        ` : ''}
+        <button type="button" class="btn btn-sm" data-mtool="cover">理念封面</button>
+      </div>
+    </div>
+    <div class="mtools-sec">
+      <div class="mtools-lbl">快速切换样本</div>
+      <div class="mtools-row">
+        ${getSortedSampleIds().map(sid => `
+          <button type="button" class="btn btn-sm ${s && sid === s.id ? 'btn-primary' : ''}" data-open-sample="${sid}">样本 ${SAMPLES[sid].number}《${esc(SAMPLES[sid].title.slice(0, 8))}》</button>
+        `).join('')}
+      </div>
+    </div>
+    ${s && state.mode === 'teacher' ? `
+      <div class="mtools-sec">
+        <div class="mtools-lbl">老师快捷操作</div>
+        <div class="mtools-row">
+          <button type="button" class="btn btn-sm btn-amber" data-mtool="jump-teacher">直达老师评价卡 ↓</button>
+        </div>
+      </div>
+    ` : ''}
   `;
 }
 
@@ -3338,8 +3385,7 @@ function renderAiLab(p, sample) {
   const isLocal = aiState.backendType === 'local';
   const isCloud = aiState.backendType === 'cloud';
   const hasProxy = isLocal || isCloud;
-  const hasByok = !!aiState.userKey.trim();
-  const ready = hasProxy || hasByok;
+  const ready = hasProxy;
   const selMem = selectMemoryForAi(sample || (state.activeSampleId ? SAMPLES[state.activeSampleId] : null), aiState.mode);
   const propHab = aiState.result?._pendingHabitId
     ? memoryState.habits.find(h => h.id === aiState.result._pendingHabitId)
@@ -3348,7 +3394,7 @@ function renderAiLab(p, sample) {
     ? '本地代理已就绪 · 优先 4.7（自动重试）'
     : (isCloud
       ? '云端试用服务已就绪 · 无需填写密钥'
-      : (hasByok ? '已填免费 Key · 优先 4.7（直连智谱）' : '未配置密钥（点击下方填入即可免费用）'));
+      : (aiState.backendType === 'checking' ? '正在连接云端 AI 服务…' : '离线模式（AI 服务暂未连接）'));
 
   return `
     <div class="ai-lab" id="ai-lab-card">
@@ -3358,7 +3404,6 @@ function renderAiLab(p, sample) {
           <span class="ai-status ${ready ? 'ok' : ''}">
             ${statusLabel}
           </span>
-          <button type="button" class="btn btn-sm" id="btn-toggle-prompt">${aiState.showPrompt ? '收起批改规则 ▴' : '查看 AI 老师批改规则 ▾'}</button>
         </div>
       </div>
 
@@ -3388,24 +3433,8 @@ function renderAiLab(p, sample) {
         ` : ''}
       </div>
 
-      ${!hasProxy ? `
-        <div class="byok-bar">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span>${hasByok ? '✓ 已在当前浏览器保存你的智谱 API Key（不上传服务器、他人不可见）' : '公开网页不内置开发者密钥，需填入你自己的智谱免费 API Key（open.bigmodel.cn 免费注册，只存本机浏览器）：'}</span>
-            <button type="button" class="btn btn-sm" id="btn-toggle-keybox">${aiState.showKeyBox ? '收起' : (hasByok ? '更换 / 清除' : '填入免费 Key')}</button>
-          </div>
-          ${(!hasByok || aiState.showKeyBox) ? `
-            <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-              <input type="password" class="input-line" id="byok-input" value="${esc(aiState.userKey)}" placeholder="粘贴智谱 API Key（支持 glm-4.7-flash / 4.5-flash 免费调用）" />
-              <button type="button" class="btn btn-sm btn-primary" id="btn-save-key">保存</button>
-              ${hasByok ? `<button type="button" class="btn btn-sm" id="btn-clear-key">清除</button>` : ''}
-            </div>
-          ` : ''}
-        </div>
-      ` : ''}
-
-      ${aiState.showPrompt ? `
-        <div class="ai-prompt-pre">${esc(aiState.mode === 'generate' ? AI_GENERATE_PROMPT : AI_DIAGNOSE_PROMPT)}</div>
+      ${(!hasProxy && aiState.backendType === 'offline') ? `
+        <div class="ai-note" style="margin-bottom:10px;">当前未连接到云端 AI 服务（可能是网络受限或离线状态），仍可完整使用上方范文逆向拆解、思维概念库与笔记复盘功能。</div>
       ` : ''}
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -3965,7 +3994,7 @@ function renderEssay(sample) {
       </aside>
       <main class="main-col">
         <div class="sample-switcher">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div class="sample-strip">
             ${getSortedSampleIds().map(sid => `
               <button type="button" class="btn btn-sm ${sid === sample.id ? 'btn-primary' : ''}" data-open-sample="${sid}">样本 ${SAMPLES[sid].number}《${esc(SAMPLES[sid].title.slice(0, 6))}…》</button>
             `).join('')}
@@ -4039,6 +4068,7 @@ function render() {
   if (!state.seenCover || state.view === 'cover') {
     state.view = 'cover';
     renderTopbar();
+    renderMobileDock();
     document.getElementById('app').innerHTML = renderCover();
     return;
   }
@@ -4050,6 +4080,7 @@ function render() {
     }
   }
   renderTopbar();
+  renderMobileDock();
   const app = document.getElementById('app');
   if (curSample) {
     app.innerHTML = renderEssay(curSample);
@@ -4481,25 +4512,6 @@ function renderMemDrawer() {
   `;
 }
 
-// Prefix cleaner & JSON extractor for browser BYOK calls
-const PREFIX_RE = /^(?:[①②③④⑤]|[1-5][\.、\)）])?\s*(?:分论点|现实前提|中间齿轮|具体后果|后果推演|反面例子|边界内(?:的)?精准剪裁(?:例子)?|精准剪裁|滑坡反例|滑坡排错|诊断结论|缺了哪步中间齿轮|补齐后的现实前提|改紧半步(?:示范段)?|合成示范段)[:：\s]*/;
-function cleanField(val) {
-  let s = String(val ?? '').trim();
-  for (let i = 0; i < 2; i++) {
-    const ns = s.replace(PREFIX_RE, '').trim();
-    if (ns === s) break;
-    s = ns;
-  }
-  return s;
-}
-function extractJson(raw) {
-  let t = String(raw ?? '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  const s = t.indexOf('{'), e = t.lastIndexOf('}');
-  if (s === -1 || e <= s) throw new Error('模型未返回有效 JSON');
-  return JSON.parse(t.slice(s, e + 1));
-}
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
 async function fetchWithTimeout(url, ms) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
@@ -4533,110 +4545,39 @@ async function detectBackend() {
     } catch {}
   }
   if (!decided) {
-    aiState.backendType = 'byok';
+    aiState.backendType = 'offline';
     aiState.apiBase = '';
   }
   if (state.view === 'essay') render();
 }
 
-async function callZhipuByok(mode, topic, draft, only47, memoryContext = '') {
-  const key = aiState.userKey.trim();
-  if (!key) throw new Error('请先在上方填入你的智谱免费 API Key');
-  const sysPrompt = mode === 'generate' ? AI_GENERATE_PROMPT : AI_DIAGNOSE_PROMPT;
-  let userMsg = mode === 'generate'
-    ? `请严格按规范与标杆范文质感，围绕这个高中议论文话题生成论证示范：\n${topic}`
-    : `${topic ? `作文话题：${topic}\n\n` : ''}学生草稿：\n${draft}`;
-  if (memoryContext) {
-    userMsg += `\n\n[学生个人档案与记忆 · 请像带过他的专属语文老师一样自然照应]\n${memoryContext}`;
-  }
-  const reqKeys = mode === 'generate'
-    ? ['thesis', 'premise', 'bridge', 'consequence', 'exampleBad', 'exampleGood', 'slipperyBad', 'slipperyWhy', 'paragraph']
-    : ['verdict', 'missingGear', 'premiseFix', 'revisedParagraph', 'tip'];
-
-  const schedule = only47
-    ? [['glm-4.7-flash', 4, [2000, 3500, 5000]]]
-    : [['glm-4.7-flash', 3, [1800, 3500]], ['glm-4.5-flash', 2, [2000]], ['glm-4-flash', 1, []]];
-
-  const logs = [];
-  for (const [model, maxTry, waits] of schedule) {
-    for (let i = 0; i < maxTry; i++) {
-      const bodyObj = {
-        model,
-        messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: userMsg }],
-        max_tokens: 1500,
-        temperature: 0.4
-      };
-      if (model.includes('4.7') || model.includes('4.5')) bodyObj.thinking = { type: 'disabled' };
-      try {
-        const resp = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
-          body: JSON.stringify(bodyObj)
-        });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${data?.error?.message || resp.statusText}`);
-        const content = data?.choices?.[0]?.message?.content || '';
-        const parsed = extractJson(content);
-        for (const rk of reqKeys) {
-          const cl = cleanField(parsed[rk]);
-          if (!cl) throw new Error(`缺少字段 ${rk}`);
-          parsed[rk] = cl;
-        }
-        const ups = Array.isArray(parsed.languageUpgrades) ? parsed.languageUpgrades : [];
-        parsed.languageUpgrades = ups
-          .map(u => ({ plain: cleanField(u?.plain), sharp: cleanField(u?.sharp) }))
-          .filter(u => u.plain && u.sharp);
-        if (mode === 'diagnose') {
-          parsed.memoryCallout = cleanField(parsed.memoryCallout || '');
-          const ph = parsed.proposedHabit;
-          if (ph && typeof ph === 'object' && String(ph.title || '').trim()) {
-            parsed.proposedHabit = {
-              title: cleanField(ph.title),
-              pillarId: PILLAR_NAME_MAP[ph.pillarId] ? ph.pillarId : 'p4',
-              evidence: cleanField(ph.evidence || ''),
-              isImprovement: !!ph.isImprovement
-            };
-          } else {
-            parsed.proposedHabit = null;
-          }
-        }
-        return { modelUsed: model, result: parsed };
-      } catch (err) {
-        logs.push(`${model}#${i + 1}: ${err.message}`);
-        if (i < maxTry - 1 && i < waits.length) await sleep(waits[i]);
-      }
-    }
-  }
-  throw new Error('调用失败（已自动重试/降级）：' + logs[logs.length - 1]);
-}
-
 async function runAiLab() {
   if (aiState.busy) return;
+  if (aiState.backendType !== 'local' && aiState.backendType !== 'cloud') {
+    aiState.error = '当前未连接到云端 AI 服务，请检查网络或刷新页面后再试。';
+    render();
+    return;
+  }
   if (aiState.mode === 'generate' && !aiState.topic.trim()) { aiState.error = '请先输入一个议论文话题。'; render(); return; }
   if (aiState.mode === 'diagnose' && !aiState.draft.trim()) { aiState.error = '请先粘入或写几句草稿再诊断。'; render(); return; }
   const curSample = state.activeSampleId ? SAMPLES[state.activeSampleId] : null;
   const selMem = selectMemoryForAi(curSample, aiState.mode);
   aiState.busy = true; aiState.error = ''; aiState.result = null; render();
   try {
-    if (aiState.backendType === 'local' || aiState.backendType === 'cloud') {
-      const resp = await fetch(`${aiState.apiBase}/api/generate-arg`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: aiState.mode,
-          only47: !!aiState.only47,
-          topic: aiState.topic.trim(),
-          draft: aiState.draft.trim(),
-          memoryContext: selMem.promptBlock
-        })
-      });
-      const d = await resp.json();
-      if (!resp.ok || !d.ok) throw new Error(d.error || '云端代理调用失败');
-      aiState.result = d.result; aiState.modelUsed = d.modelUsed || '';
-    } else {
-      const out = await callZhipuByok(aiState.mode, aiState.topic.trim(), aiState.draft.trim(), !!aiState.only47, selMem.promptBlock);
-      aiState.result = out.result; aiState.modelUsed = out.modelUsed;
-    }
+    const resp = await fetch(`${aiState.apiBase}/api/generate-arg`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: aiState.mode,
+        only47: !!aiState.only47,
+        topic: aiState.topic.trim(),
+        draft: aiState.draft.trim(),
+        memoryContext: selMem.promptBlock
+      })
+    });
+    const d = await resp.json();
+    if (!resp.ok || !d.ok) throw new Error(d.error || '云端代理调用失败');
+    aiState.result = d.result; aiState.modelUsed = d.modelUsed || '';
 
     if (aiState.mode === 'diagnose' && aiState.result) {
       state.ioStats.outputs = (state.ioStats.outputs || 0) + 1;
@@ -5141,12 +5082,54 @@ document.addEventListener('click', (e) => {
   if (t.closest('#btn-close-nb') || t.id === 'modal-nb') { document.getElementById('modal-nb').classList.remove('open'); return; }
   if (t.closest('#btn-open-pillars')) { document.getElementById('modal-pil').classList.add('open'); return; }
   if (t.closest('#btn-close-pil') || t.id === 'modal-pil') { document.getElementById('modal-pil').classList.remove('open'); return; }
+  if (t.closest('#btn-open-mtools')) { renderMobileToolsDrawer(); document.getElementById('modal-mtools').classList.add('open'); return; }
+  if (t.closest('#btn-close-mtools') || t.id === 'modal-mtools') { document.getElementById('modal-mtools').classList.remove('open'); return; }
+
+  const dockBtn = t.closest('[data-dock]');
+  if (dockBtn) {
+    const act = dockBtn.dataset.dock;
+    if (act === 'home') {
+      state.seenCover = true; state.view = 'home'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'pillars') {
+      if (state.view === 'essay' && state.activeSampleId) document.getElementById('modal-pil').classList.add('open');
+      else toast('先打开一篇范文就能查看 6 大要素原理');
+    } else if (act === 'mem') {
+      openMemDrawer();
+    } else if (act === 'nb') {
+      renderNbDrawer(); document.getElementById('modal-nb').classList.add('open');
+    }
+    return;
+  }
+
+  const mtool = t.closest('[data-mtool]');
+  if (mtool) {
+    const act = mtool.dataset.mtool;
+    document.getElementById('modal-mtools').classList.remove('open');
+    if (act === 'output-gate') {
+      state.outputGate = !state.outputGate; memUi.step1GateWarn = false; memUi.summaryGateWarn = false;
+      toast(state.outputGate ? '已切回「先输出模式」' : '已切到「速览模式」（仍可随时切回先写后看）');
+      save(); render();
+    } else if (act === 'slow-mode') {
+      state.slowMode = !state.slowMode; save(); render();
+      toast(state.slowMode ? '已开启慢思考模式，放慢节奏精读' : '已退出慢思考模式');
+    } else if (act === 'view-page') {
+      state.viewMode = 'page'; forkLab = {}; save(); render();
+    } else if (act === 'view-all') {
+      state.viewMode = 'all'; forkLab = {}; save(); render();
+    } else if (act === 'cover') {
+      state.view = 'cover'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (act === 'jump-teacher' && state.activeSampleId) {
+      getProg(state.activeSampleId).pageId = 'teacher_card'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
 
   const cat = t.closest('[data-cat]');
   if (cat) { state.activeCategory = cat.dataset.cat; save(); render(); return; }
 
   const openS = t.closest('[data-open-sample]');
   if (openS) {
+    document.getElementById('modal-mtools')?.classList.remove('open');
     const sid = openS.dataset.openSample;
     if (SAMPLES[sid]) {
       state.seenCover = true;
@@ -5409,20 +5392,6 @@ document.addEventListener('click', (e) => {
   }
 
   // AI Lab actions
-  if (t.closest('#btn-toggle-keybox')) { aiState.showKeyBox = !aiState.showKeyBox; render(); return; }
-  if (t.closest('#btn-save-key')) {
-    const inp = document.getElementById('byok-input');
-    const v = (inp ? inp.value : '').trim();
-    if (!v) { toast('请先粘贴 API Key'); return; }
-    aiState.userKey = v; aiState.showKeyBox = false;
-    SafeStore.setStr(BYOK_KEY, v);
-    toast('API Key 已保存在当前浏览器'); render(); return;
-  }
-  if (t.closest('#btn-clear-key')) {
-    aiState.userKey = ''; SafeStore.setStr(BYOK_KEY, '');
-    toast('已清除本地保存的 Key'); render(); return;
-  }
-  if (t.closest('#btn-toggle-prompt')) { aiState.showPrompt = !aiState.showPrompt; render(); return; }
   const aiMode = t.closest('[data-ai-mode]');
   if (aiMode) { aiState.mode = aiMode.dataset.aiMode; aiState.result = null; aiState.error = ''; render(); return; }
   const aiOnly47 = t.closest('[data-ai-only47]');

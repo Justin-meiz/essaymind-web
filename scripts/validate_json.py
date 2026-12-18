@@ -12,6 +12,9 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLES_DIR = os.path.join(ROOT, "data", "samples")
 TEMPLATE_PATH = os.path.join(ROOT, "src", "template.html")
+INDEX_PATH = os.path.join(ROOT, "index.html")
+LOCAL_SERVER_PATH = os.path.join(ROOT, "scripts", "local_server.py")
+WORKER_PATH = os.path.join(ROOT, "worker", "src", "worker.js")
 MD_DIR = os.environ.get("ESSAYMIND_MD_DIR", "")
 
 MD_MAP = {
@@ -443,6 +446,45 @@ def validate_template():
             issues.append(f"TEMPLATE_DECOR_WORD '{dm.group(0)}' at line {lineno}: {line.strip()[:80]}")
     return issues
 
+MOAT_LEAK_TOKENS = [
+    "AI_GENERATE_PROMPT",
+    "AI_DIAGNOSE_PROMPT",
+    "GENERATE_SYSTEM",
+    "DIAGNOSE_SYSTEM",
+    "btn-toggle-prompt",
+    "查看 AI 老师批改规则",
+    "逆向提炼自 58 分标杆范文",
+    "双轨文风与 4 条逆向语言法则",
+    "[I · Instructions 核心逻辑铁律]",
+    "[P · Pattern & Few-Shot 58 分标杆仿写范例]",
+    "严禁同义反复：绝不能用",
+    "只剪 3 个贴合论点的连续动作",
+    "/api/prompts",
+    "callZhipuByok",
+    "byok-input",
+    "BYOK_KEY",
+]
+
+
+def validate_moat_clean():
+    issues = []
+    targets = [
+        ("src/template.html", TEMPLATE_PATH),
+        ("index.html", INDEX_PATH),
+        ("scripts/local_server.py", LOCAL_SERVER_PATH),
+        ("worker/src/worker.js", WORKER_PATH),
+    ]
+    for label, path in targets:
+        if not os.path.exists(path):
+            issues.append(f"MOAT_TARGET_MISSING: {label}")
+            continue
+        content = open(path, encoding="utf-8").read()
+        for tok in MOAT_LEAK_TOKENS:
+            if tok in content:
+                issues.append(f"MOAT_LEAK '{tok}' in {label}")
+    return issues
+
+
 def main():
     files = sorted(f for f in os.listdir(SAMPLES_DIR) if f.endswith(".json"))
     all_ok = True
@@ -464,6 +506,15 @@ def main():
             print("   -", iss)
     else:
         print("[PASS] src/template.html (decor_clean=100%, meta_clean=100%)")
+
+    moat_issues = validate_moat_clean()
+    if moat_issues:
+        all_ok = False
+        print(f"[FAIL] moat_guard: {len(moat_issues)} issues")
+        for iss in moat_issues:
+            print("   -", iss)
+    else:
+        print("[PASS] moat_guard (public frontend & repo server 100% prompt-free)")
     sys.exit(0 if all_ok else 1)
 
 if __name__ == "__main__":
