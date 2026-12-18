@@ -15,23 +15,36 @@ from email.policy import default as email_default
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VAULT_PATH = os.environ.get("ESSAYMIND_SECRETS_FILE") or os.path.join(
+    os.path.expanduser("~"), ".config", "essaymind", "secrets.env"
+)
 ENV_PATH = os.path.join(BASE_DIR, ".env.local")
 
 
-def load_env(path):
-    cfg = {
-        "LLM_BASE_URL": os.environ.get("LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4"),
-        "LLM_API_KEY": os.environ.get("LLM_API_KEY", ""),
-        "LLM_MODELS": os.environ.get("LLM_MODELS", "glm-4.7-flash,glm-4.5-flash,glm-4-flash"),
-    }
-    if os.path.exists(path):
+def _read_env_file(path, cfg):
+    if path and os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
                 k, v = line.split("=", 1)
-                cfg[k.strip()] = v.strip()
+                cfg[k.strip()] = v.strip().strip('"').strip("'")
+
+
+def load_env(path):
+    cfg = {
+        "LLM_BASE_URL": "https://open.bigmodel.cn/api/paas/v4",
+        "LLM_API_KEY": "",
+        "LLM_MODELS": "glm-4.7-flash,glm-4.5-flash,glm-4-flash",
+    }
+    vault_path = os.environ.get("ESSAYMIND_SECRETS_FILE") or VAULT_PATH
+    _read_env_file(vault_path, cfg)
+    _read_env_file(path, cfg)
+    for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODELS"):
+        env_val = os.environ.get(k, "").strip()
+        if env_val:
+            cfg[k] = env_val
     return cfg
 
 

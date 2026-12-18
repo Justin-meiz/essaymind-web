@@ -1048,6 +1048,7 @@ const SafeStore = (() => {
 
 const STATE_KEY = 'essaymind_v42_state';
 const BYOK_KEY = 'essaymind_zhipu_key';
+const CLOUD_API_BASE = 'https://essamin.lzs127abc.workers.dev';
 
 const state = Object.assign({
   view: 'home',          // 'cover' | 'home' | 'essay'
@@ -1075,7 +1076,8 @@ let openPillarId = 'p1';
 let activeGloss = {};
 let forkLab = {};
 let aiState = {
-  backendType: 'checking', // 'local' | 'byok'
+  backendType: 'checking', // 'local' | 'cloud' | 'byok'
+  apiBase: '',
   userKey: SafeStore.getStr(BYOK_KEY, ''),
   showKeyBox: false,
   mode: 'generate',
@@ -2500,7 +2502,8 @@ async function toggleVoiceInput(targetId) {
       voiceState.phase = 'idle';
     }
 
-    const canAsr = (aiState.backendType === 'local' || !!aiState.userKey.trim())
+    const hasProxy = aiState.backendType === 'local' || aiState.backendType === 'cloud';
+    const canAsr = (hasProxy || !!aiState.userKey.trim())
       && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
       && typeof MediaRecorder !== 'undefined';
 
@@ -2533,8 +2536,8 @@ async function toggleVoiceInput(targetId) {
             fd.append('model', 'glm-asr-2512');
             fd.append('file', wav.blob, `voice.${wav.ext}`);
             let resp;
-            if (aiState.backendType === 'local') {
-              resp = await fetch('/api/asr', { method: 'POST', body: fd });
+            if (aiState.backendType === 'local' || aiState.backendType === 'cloud') {
+              resp = await fetch(`${aiState.apiBase}/api/asr`, { method: 'POST', body: fd });
             } else {
               resp = await fetch('https://open.bigmodel.cn/api/paas/v4/audio/transcriptions', {
                 method: 'POST',
@@ -3333,12 +3336,19 @@ function renderSummary(sample, p, forceAll) {
 
 function renderAiLab(p, sample) {
   const isLocal = aiState.backendType === 'local';
+  const isCloud = aiState.backendType === 'cloud';
+  const hasProxy = isLocal || isCloud;
   const hasByok = !!aiState.userKey.trim();
-  const ready = isLocal || hasByok;
+  const ready = hasProxy || hasByok;
   const selMem = selectMemoryForAi(sample || (state.activeSampleId ? SAMPLES[state.activeSampleId] : null), aiState.mode);
   const propHab = aiState.result?._pendingHabitId
     ? memoryState.habits.find(h => h.id === aiState.result._pendingHabitId)
     : null;
+  const statusLabel = isLocal
+    ? '本地代理已就绪 · 优先 4.7（自动重试）'
+    : (isCloud
+      ? '云端试用服务已就绪 · 无需填写密钥'
+      : (hasByok ? '已填免费 Key · 优先 4.7（直连智谱）' : '未配置密钥（点击下方填入即可免费用）'));
 
   return `
     <div class="ai-lab" id="ai-lab-card">
@@ -3346,7 +3356,7 @@ function renderAiLab(p, sample) {
         <strong style="font-size:14px;color:var(--primary);">AI 论证复刻与空话诊断（智谱免费模型）</strong>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span class="ai-status ${ready ? 'ok' : ''}">
-            ${isLocal ? '本地代理已就绪 · 优先 4.7（自动重试）' : (hasByok ? '已填免费 Key · 优先 4.7（直连智谱）' : '未配置密钥（点击下方填入即可免费用）')}
+            ${statusLabel}
           </span>
           <button type="button" class="btn btn-sm" id="btn-toggle-prompt">${aiState.showPrompt ? '收起批改规则 ▴' : '查看 AI 老师批改规则 ▾'}</button>
         </div>
@@ -3378,7 +3388,7 @@ function renderAiLab(p, sample) {
         ` : ''}
       </div>
 
-      ${!isLocal ? `
+      ${!hasProxy ? `
         <div class="byok-bar">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <span>${hasByok ? '✓ 已在当前浏览器保存你的智谱 API Key（不上传服务器、他人不可见）' : '公开网页不内置开发者密钥，需填入你自己的智谱免费 API Key（open.bigmodel.cn 免费注册，只存本机浏览器）：'}</span>
@@ -4490,13 +4500,41 @@ function extractJson(raw) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function detectBackend() {
+async function fetchWithTimeout(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
   try {
-    const r = await fetch('/api/health');
+    return await fetch(url, { signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function detectBackend() {
+  let decided = false;
+  try {
+    const r = await fetchWithTimeout('/api/health', 2000);
     const d = await r.json();
-    aiState.backendType = (r.ok && d && d.ok && d.hasKey) ? 'local' : 'byok';
-  } catch {
+    if (r.ok && d && d.ok && d.hasKey) {
+      aiState.backendType = 'local';
+      aiState.apiBase = '';
+      decided = true;
+    }
+  } catch {}
+  if (!decided) {
+    try {
+      const r = await fetchWithTimeout(`${CLOUD_API_BASE}/api/health`, 4500);
+      const d = await r.json();
+      if (r.ok && d && d.ok && d.hasKey) {
+        aiState.backendType = 'cloud';
+        aiState.apiBase = CLOUD_API_BASE;
+        decided = true;
+      }
+    } catch {}
+  }
+  if (!decided) {
     aiState.backendType = 'byok';
+    aiState.apiBase = '';
   }
   if (state.view === 'essay') render();
 }
@@ -4580,8 +4618,8 @@ async function runAiLab() {
   const selMem = selectMemoryForAi(curSample, aiState.mode);
   aiState.busy = true; aiState.error = ''; aiState.result = null; render();
   try {
-    if (aiState.backendType === 'local') {
-      const resp = await fetch('/api/generate-arg', {
+    if (aiState.backendType === 'local' || aiState.backendType === 'cloud') {
+      const resp = await fetch(`${aiState.apiBase}/api/generate-arg`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -4593,7 +4631,7 @@ async function runAiLab() {
         })
       });
       const d = await resp.json();
-      if (!resp.ok || !d.ok) throw new Error(d.error || '本地代理调用失败');
+      if (!resp.ok || !d.ok) throw new Error(d.error || '云端代理调用失败');
       aiState.result = d.result; aiState.modelUsed = d.modelUsed || '';
     } else {
       const out = await callZhipuByok(aiState.mode, aiState.topic.trim(), aiState.draft.trim(), !!aiState.only47, selMem.promptBlock);

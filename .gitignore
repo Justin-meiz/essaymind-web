@@ -2,3 +2,7 @@
 .env.local
 __pycache__/
 *.pyc
+.pytest_cache/
+engine/runs/
+data/heldout_md/
+
