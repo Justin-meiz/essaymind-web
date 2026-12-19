@@ -28,7 +28,7 @@ PATCHABLE_MODULES: frozenset[str] = frozenset(
     {"step1_blueprint", "step2_dissection", "notebook", "summary_practice", "step6_transfer"}
 )
 # Every module name that may exist under /modules (patchable or not).
-KNOWN_MODULES: frozenset[str] = PATCHABLE_MODULES | {"step1_locks"}
+KNOWN_MODULES: frozenset[str] = PATCHABLE_MODULES | {"step1_locks", "step1_truth", "stage0_prompt"}
 
 ALLOWED_OPS: frozenset[str] = frozenset({"replace", "add"})
 

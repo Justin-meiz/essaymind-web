@@ -11,7 +11,13 @@ from typing import Any, Awaitable, Callable
 from pydantic import BaseModel
 
 from engine.config import EngineConfig, estimate_cost_cny
-from engine.consistency import assert_lock_integrity, freeze_stage1a, run_four_point_consistency_audit
+from engine.consistency import (
+    assert_lock_integrity,
+    assert_truth_integrity,
+    freeze_stage1a,
+    freeze_stage1_truth,
+    run_four_point_consistency_audit,
+)
 from engine.llm_client import LLMClientProtocol
 from engine.patch_guard import apply_json_patch, validate_patch_list
 from engine.preprocess import (
@@ -33,6 +39,7 @@ from engine.schemas import (
     PipelineRunReport,
     SentenceMap,
     Stage1aLocksOutput,
+    Stage1UnifiedTruthOutput,
     SummaryPracticeFlawOutput,
     TransferDiagnosticOutput,
 )
@@ -61,6 +68,15 @@ def _format_sent_map(sent_map: SentenceMap) -> str:
 
 
 _MODULE_RULES: dict[str, str] = {
+    "stage1_truth": (
+        "【stage1_truth 强推理单核审题总控硬规则】\n"
+        "- atomicDeconstruction：从题干字面逆推 5 层折叠信息；surface_locks（2-6项）每项 surface_span 必须是原始题干精确连续子串且覆盖 >=2 种不同 lock_role；\n"
+        "- implicit_context_premise 与 unpacked_premise 必须揭示题干未明写的现实处境/限制，严禁复述原题字面（EchoRatio <= 0.35），严禁使用“蕴含深刻哲理/引发深入思考/具有重要时代意义/辩证统一/缺一不可/相辅相成/共同进步”；\n"
+        "- rejected_naive_reading 与 language_boundary_not_this 每条必须显式包含否定或错解词（如 不是/不等于/并非/误以为/忽略）；\n"
+        "- promptLocks（2-3项）每项 phrase 必须是原始题干精确连续子串且彼此绝不重叠；hiddenPreconditions[].surfacePhrase 也必须是原始题干精确连续子串；\n"
+        "- conceptAnalysis.keyTerms（>=2项）每项 term 必须是原始题干精确连续子串；angles（>=3项）必须且只能有 1 项 isAuthorLevel: true；\n"
+        "- deepDims（>=3项）每项 options 至少 2 项且恰好 1 项 isDeep: true；selectedConceptIds 必须从系统前缀 CONCEPT BANK 中严格选 2 个真实 id；paragraphRoles 严格输出 3 个推进阶段角色说明。"
+    ),
     "stage1a": (
         "【stage1a 专属硬规则】\n"
         "- promptLocks（2-3项）：每项 phrase 必须是原始题干中的精确连续子串，且彼此绝对不重叠，尽量覆盖 2-3 个不同 group（time / actor / result）。\n"
@@ -124,17 +140,17 @@ def _build_worker_prompt(
         "请先在 <reasoning>...</reasoning> 内用不超过 180 字简短推演，随后输出唯一一个 ```json ... ``` 代码块，顶层字段严格匹配下方 JSON Schema（禁止包裹多余外层键、禁止添加未声明字段）。\n"
         "纯净红线：严禁出现空泛吹捧词（深刻有力/切中本质/发人深省/高屋建瓴/一针见血/逻辑严密/论证充分/升华主题/入木三分/妙笔生花/画龙点睛/直击灵魂/字字珠玑/行云流水/滴水不漏）、"
         "浮夸词（碾压/秒杀/彻底/一键/坐实/真金白银/微米级/100%/完美/血肉/瞬间）、装饰与后台词（刀/骨头/岔路/闯关/排雷/X光/猜棋/聚光灯/随手译/去滤镜/埋引线/浅层归因/双向合谋/AI味/当贴纸/硬贴标签/防自欺/概念显微镜/生活痛感/底层机制/大白话讲透/硬甩名词），"
-        "严禁编造带引号名人名言或无出处调查百分比统计数据！",
+        "严禁编造带引号名人名言或无出处调查百分比统计数据！绝对禁止使用“瞬间”二字（可改用“顷刻/刹那/几秒内”）。",
         f"原始题干：\n{ctx['raw_prompt']}",
         f"目标 JSON Schema：\n{schema_json}",
     ]
     if module_id in _MODULE_RULES:
         parts.append(_MODULE_RULES[module_id])
-    if module_id == "stage1a" and ctx.get("stage1a_vault_hint"):
+    if module_id in ("stage1a", "stage1_truth") and ctx.get("stage1a_vault_hint"):
         parts.append(str(ctx["stage1a_vault_hint"]))
-    if module_id == "stage1b_blueprint":
+    if module_id in ("stage1b_blueprint", "stage1_truth"):
         parts.append(f"固定 categoryId：{ctx['category_id']}")
-    if "sent_map" in ctx and module_id in ("stage1b_blueprint", "w2_dissection_full", "w2_dissection_bare"):
+    if "sent_map" in ctx and module_id in ("stage1_truth", "stage1b_blueprint", "w2_dissection_full", "w2_dissection_bare"):
         parts.append(_format_sent_map(ctx["sent_map"]))
     if "stage1a" in ctx:
         parts.append("Stage 1a 已锁定的前台三色词条（严禁替换删改）：\n" + json.dumps(ctx["stage1a"]["promptLocks"], ensure_ascii=False))
@@ -347,6 +363,54 @@ def assemble_v5_pack(
     return pack
 
 
+async def _run_fast_pool_warmup_ping(
+    *,
+    run_id: str,
+    sample_id: str,
+    fast_prefix: str,
+    fast_sha: str,
+    config: EngineConfig,
+    client: LLMClientProtocol,
+    traces: list[ModuleTrace],
+) -> float:
+    """Non-fatal background 1-token ping to warm heterogeneous fast_model KV cache during Stage 1."""
+    try:
+        res = await client.generate(
+            module_id="fast_pool_warmup_ping",
+            system_prefix=fast_prefix,
+            user_prompt="ping",
+            model=config.fast_model,
+            max_tokens=1,
+            temperature=0.0,
+            disable_thinking=True,
+            context_hint={"run_id": run_id, "sample_id": sample_id},
+        )
+        cost = estimate_cost_cny(res.model, res.prompt_tokens, res.cached_tokens, res.completion_tokens)
+        traces.append(
+            ModuleTrace(
+                run_id=run_id,
+                sample_id=sample_id,
+                stage="Stage 0 Warmup",
+                module_id="fast_pool_warmup_ping",
+                attempt=1,
+                status="ready",
+                model=res.model,
+                prefix_sha256=res.prefix_sha256,
+                finish_reason=res.finish_reason,
+                prompt_tokens=res.prompt_tokens,
+                cached_tokens=res.cached_tokens,
+                completion_tokens=res.completion_tokens,
+                reasoning_tokens=res.reasoning_tokens,
+                latency_ms=res.latency_ms,
+                estimated_cost_cny=cost,
+                violations=[],
+            )
+        )
+        return res.latency_ms
+    except Exception:
+        return 0.0
+
+
 async def orchestrate_essaymind_dag(
     *,
     run_id: str,
@@ -368,16 +432,28 @@ async def orchestrate_essaymind_dag(
     category_id = essay_input.get("category_id") or classify_essay_type_heuristic(raw_prompt)[0]
     fast_prefix, fast_sha = build_immutable_static_prefix(category_id, config.repo_root)
     same_model_pool = config.strong_model.strip().lower() == config.fast_model.strip().lower()
-    if same_model_pool:
+    if same_model_pool or not config.slim_strong_prefix:
         strong_prefix, strong_sha = fast_prefix, fast_sha
     else:
         strong_prefix, strong_sha = build_slim_strong_prefix(config.repo_root)
     prefix_sha = fast_sha
     mode = "full_reverse_verified" if sent_map.has_essay else "bare_prompt_coach"
 
-    # Stage 1a: fast non-thinking unlock (warms fast_model's own KV cache pool for Wave 2)
+    await _emit(
+        event_callback,
+        {
+            "op": "replace",
+            "path": "/modules/stage0_prompt",
+            "value": {
+                "prompt_sentences": [s.model_dump() for s in sent_map.prompt_sentences],
+                "categoryId": category_id,
+                "mode": mode,
+            },
+        },
+    )
+
     vault = load_private_prompts()
-    extra_s1a = vault.prompts.get("dag_stage1a", "").strip()
+    extra_s1a = vault.prompts.get("dag_stage1_truth", vault.prompts.get("dag_stage1a", "")).strip()
     ctx: dict[str, Any] = {
         "sample_id": sample_id,
         "title": essay_input.get("title", "高分思辨范文拆解"),
@@ -388,50 +464,129 @@ async def orchestrate_essaymind_dag(
         "stage1a_vault_hint": extra_s1a,
     }
 
-    s1a_status, stage1a = await run_worker_with_localized_retry(
-        run_id=run_id,
-        sample_id=sample_id,
-        stage="Stage 1a",
-        module_id="stage1a",
-        schema_cls=Stage1aLocksOutput,
-        static_prefix=fast_prefix,
-        prefix_sha256=fast_sha,
-        model=config.fast_model,
-        max_tokens=config.max_tokens_fast,
-        disable_thinking=True,
-        client=client,
-        redline_gate=redline_gate,
-        ctx=ctx,
-        max_retries=config.max_retries,
-        traces=traces,
-    )
-    if s1a_status != "ready":
-        return None, _build_report(run_id, sample_id, mode, category_id, prefix_sha, False, traces, t_start)
-    stage1a, stage1a_sha = freeze_stage1a(stage1a)
-    ctx["stage1a"] = stage1a
-    await _emit(event_callback, {"op": "replace", "path": "/modules/step1_locks", "value": stage1a})
+    warmup_task: asyncio.Task[float] | None = None
+    warmup_ping_ms = 0.0
+    stage1_truth_sha = ""
+    stage1_truth: dict[str, Any] | None = None
 
-    # Stage 1b: strong reasoning GlobalBlueprint (warms strong_model's own slim KV cache pool for Stage 3)
-    s1b_status, blueprint = await run_worker_with_localized_retry(
-        run_id=run_id,
-        sample_id=sample_id,
-        stage="Stage 1b",
-        module_id="stage1b_blueprint",
-        schema_cls=GlobalBlueprintOutput,
-        static_prefix=strong_prefix,
-        prefix_sha256=strong_sha,
-        model=config.strong_model,
-        max_tokens=config.max_tokens_strong,
-        disable_thinking=False,
-        client=client,
-        redline_gate=redline_gate,
-        ctx=ctx,
-        max_retries=config.max_retries,
-        traces=traces,
-    )
-    if s1b_status != "ready":
-        return None, _build_report(run_id, sample_id, mode, category_id, prefix_sha, False, traces, t_start)
-    assert_lock_integrity(stage1a, stage1a_sha, "after_stage1b")
+    if config.unified_stage1:
+        if (not same_model_pool) and config.fast_pool_warmup:
+            warmup_task = asyncio.create_task(
+                _run_fast_pool_warmup_ping(
+                    run_id=run_id,
+                    sample_id=sample_id,
+                    fast_prefix=fast_prefix,
+                    fast_sha=fast_sha,
+                    config=config,
+                    client=client,
+                    traces=traces,
+                )
+            )
+
+        s1_status, stage1_truth_raw = await run_worker_with_localized_retry(
+            run_id=run_id,
+            sample_id=sample_id,
+            stage="Stage 1",
+            module_id="stage1_truth",
+            schema_cls=Stage1UnifiedTruthOutput,
+            static_prefix=strong_prefix,
+            prefix_sha256=strong_sha,
+            model=config.strong_model,
+            max_tokens=config.max_tokens_strong,
+            disable_thinking=False,
+            client=client,
+            redline_gate=redline_gate,
+            ctx=ctx,
+            max_retries=config.max_retries,
+            traces=traces,
+        )
+        if warmup_task is not None and s1_status != "ready":
+            warmup_ping_ms = await warmup_task
+        if s1_status != "ready":
+            return None, _build_report(
+                run_id, sample_id, mode, category_id, prefix_sha, False, traces, t_start,
+                warmup_ping_ms=warmup_ping_ms,
+            )
+
+        stage1_truth, stage1_truth_sha = freeze_stage1_truth(stage1_truth_raw)
+        await _emit(event_callback, {"op": "replace", "path": "/modules/step1_truth", "value": stage1_truth})
+
+        stage1a = {
+            "promptLocks": stage1_truth["promptLocks"],
+            "hiddenPreconditions": stage1_truth["hiddenPreconditions"],
+            "thinkQuestions": stage1_truth["thinkQuestions"],
+            "switches": stage1_truth["switches"],
+            "deepDimFirst": stage1_truth["deepDims"][0],
+        }
+        stage1a, stage1a_sha = freeze_stage1a(stage1a)
+        blueprint = {
+            "categoryId": stage1_truth["categoryId"],
+            "title": stage1_truth["title"],
+            "exam": stage1_truth["exam"],
+            "badge": stage1_truth["badge"],
+            "isTeacherDemo": stage1_truth["isTeacherDemo"],
+            "sourceDomain": stage1_truth["sourceDomain"],
+            "lockedLockRefinements": [
+                {"phrase": lk["phrase"], "refinement_note": lk["unlock"]}
+                for lk in stage1_truth["promptLocks"]
+            ],
+            "realQuestion": stage1_truth["realQuestion"],
+            "conceptAnalysis": stage1_truth["conceptAnalysis"],
+            "extraDeepDims": stage1_truth["deepDims"][1:],
+            "selectedConceptIds": stage1_truth["selectedConceptIds"],
+            "paragraphRoles": stage1_truth["paragraphRoles"],
+            "transferSkeleton": stage1_truth["transferSkeleton"],
+        }
+        ctx["stage1_truth"] = stage1_truth
+        ctx["stage1a"] = stage1a
+        await _emit(event_callback, {"op": "replace", "path": "/modules/step1_locks", "value": stage1a})
+        if warmup_task is not None:
+            warmup_ping_ms = await warmup_task
+    else:
+        s1a_status, stage1a = await run_worker_with_localized_retry(
+            run_id=run_id,
+            sample_id=sample_id,
+            stage="Stage 1a",
+            module_id="stage1a",
+            schema_cls=Stage1aLocksOutput,
+            static_prefix=fast_prefix,
+            prefix_sha256=fast_sha,
+            model=config.fast_model,
+            max_tokens=config.max_tokens_fast,
+            disable_thinking=True,
+            client=client,
+            redline_gate=redline_gate,
+            ctx=ctx,
+            max_retries=config.max_retries,
+            traces=traces,
+        )
+        if s1a_status != "ready":
+            return None, _build_report(run_id, sample_id, mode, category_id, prefix_sha, False, traces, t_start)
+        stage1a, stage1a_sha = freeze_stage1a(stage1a)
+        ctx["stage1a"] = stage1a
+        await _emit(event_callback, {"op": "replace", "path": "/modules/step1_locks", "value": stage1a})
+
+        # Stage 1b: strong reasoning GlobalBlueprint (warms strong_model's own slim KV cache pool for Stage 3)
+        s1b_status, blueprint = await run_worker_with_localized_retry(
+            run_id=run_id,
+            sample_id=sample_id,
+            stage="Stage 1b",
+            module_id="stage1b_blueprint",
+            schema_cls=GlobalBlueprintOutput,
+            static_prefix=strong_prefix,
+            prefix_sha256=strong_sha,
+            model=config.strong_model,
+            max_tokens=config.max_tokens_strong,
+            disable_thinking=False,
+            client=client,
+            redline_gate=redline_gate,
+            ctx=ctx,
+            max_retries=config.max_retries,
+            traces=traces,
+        )
+        if s1b_status != "ready":
+            return None, _build_report(run_id, sample_id, mode, category_id, prefix_sha, False, traces, t_start)
+        assert_lock_integrity(stage1a, stage1a_sha, "after_stage1b")
     ctx["blueprint"] = blueprint
     ctx["source_domain"] = blueprint["sourceDomain"]
     ctx["concept_terms"] = [
@@ -573,6 +728,8 @@ async def orchestrate_essaymind_dag(
 
     patched_mods = module_state["modules"]
     assert_lock_integrity(patched_mods["step1_locks"], stage1a_sha, "after_stage3_patch")
+    if stage1_truth is not None and stage1_truth_sha:
+        assert_truth_integrity(stage1_truth, stage1_truth_sha, "after_stage3_patch")
     post_audit_issues = run_four_point_consistency_audit(
         patched_mods,
         raw_prompt=raw_prompt,
@@ -582,6 +739,7 @@ async def orchestrate_essaymind_dag(
     if post_audit_issues:
         return None, _build_report(
             run_id, sample_id, mode, category_id, prefix_sha, False, traces, t_start,
+            stage1_truth_sha256=stage1_truth_sha, warmup_ping_ms=warmup_ping_ms,
             audit_verdict="FAILED", audit_patch_count=len(patches), consistency_violations=post_audit_issues,
         )
 
@@ -596,9 +754,12 @@ async def orchestrate_essaymind_dag(
         transfer=patched_mods["step6_transfer"],
         audit=audit,
     )
+    if stage1_truth is not None and "atomicDeconstruction" in stage1_truth:
+        assembled["step1"]["atomicDeconstruction"] = stage1_truth["atomicDeconstruction"]
     verdict = "PATCHED" if patches else audit.get("verdict", "PASS")
     return assembled, _build_report(
         run_id, sample_id, mode, category_id, prefix_sha, True, traces, t_start,
+        stage1_truth_sha256=stage1_truth_sha, warmup_ping_ms=warmup_ping_ms,
         audit_verdict=verdict, audit_patch_count=len(patches), consistency_violations=[],
     )
 
@@ -613,6 +774,8 @@ def _build_report(
     traces: list[ModuleTrace],
     t_start: float,
     *,
+    stage1_truth_sha256: str = "",
+    warmup_ping_ms: float = 0.0,
     audit_verdict: str = "PASS",
     audit_patch_count: int = 0,
     consistency_violations: list[str] | None = None,
@@ -644,6 +807,8 @@ def _build_report(
         total_completion_tokens=sum(t.completion_tokens for t in traces),
         total_cost_cny=round(sum(t.estimated_cost_cny for t in traces), 6),
         total_latency_ms=round((time.perf_counter() - t_start) * 1000.0, 2),
+        stage1_truth_sha256=stage1_truth_sha256,
+        warmup_ping_ms=warmup_ping_ms,
         audit_verdict=audit_verdict,  # type: ignore[arg-type]
         audit_patch_count=audit_patch_count,
         consistency_violations=list(consistency_violations or []),

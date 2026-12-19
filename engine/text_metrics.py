@@ -26,6 +26,12 @@ def bigram_jaccard(a: str, b: str) -> float:
     return round(len(ba & bb) / len(union), 4) if union else 0.0
 
 
+def bigram_echo_ratio(claim: str, prompt: str) -> float:
+    """Measure how much of `claim` merely echoes `prompt` content bigrams."""
+    bc, bp = cjk_content_bigrams(claim), cjk_content_bigrams(prompt)
+    return round(len(bc & bp) / len(bc), 4) if bc else 0.0
+
+
 def concept_term_parts(term: str, min_len: int = 2) -> list[str]:
     """Return the full term plus every meaningful sub-part (for leak detection)."""
     term = (term or "").strip()

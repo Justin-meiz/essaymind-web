@@ -235,9 +235,9 @@ def test_dag_localized_retry_and_length_truncation_recovery(tmp_path: Path):
     assert report.verbatim_drift_count == 0
     assert any(ev["path"] == "/modules/step1_locks" for ev in events)
 
-    # Fast pool (Stage 1a + Wave 2) and Strong pool (Stage 1b + Stage 3) maintain invariant prefix SHA256
-    fast_shas = {t.prefix_sha256 for t in report.traces if t.stage in ("Stage 1a", "Stage 2")}
-    strong_shas = {t.prefix_sha256 for t in report.traces if t.stage in ("Stage 1b", "Stage 3")}
+    # Fast pool (Stage 0 Warmup / Stage 1a + Wave 2) and Strong pool (Stage 1 / Stage 1b + Stage 3) maintain invariant prefix SHA256
+    fast_shas = {t.prefix_sha256 for t in report.traces if t.stage in ("Stage 0 Warmup", "Stage 1a", "Stage 2")}
+    strong_shas = {t.prefix_sha256 for t in report.traces if t.stage in ("Stage 1", "Stage 1b", "Stage 3")}
     assert len(fast_shas) == 1
     assert len(strong_shas) == 1
 

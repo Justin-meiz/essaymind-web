@@ -878,6 +878,31 @@
     border: 1px solid var(--border); background: #FCFBF9; border-radius: 8px;
     padding: 9px 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.8px;
   }
+  .blind-read-strip {
+    margin: 10px 0 6px; padding: 10px 12px; border-radius: 9px;
+    border: 1px dashed var(--border-strong); background: #FAF7F1;
+  }
+  .blind-read-title { font-size: 12.5px; color: var(--ink-2); font-weight: 600; margin-bottom: 7px; }
+  .blind-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .blind-chip {
+    min-height: 36px; padding: 6px 10px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--ink); font-size: 12.6px; cursor: pointer; text-align: left;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .blind-chip:hover { border-color: var(--primary); background: var(--primary-bg); }
+  .blind-chip.is-picked {
+    border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600;
+  }
+  .blind-collision {
+    margin-top: 8px; padding: 9px 11px; border-radius: 8px; font-size: 12.8px;
+    border: 1px solid var(--border); background: #F7FAF8; color: var(--ink);
+  }
+  .atomic-decon-box {
+    margin: 10px 0 4px; padding: 11px 13px; border-radius: 10px;
+    border: 1px solid var(--border); background: #FCFAF6; display: flex; flex-direction: column; gap: 8px;
+  }
+  .atomic-row { font-size: 12.8px; line-height: 1.65; color: var(--ink-2); }
 
   /* Slow-Thinking Dual-Literacy Sanctuary, Key Underlines & Calm Motion */
   .slow-btn.active { background: #EFE6D5; border-color: #BFA982; color: #543D1B; }
@@ -1964,6 +1989,7 @@ function getProg(sid) {
       pageId: 'step1',
       step1Open: false,
       thinkText: '',
+      blindPickedPhrase: '',
       step1OutCounted: false,
       conceptOpen: {},
       deepDimChoice: {},
@@ -3118,6 +3144,61 @@ function renderHome() {
   `;
 }
 
+function splitPromptClausesForBlindRead(promptText) {
+  const raw = String(promptText || '').trim();
+  if (!raw) return [];
+  const clauses = raw
+    .split(/[，。；：！？\n“”""]+/)
+    .map(s => s.trim())
+    .filter(s => s.length >= 4 && s.length <= 28);
+  const seen = new Set();
+  const out = [];
+  for (const c of clauses) {
+    if (!seen.has(c)) {
+      seen.add(c);
+      out.push(c);
+    }
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function renderBlindCollision(pickedPhrase, locks, hiddenPreconditions) {
+  const picked = String(pickedPhrase || '').trim();
+  if (!picked) return '';
+  const hitLock = (locks || []).find(l => {
+    const ph = String(l.phrase || '');
+    return ph && (ph.includes(picked) || picked.includes(ph));
+  });
+  const hitPre = (hiddenPreconditions || []).find(h => {
+    const sp = String(h.surfacePhrase || '');
+    return sp && (sp.includes(picked) || picked.includes(sp));
+  });
+  if (hitLock) {
+    return `<div class="blind-collision calm-reveal"><strong>盲读直觉对撞：</strong>你圈出的「${esc(picked)}」正中【${esc(hitLock.groupLabel)}】「${esc(hitLock.phrase)}」——${esc(hitLock.unlock)}</div>`;
+  }
+  if (hitPre) {
+    return `<div class="blind-collision calm-reveal"><strong>盲读直觉对撞：</strong>你圈出的「${esc(picked)}」抓住了隐藏前提「${esc(hitPre.surfacePhrase)}」——${esc(hitPre.impliedPremise)}</div>`;
+  }
+  return `<div class="blind-collision calm-reveal"><strong>盲读直觉对撞：</strong>你先盯住了「${esc(picked)}」；再对照上方高亮色块看看命题人在哪些字眼背后还藏了限定前提。</div>`;
+}
+
+function renderAtomicDeconstructionPanel(ad) {
+  if (!ad || typeof ad !== 'object') return '';
+  const slocks = Array.isArray(ad.surface_locks) ? ad.surface_locks : [];
+  const traps = Array.isArray(ad.predicted_traps) ? ad.predicted_traps : [];
+  const bt = ad.breakthrough || {};
+  return `
+    <div class="sub-h">五层审题逆推全解</div>
+    <div class="atomic-decon-box">
+      ${ad.implicit_context_premise ? `<div class="atomic-row"><strong>隐含时空与处境前提：</strong>${esc(ad.implicit_context_premise)}</div>` : ''}
+      ${slocks.length ? `<div class="atomic-row"><strong>字面锁孔与排除错解：</strong>${slocks.map(s => `「${esc(s.surface_span)}」→ ${esc(s.unpacked_premise)}（避免误读：${esc(s.rejected_naive_reading)}）`).join('；')}</div>` : ''}
+      ${traps.length ? `<div class="atomic-row"><strong>考场常见滑坡预警：</strong>${traps.map(t => `${esc(t.trap_pattern)}（${esc(t.why_capped)}）`).join('；')}</div>` : ''}
+      ${bt.primary_stance_or_focus ? `<div class="atomic-row"><strong>高分破局主次与底线：</strong>${esc(bt.primary_stance_or_focus)}｜${esc(bt.weight_rule || '')}｜底线：${esc(bt.non_negotiable_boundary || '')}</div>` : ''}
+    </div>
+  `;
+}
+
 function renderStep1(sample, p, open, forceAll) {
   const ca = sample.step1.conceptAnalysis;
   const locks = Array.isArray(sample.step1.promptLocks) ? sample.step1.promptLocks : [];
@@ -3155,6 +3236,18 @@ function renderStep1(sample, p, open, forceAll) {
         })() : ''}
       ` : ''}
       ${renderGlossBar(sample.step1.promptGlossary, 'prompt')}
+      ${!open && !forceAll ? (() => {
+        const clauses = splitPromptClausesForBlindRead(sample.step1.prompt);
+        if (!clauses.length) return '';
+        return `
+          <div class="blind-read-strip">
+            <div class="blind-read-title">先做 10 秒盲读直觉：点选 1 个你觉得最卡脖子/最容易写偏的词句</div>
+            <div class="blind-chip-row">
+              ${clauses.map(c => `<button type="button" class="blind-chip ${p.blindPickedPhrase === c ? 'is-picked' : ''}" data-blind-pick="${esc(c)}">${esc(c)}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      })() : ''}
       ${!forceAll ? renderMarkBar(sample.id, 'step1', 'prompt', 'step1:prompt', 'p1', sample.step1.prompt, '题干有疑问') : ''}
       ${renderInlineAnns(sample.id, 'step1', 'step1:prompt')}
 
@@ -3174,6 +3267,8 @@ function renderStep1(sample, p, open, forceAll) {
             <div class="io-col ok"><div class="io-k">本题核心问题</div>${esc(sample.step1.realQuestion)}</div>
           </div>
         ` : ''}
+        ${renderBlindCollision(p.blindPickedPhrase, locks, sample.step1.hiddenPreconditions)}
+        ${renderAtomicDeconstructionPanel(sample.step1.atomicDeconstruction)}
         <div class="sub-h">限定词（看漏了容易怎么写偏）</div>
         <div class="kv-row">
           ${sample.step1.switches.map(sw => `<div class="kv-box"><div class="kv-k">「${esc(sw.keyword)}」</div>${esc(sw.explain)}</div>`).join('')}
@@ -5561,6 +5656,23 @@ document.addEventListener('click', (e) => {
     p.pageId = 'teacher_card'; save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
   }
 
+  const blindBtn = t.closest('[data-blind-pick]');
+  if (blindBtn) {
+    const thinkBox = document.getElementById('think-in');
+    if (thinkBox) p.thinkText = thinkBox.value;
+    const phrase = blindBtn.dataset.blindPick || '';
+    p.blindPickedPhrase = (p.blindPickedPhrase === phrase) ? '' : phrase;
+    if (p.blindPickedPhrase) {
+      logEvent({
+        type: 'blind_pick',
+        sampleId: sample.id,
+        pillarId: 'p1',
+        outcome: 'note',
+        summary: `《${sample.title}》盲读先圈「${p.blindPickedPhrase}」`
+      });
+    }
+    save(); render(); return;
+  }
   if (t.closest('#btn-skip-step1-gate')) {
     memUi.step1GateWarn = false;
     p.step1Open = true;

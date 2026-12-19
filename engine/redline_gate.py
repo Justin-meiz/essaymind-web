@@ -12,7 +12,7 @@ from typing import Any
 from engine.consistency import check_stage1a_lock_immutability
 from engine.patch_guard import validate_patch_list
 from engine.preprocess import backfill_verbatim_anchors
-from engine.text_metrics import check_day7_transfer
+from engine.text_metrics import bigram_echo_ratio, check_day7_transfer
 
 _VALIDATOR_CACHE: Any = None
 
@@ -45,25 +45,41 @@ EMPTY_PRAISE_WORDS: tuple[str, ...] = (
 )
 
 # Attributed famous-quote & fabricated-statistic patterns (Redline #7)
-_Q_SPAN = r"[“「\"](?P<q>[^”」\"]{6,160})[”」\"]"
+_Q_SPAN = r"[“「\"](?P<q>[^”」\"]{8,160})[”」\"]"
+_BOUND = r"(?:^|[，。；：！？\n\s（(])"
 _QUOTE_ATTRIBUTION_RES: tuple[re.Pattern[str], ...] = (
     re.compile(
-        r"(?P<sp>[\u4e00-\u9fa5A-Za-z·]{2,12})(?:曾经|曾|早年|生前|明确)?(?:说过|指出|写道|告诫|讲过|提出|感叹|断言|有言|名言)[：:，,]?\s*"
+        _BOUND
+        + r"(?P<sp>[\u4e00-\u9fa5A-Za-z·]{2,10})(?:曾经|曾|早年|生前|明确)?(?:说过|指出|写道|告诫|讲过|提出|感叹|断言|有言|名言)[：:，,]?\s*"
         + _Q_SPAN
     ),
     re.compile(
-        r"(?:正如|就像|恰如|诚如)(?P<sp>[\u4e00-\u9fa5A-Za-z·《》]{2,16}?)(?:所说|所言|说过|所写|写道|讲的|说的)(?:那样|一样)?[：:，,]?\s*"
+        r"(?:正如|就像|恰如|诚如)(?P<sp>[\u4e00-\u9fa5A-Za-z·《》]{2,14}?)(?:所说|所言|说过|所写|写道|讲的|说的)(?:那样|一样)?[：:，,]?\s*"
         + _Q_SPAN
     ),
     re.compile(_Q_SPAN + r"\s*(?:——|—|--)\s*(?P<sp>[\u4e00-\u9fa5A-Za-z·《》]{2,18})"),
     re.compile(r"(?P<sp>《[^》]{1,24}》)[中里]?(?:有言|有云|云|曰|写道|记载)[：:，,]?\s*" + _Q_SPAN),
+)
+_PEDAGOGICAL_SPEAKER_TOKENS: tuple[str, ...] = (
+    "作者", "原文", "本文", "范文", "标杆", "考生", "学生", "普通", "命题",
+    "题干", "题目", "材料", "同场", "阅卷", "老师", "评语", "人们", "有人",
+    "世人", "大家", "网友", "博主", "主播", "受众", "读者", "正方", "反方",
+    "一方", "另一方", "把", "将", "用", "以", "在", "当", "若", "如果",
+    "不是", "并非", "不能", "不要", "平庸", "高分", "低分",
 )
 _FAB_STAT_RE = re.compile(
     r"(?:研究|调查|统计|报告|数据|实验)(?:表明|显示|发现|证明|指出)[^。；\n]{0,36}?\d+(?:\.\d+)?\s*(?:%|％|倍|万|亿|成)"
 )
 _SOURCE_ID_RE = re.compile(r"\[source_id\s*:\s*([A-Za-z0-9_\-]+)\]")
 _NORM_STRIP_RE = re.compile(r"[\s，。、；：！？,.;:!?…“”‘’\"'「」]")
-_QUOTE_SKIP_FIELDS = ("exact_quote", "quoteSpan", "concrete_evidence_span", "sliceText", "badExample", "badLabel")
+_QUOTE_SKIP_FIELDS = (
+    "exact_quote", "quoteSpan", "concrete_evidence_span", "sliceText",
+    "badExample", "badLabel", "surface_span", "phrase",
+)
+PROMPT_CLICHE_BLACKLIST: tuple[str, ...] = (
+    "蕴含深刻哲理", "引发深入思考", "具有重要时代意义", "辩证统一", "缺一不可", "相辅相成", "共同进步",
+)
+_NEGATION_MARKERS: tuple[str, ...] = ("不", "非", "误", "偷换", "忽略", "漏", "停", "混", "≠", "只", "偏", "缺")
 
 
 def _norm_quote_text(s: str) -> str:
@@ -193,6 +209,8 @@ def check_quote_fabrication(
             for m in rx.finditer(val):
                 speaker = m.group("sp").strip()
                 quote = m.group("q").strip()
+                if (not speaker.startswith("《")) and any(tok in speaker for tok in _PEDAGOGICAL_SPEAKER_TOKENS):
+                    continue
                 nq = _norm_quote_text(quote)
                 if nq and nq in norm_corpus:
                     continue
@@ -309,7 +327,84 @@ class RedlineGate:
             )
         )
 
-        if module_id == "stage1a":
+        if module_id == "stage1_truth":
+            placed_spans: list[tuple[int, int]] = []
+            for li, lk in enumerate(payload.get("promptLocks", [])):
+                phrase = str(lk.get("phrase", ""))
+                if not phrase or phrase not in raw_prompt:
+                    issues.append(f"PROMPT_LOCK_NOT_IN_PROMPT [{li}]: '{phrase}'")
+                    continue
+                search_from = 0
+                found_span: tuple[int, int] | None = None
+                while True:
+                    pos = raw_prompt.find(phrase, search_from)
+                    if pos == -1:
+                        break
+                    cand = (pos, pos + len(phrase))
+                    if not any(not (cand[1] <= ps[0] or cand[0] >= ps[1]) for ps in placed_spans):
+                        found_span = cand
+                        break
+                    search_from = pos + 1
+                if found_span is None:
+                    issues.append(f"PROMPT_LOCK_OVERLAP [{li}]: '{phrase}'")
+                else:
+                    placed_spans.append(found_span)
+
+            for hi, hp in enumerate(payload.get("hiddenPreconditions", [])):
+                sp = str(hp.get("surfacePhrase", ""))
+                if not sp or sp not in raw_prompt:
+                    issues.append(f"HIDDEN_PRECOND_SURFACE_NOT_IN_PROMPT [{hi}]: '{sp}'")
+
+            for cid in payload.get("selectedConceptIds", []):
+                if cid not in self.concept_bank_by_id:
+                    issues.append(f"UNKNOWN_CONCEPT_ID in stage1_truth: '{cid}'")
+            ca = payload.get("conceptAnalysis", {})
+            for kt in ca.get("keyTerms", []):
+                if kt.get("term", "") not in raw_prompt:
+                    issues.append(f"KEYTERM_NOT_IN_PROMPT: '{kt.get('term', '')}'")
+            author_cnt = sum(1 for a in ca.get("angles", []) if a.get("isAuthorLevel") is True)
+            if author_cnt != 1:
+                issues.append(f"AUTHOR_LEVEL_COUNT_INVALID: {author_cnt} != 1")
+            for di, dd in enumerate(payload.get("deepDims", [])):
+                deep_cnt = sum(1 for o in dd.get("options", []) if o.get("isDeep") is True)
+                if deep_cnt < 1:
+                    issues.append(f"DEEP_DIM_MISSING_DEEP_OPTION [{di}]")
+
+            ad = payload.get("atomicDeconstruction", {})
+            if isinstance(ad, dict) and ad:
+                slocks = ad.get("surface_locks", [])
+                roles = {str(lk.get("lock_role", "")) for lk in slocks if lk.get("lock_role")}
+                if slocks and len(roles) < 2:
+                    issues.append(f"ATOMIC_LOCK_ROLES_TOO_NARROW: {sorted(roles)}")
+                imp = str(ad.get("implicit_context_premise", ""))
+                if imp:
+                    echo_imp = bigram_echo_ratio(imp, raw_prompt)
+                    if echo_imp > 0.38:
+                        issues.append(f"PROMPT_ECHO_PARAPHRASE implicit_context_premise: {echo_imp} > 0.38")
+                    for cl in PROMPT_CLICHE_BLACKLIST:
+                        if cl in imp:
+                            issues.append(f"PROMPT_CLICHE_FORBIDDEN '{cl}' at implicit_context_premise")
+                for si, lk in enumerate(slocks):
+                    sp = str(lk.get("surface_span", ""))
+                    if not sp or sp not in raw_prompt:
+                        issues.append(f"ATOMIC_SURFACE_NOT_IN_PROMPT [{si}]: '{sp}'")
+                    up = str(lk.get("unpacked_premise", ""))
+                    if up:
+                        echo_up = bigram_echo_ratio(up, raw_prompt)
+                        if echo_up > 0.38:
+                            issues.append(f"PROMPT_ECHO_PARAPHRASE surface_locks[{si}]: {echo_up} > 0.38")
+                        for cl in PROMPT_CLICHE_BLACKLIST:
+                            if cl in up:
+                                issues.append(f"PROMPT_CLICHE_FORBIDDEN '{cl}' at surface_locks[{si}]")
+                    rn = str(lk.get("rejected_naive_reading", ""))
+                    if rn and not any(nm in rn for nm in _NEGATION_MARKERS):
+                        issues.append(f"MISSING_BOUNDARY_NEGATION surface_locks[{si}].rejected_naive_reading")
+                for ti, ct in enumerate(ad.get("concept_tensions", [])):
+                    lb = str(ct.get("language_boundary_not_this", ""))
+                    if lb and not any(nm in lb for nm in _NEGATION_MARKERS):
+                        issues.append(f"MISSING_BOUNDARY_NEGATION concept_tensions[{ti}].language_boundary_not_this")
+
+        elif module_id == "stage1a":
             placed_spans: list[tuple[int, int]] = []
             for li, lk in enumerate(payload.get("promptLocks", [])):
                 phrase = str(lk.get("phrase", ""))

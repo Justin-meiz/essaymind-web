@@ -149,7 +149,7 @@ def test_dag_stage3_valid_patch_and_fault_recovery():
     assert report.consistency_violations == []
     assert any(ev.get("path") == "/modules/step1_blueprint/lockedLockRefinements/0/refinement_note" for ev in events)
 
-    # 2. Malicious /modules/step1_locks patch triggers Stage 3 retry & recovers cleanly
+    # 2. Malicious /modules/step1_locks patch triggers Stage 3 retry & recovers cleanly (also tests legacy Stage 1a->1b lock_override)
     client_bad = MockDeterministicClient(
         REPO_ROOT,
         inject_faults={
@@ -161,7 +161,7 @@ def test_dag_stage3_valid_patch_and_fault_recovery():
         orchestrate_essaymind_dag(
             run_id="wk2_s3_recover",
             essay_input=inp,
-            config=cfg,
+            config=replace(cfg, unified_stage1=False),
             client=client_bad,
             redline_gate=gate,
         )
@@ -398,16 +398,16 @@ def test_heterogeneous_model_cache_isolation_and_dual_pool_warmup():
     )
     assert pack is not None and report.success is True
 
-    s1b = [t for t in report.traces if t.stage == "Stage 1b"]
+    s1 = [t for t in report.traces if t.stage in ("Stage 1", "Stage 1b")]
     w2 = [t for t in report.traces if t.stage == "Stage 2"]
     s3 = [t for t in report.traces if t.stage == "Stage 3"]
-    assert s1b and w2 and s3
+    assert s1 and w2 and s3
 
-    # 1. Strong model (Stage 1b) cannot share fast model's Stage 1a KV cache -> 0 cache hit on first strong call
-    assert s1b[0].cached_tokens == 0
-    # 2. Stage 1a warmed fast_model's own KV cache pool -> all 4 Wave 2 workers hit >= 80%
+    # 1. Strong model (Stage 1) cannot share fast model's KV cache -> 0 cache hit on first strong call
+    assert s1[0].cached_tokens == 0
+    # 2. Fast-pool warmup (or Stage 1a) warmed fast_model's own KV cache pool -> all 4 Wave 2 workers hit >= 80%
     assert report.wave2_cache_hit_rate >= 0.80
     assert all(t.cached_tokens > 0 for t in w2)
-    # 3. Stage 1b warmed strong_model's own slim KV cache pool -> Stage 3 hits cache, and slim prefix saves >=50% tokens
+    # 3. Stage 1 warmed strong_model's own slim KV cache pool -> Stage 3 hits cache, and slim prefix saves >=50% tokens
     assert s3[0].cached_tokens > 0
-    assert s1b[0].prompt_tokens < w2[0].prompt_tokens * 0.5
+    assert s1[0].prompt_tokens < w2[0].prompt_tokens * 0.5

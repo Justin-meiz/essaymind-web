@@ -137,6 +137,78 @@ class GlobalBlueprintOutput(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Stage 1 Unified Strong-Reasoning Truth (First-Principles Prompt Deconstruction)
+# ---------------------------------------------------------------------------
+
+PromptArchetype = Literal[
+    "binary_choice_superlative",
+    "phenomenon_psychology_cause",
+    "analogical_mechanism",
+    "cross_domain_dual_positive",
+    "dynamic_term_growth",
+]
+
+
+class SurfaceTriggerLock(BaseModel):
+    surface_span: str
+    lock_role: Literal["time_space", "actor_relation", "stance_constraint", "mechanism_part"]
+    rejected_naive_reading: str = Field(min_length=10)
+    unpacked_premise: str = Field(min_length=14)
+
+
+class ConceptTensionPair(BaseModel):
+    everyday_term: str
+    axis_primary: str
+    axis_secondary: str
+    language_boundary_not_this: str = Field(min_length=10)
+
+
+class TrapPrediction(BaseModel):
+    band_range: Literal["off_topic_40_45", "swap_concept_46_50", "even_split_50_54", "shallow_positive_55_56"]
+    trap_pattern: str = Field(min_length=10)
+    why_capped: str = Field(min_length=10)
+
+
+class BreakthroughAllocation(BaseModel):
+    primary_stance_or_focus: str = Field(min_length=10)
+    weight_rule: str
+    non_negotiable_boundary: str = Field(min_length=10)
+    chosen_single_entity: str = ""
+    expected_vs_actual_delta: str = ""
+
+
+class AtomicPromptDeconstruction(BaseModel):
+    archetype: PromptArchetype
+    implicit_context_premise: str = Field(min_length=20)
+    surface_locks: list[SurfaceTriggerLock] = Field(min_length=2, max_length=6)
+    concept_tensions: list[ConceptTensionPair] = Field(min_length=2, max_length=4)
+    predicted_traps: list[TrapPrediction] = Field(min_length=2, max_length=4)
+    breakthrough: BreakthroughAllocation
+
+
+class Stage1UnifiedTruthOutput(BaseModel):
+    """Unified Stage-1 strong-reasoning output locked via SHA-256 before Wave-2 fan-out."""
+
+    categoryId: Literal["cat_01", "cat_02", "cat_03", "cat_04", "cat_05"]
+    title: str
+    exam: str
+    badge: str
+    isTeacherDemo: bool = False
+    sourceDomain: Literal["科技", "教育", "艺术", "历史", "生态", "体育", "公共治理"]
+    atomicDeconstruction: AtomicPromptDeconstruction
+    promptLocks: list[PromptLockItem] = Field(min_length=2, max_length=4)
+    hiddenPreconditions: list[HiddenPreconditionItem] = Field(min_length=2)
+    thinkQuestions: list[str] = Field(min_length=2)
+    switches: list[SwitchItem] = Field(min_length=1)
+    realQuestion: str
+    conceptAnalysis: ConceptAnalysis
+    deepDims: list[DeepDimItem] = Field(min_length=3)
+    selectedConceptIds: list[str] = Field(min_length=2, max_length=2)
+    paragraphRoles: list[str] = Field(min_length=2)
+    transferSkeleton: str
+
+
+# ---------------------------------------------------------------------------
 # M3 (Stage 2): Paragraph dissection vs Bare prompt coach (discriminated union)
 # ---------------------------------------------------------------------------
 
@@ -519,6 +591,8 @@ class PipelineRunReport(BaseModel):
     total_cost_cny: float
     total_latency_ms: float
     # Stage-3 deterministic 4-point consistency audit & pass^k stability fields
+    stage1_truth_sha256: str = ""
+    warmup_ping_ms: float = 0.0
     audit_verdict: Literal["PASS", "PATCHED", "FAILED"] = "PASS"
     audit_patch_count: int = 0
     consistency_violations: list[str] = Field(default_factory=list)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -48,9 +49,16 @@ class OpenAICompatibleClient:
     """Thin async wrapper around OpenAI-compatible chat endpoints with cache telemetry extraction."""
 
     def __init__(self, base_url: str, api_key: str, max_concurrency: int | None = None):
-        self._client = AsyncOpenAI(base_url=base_url, api_key=api_key)
-        resolved_conc = max_concurrency if max_concurrency is not None else (2 if "bigmodel.cn" in base_url.lower() else 4)
+        self._client = AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=95.0, max_retries=0)
+        env_conc = os.environ.get("ESSAYMIND_MAX_CONCURRENCY", "").strip()
+        if max_concurrency is not None:
+            resolved_conc = max_concurrency
+        elif env_conc.isdigit():
+            resolved_conc = int(env_conc)
+        else:
+            resolved_conc = 1 if "bigmodel.cn" in base_url.lower() else 4
         self._sem = asyncio.Semaphore(max(1, resolved_conc))
+        self._cooldown_until: dict[str, float] = {}
 
     async def generate(
         self,
@@ -65,14 +73,23 @@ class OpenAICompatibleClient:
         context_hint: dict[str, Any] | None = None,
     ) -> LLMCallResult:
         prefix_sha = hashlib.sha256(system_prefix.encode("utf-8")).hexdigest()
-        schedule: list[tuple[str, int, tuple[float, ...]]] = [(model, 3, (1.8, 3.6))]
+        schedule: list[tuple[str, int, tuple[float, ...]]] = [(model, 2, (1.5,))]
         if "glm" in model.lower():
-            for fb in ("glm-4.5-flash", "glm-4-flash"):
+            for fb in ("glm-4.5-flash", "glm-4-flash-250414", "glm-4-flash"):
                 if fb != model:
-                    schedule.append((fb, 2 if fb == "glm-4.5-flash" else 1, (1.8,)))
+                    schedule.append((fb, 2 if fb == "glm-4.5-flash" else 1, (1.5,)))
 
         last_exc: Exception | None = None
         for cand_model, max_attempts, backoffs in schedule:
+            now_mono = time.monotonic()
+            if self._cooldown_until.get(cand_model, 0.0) > now_mono:
+                continue
+            req_max_tokens = max_tokens
+            if "glm-4.5" in cand_model.lower():
+                req_max_tokens = min(max_tokens, 8192)
+            elif "glm-4-flash" in cand_model.lower():
+                req_max_tokens = min(max_tokens, 4096)
+
             for attempt in range(max_attempts):
                 kwargs: dict[str, Any] = {
                     "model": cand_model,
@@ -80,10 +97,10 @@ class OpenAICompatibleClient:
                         {"role": "system", "content": system_prefix},
                         {"role": "user", "content": user_prompt},
                     ],
-                    "max_tokens": max_tokens,
+                    "max_tokens": req_max_tokens,
                     "temperature": temperature,
                 }
-                if "glm-4.7" in cand_model.lower() or "glm-4.5" in cand_model.lower():
+                if disable_thinking and ("glm-4.7" in cand_model.lower() or "glm-4.5" in cand_model.lower()):
                     kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
 
                 try:
@@ -124,6 +141,10 @@ class OpenAICompatibleClient:
                     )
                 except Exception as exc:
                     last_exc = exc
+                    err_txt = str(exc)
+                    if "1305" in err_txt or "访问量过大" in err_txt:
+                        self._cooldown_until[cand_model] = time.monotonic() + 90.0
+                        break
                     if attempt < len(backoffs):
                         await asyncio.sleep(backoffs[attempt])
 
@@ -231,6 +252,99 @@ class MockDeterministicClient:
                 ],
                 "reveal": "必须先把题干词句背后的现实前提立住，再决定分论点次序。",
             },
+        }
+
+    def _build_stage1_truth(self, ctx: dict, fault: str | None) -> dict:
+        s1a = self._build_stage1a(ctx)
+        ctx_copy = {**ctx, "stage1a": s1a}
+        bp = self._build_stage1b(ctx_copy)
+        locks = s1a["promptLocks"]
+        p0 = locks[0]["phrase"] if locks else ctx["raw_prompt"][:4]
+        p1 = locks[1]["phrase"] if len(locks) > 1 else ctx["raw_prompt"][-4:]
+        cat_id = ctx["category_id"]
+        arch_map = {
+            "cat_01": "binary_choice_superlative",
+            "cat_02": "phenomenon_psychology_cause",
+            "cat_03": "analogical_mechanism",
+            "cat_04": "cross_domain_dual_positive",
+            "cat_05": "dynamic_term_growth",
+        }
+        imp_premise = (
+            "当代社会把素不相识、家庭与认知落差极大的人拉进同一对话框，旧熟人圈默契失灵。"
+            if fault != "echo_paraphrase"
+            else f"{ctx['raw_prompt']} 这句话说明我们要这样做。"
+        )
+        if fault == "prompt_cliche":
+            imp_premise = "这句话蕴含深刻哲理，体现了辩证统一与相辅相成的重要性，引发深入思考。"
+
+        return {
+            "categoryId": bp["categoryId"],
+            "title": bp["title"],
+            "exam": bp["exam"],
+            "badge": bp["badge"],
+            "isTeacherDemo": bp["isTeacherDemo"],
+            "sourceDomain": bp["sourceDomain"],
+            "atomicDeconstruction": {
+                "archetype": arch_map.get(cat_id, "binary_choice_superlative"),
+                "implicit_context_premise": imp_premise,
+                "surface_locks": [
+                    {
+                        "surface_span": p0,
+                        "lock_role": "time_space",
+                        "rejected_naive_reading": "误以为只要态度诚恳就能化解一切摩擦，忽略了具体环境限制。",
+                        "unpacked_premise": "字面背后限定了现实对话场景，脱离熟人圈旧默契就必须重新校准分寸。",
+                    },
+                    {
+                        "surface_span": p1,
+                        "lock_role": "actor_relation",
+                        "rejected_naive_reading": "错把退让当成没有原则，或把坚持当成一味固执不肯沟通。",
+                        "unpacked_premise": "要求分清日常合作与底线冲突的先后主次，绝非各打五十大板。",
+                    },
+                ],
+                "concept_tensions": [
+                    {
+                        "everyday_term": p0,
+                        "axis_primary": "维系协作与减损摩擦（占日常七成权重）",
+                        "axis_secondary": "护住原则与底线尊严（占三成不可让渡区）",
+                        "language_boundary_not_this": "不是毫无底线地一味讨好迁就，也不是随时把面子凌驾于合作之上。",
+                    },
+                    {
+                        "everyday_term": p1,
+                        "axis_primary": "从自身尺度出发校准是非",
+                        "axis_secondary": "在具体情境里看清对方处境",
+                        "language_boundary_not_this": "绝不等于闭门造车或拿个人偏见替代事实边界。",
+                    },
+                ],
+                "predicted_traps": [
+                    {
+                        "band_range": "even_split_50_54",
+                        "trap_pattern": "两面各写两段、平均分配笔墨，最后喊一句相辅相成。",
+                        "why_capped": "未能回应题干里的优先级追问，发展等级被卡死在二类中游。",
+                    },
+                    {
+                        "band_range": "off_topic_40_45",
+                        "trap_pattern": "丢掉具体前提空喊品德口号，只背名人故事凑字数。",
+                        "why_capped": "脱离了题目设定的现实条件限制，直接滑出核心议题。",
+                    },
+                ],
+                "breakthrough": {
+                    "primary_stance_or_focus": "先立现实处境前提，再排清七三主次并用具体让步划出底线边界。",
+                    "weight_rule": "7:3 主次划界不骑墙",
+                    "non_negotiable_boundary": "触及公平、诚信与人格尊严的底线处绝不可退让。",
+                    "chosen_single_entity": "当今社会" if cat_id == "cat_03" else "不适用",
+                    "expected_vs_actual_delta": "跨代接力产生的指数级放大增量" if cat_id == "cat_04" else "不适用",
+                },
+            },
+            "promptLocks": s1a["promptLocks"],
+            "hiddenPreconditions": s1a["hiddenPreconditions"],
+            "thinkQuestions": s1a["thinkQuestions"],
+            "switches": s1a["switches"],
+            "realQuestion": bp["realQuestion"],
+            "conceptAnalysis": bp["conceptAnalysis"],
+            "deepDims": [s1a["deepDimFirst"], *bp["extraDeepDims"]],
+            "selectedConceptIds": bp["selectedConceptIds"],
+            "paragraphRoles": bp["paragraphRoles"],
+            "transferSkeleton": bp["transferSkeleton"],
         }
 
     def _build_stage1b(self, ctx: dict) -> dict:
@@ -803,8 +917,24 @@ class MockDeterministicClient:
                 prefix_sha256=prefix_sha,
             )
 
+        if module_id == "fast_pool_warmup_ping":
+            await asyncio.sleep(0.005)
+            return LLMCallResult(
+                raw_text="ok",
+                finish_reason="stop",
+                prompt_tokens=prompt_tokens,
+                cached_tokens=cached_tokens,
+                completion_tokens=1,
+                reasoning_tokens=0,
+                latency_ms=5.0,
+                model=model,
+                prefix_sha256=prefix_sha,
+            )
+
         reasoning = "先用自然语言理清前置条件、因果链条与学生防卡壳阶梯，再输出规范结构。"
-        if module_id == "stage1a":
+        if module_id == "stage1_truth":
+            obj = self._build_stage1_truth(ctx, fault)
+        elif module_id == "stage1a":
             obj = self._build_stage1a(ctx)
         elif module_id == "stage1b_blueprint":
             obj = self._build_stage1b(ctx)

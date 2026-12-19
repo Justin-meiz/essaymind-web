@@ -114,7 +114,7 @@ def _render_compare_html(rows: list[dict[str, Any]], summary: dict[str, Any]) ->
 </html>"""
 
 
-async def run_smoke(repo_root: Path, mode: str, sample_count: int, out_dir: Path) -> dict[str, Any]:
+async def run_smoke(repo_root: Path, mode: str, sample_count: int, out_dir: Path, *, skip_baseline: bool = False) -> dict[str, Any]:
     cfg = load_config(repo_root, mode=mode)
     out_dir.mkdir(parents=True, exist_ok=True)
     packs_dir = out_dir / "packs"
@@ -148,7 +148,10 @@ async def run_smoke(repo_root: Path, mode: str, sample_count: int, out_dir: Path
 
     for idx, inp in enumerate(all_inputs):
         run_id = f"wk1_{inp['sample_id']}_{idx}"
-        baseline = await run_monolithic_baseline(run_id=run_id, essay_input=inp, config=cfg, client=client)
+        if skip_baseline:
+            baseline = {"latency_ms": 0.0, "estimated_cost_cny": 0.0}
+        else:
+            baseline = await run_monolithic_baseline(run_id=run_id, essay_input=inp, config=cfg, client=client)
         pack, report = await orchestrate_essaymind_dag(
             run_id=run_id,
             essay_input=inp,
@@ -158,6 +161,7 @@ async def run_smoke(repo_root: Path, mode: str, sample_count: int, out_dir: Path
         )
         for t in report.traces:
             trace_lines.append(json.dumps(t.model_dump(), ensure_ascii=False))
+        (out_dir / "trace.jsonl").write_text("\n".join(trace_lines) + ("\n" if trace_lines else ""), encoding="utf-8")
 
         validate_status = "N/A"
         if pack is not None:
@@ -192,6 +196,12 @@ async def run_smoke(repo_root: Path, mode: str, sample_count: int, out_dir: Path
                 "finish_reason_length_count": report.finish_reason_length_count,
                 "verbatim_drift_count": report.verbatim_drift_count,
             }
+        )
+        print(
+            f"[PROGRESS] {inp['sample_id']} ({report.mode}) -> success={report.success}, "
+            f"validate={validate_status}, cache_hit={report.wave2_cache_hit_rate:.1%}, "
+            f"retries_recovered={report.localized_retry_recovered}, lat={report.total_latency_ms}ms",
+            flush=True,
         )
 
     final_length_cnt = sum(r["finish_reason_length_count"] for r in comparison_rows if not r["dag_success"])
@@ -281,6 +291,7 @@ def main() -> int:
     parser.add_argument("--samples", type=int, default=3)
     parser.add_argument("--out-dir", default="engine/runs/week1_smoke")
     parser.add_argument("--week2-eval", action="store_true", help="Also run 13-heldout pass^3 + 65-pair + Anti-Shortcut suite")
+    parser.add_argument("--skip-baseline", action="store_true", help="Skip monolithic baseline call to save live quota/time")
     args = parser.parse_args()
     if args.mock:
         args.mode = "mock"
@@ -290,7 +301,7 @@ def main() -> int:
     if not out_dir.is_absolute():
         out_dir = repo_root / out_dir
 
-    summary = asyncio.run(run_smoke(repo_root, args.mode, args.samples, out_dir))
+    summary = asyncio.run(run_smoke(repo_root, args.mode, args.samples, out_dir, skip_baseline=args.skip_baseline))
     print(f"[PASS] Smoke finished (mode={summary['run_mode']}, source={summary['input_source']})")
     print(f"   - DAG success: {summary['dag_pass_count']}/{summary['total_runs']}")
     print(f"   - validate_json full packs: {summary['validate_json_pass_count']}/{summary['full_pack_count']} PASS")

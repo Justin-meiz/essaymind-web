@@ -42,6 +42,10 @@ def assert_lock_integrity(stage1a: dict[str, Any], expected_sha: str, where: str
         raise LockMutationError(f"STAGE1A_LOCK_MUTATED at {where}: {expected_sha[:12]} -> {actual[:12]}")
 
 
+freeze_stage1_truth = freeze_stage1a
+assert_truth_integrity = assert_lock_integrity
+
+
 def check_stage1a_lock_immutability(stage1a: dict[str, Any], blueprint: dict[str, Any]) -> list[str]:
     """Stage 1b may only *annotate* Stage 1a locks: same phrase set, no drops, no swaps, no injected extras."""
     issues: list[str] = []

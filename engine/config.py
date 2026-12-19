@@ -53,7 +53,10 @@ class EngineConfig:
     fast_model: str
     max_retries: int = 2
     max_tokens_fast: int = 8192
-    max_tokens_strong: int = 8192
+    max_tokens_strong: int = 12288
+    unified_stage1: bool = True
+    fast_pool_warmup: bool = True
+    slim_strong_prefix: bool = True
 
 
 def load_config(repo_root: Path, mode: str = "auto") -> EngineConfig:
@@ -88,6 +91,12 @@ def load_config(repo_root: Path, mode: str = "auto") -> EngineConfig:
     else:
         raise ValueError(f"Unsupported mode: {mode}")
 
+    def get_bool(name: str, default: bool = True) -> bool:
+        raw = get(name, "")
+        if not raw:
+            return default
+        return raw.lower() not in ("0", "false", "no", "off")
+
     return EngineConfig(
         repo_root=repo_root,
         mode=resolved_mode,
@@ -97,6 +106,9 @@ def load_config(repo_root: Path, mode: str = "auto") -> EngineConfig:
         fast_base_url=fast_base_url,
         fast_api_key=fast_api_key,
         fast_model=fast_model,
+        unified_stage1=get_bool("ESSAYMIND_UNIFIED_STAGE1", True),
+        fast_pool_warmup=get_bool("ESSAYMIND_FAST_POOL_WARMUP", True),
+        slim_strong_prefix=get_bool("ESSAYMIND_SLIM_STRONG_PREFIX", True),
     )
 
 
