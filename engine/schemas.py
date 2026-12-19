@@ -152,34 +152,34 @@ PromptArchetype = Literal[
 class SurfaceTriggerLock(BaseModel):
     surface_span: str
     lock_role: Literal["time_space", "actor_relation", "stance_constraint", "mechanism_part"]
-    rejected_naive_reading: str = Field(min_length=10)
-    unpacked_premise: str = Field(min_length=14)
+    rejected_naive_reading: str = Field(min_length=6)
+    unpacked_premise: str = Field(min_length=10)
 
 
 class ConceptTensionPair(BaseModel):
     everyday_term: str
     axis_primary: str
     axis_secondary: str
-    language_boundary_not_this: str = Field(min_length=10)
+    language_boundary_not_this: str = Field(min_length=6)
 
 
 class TrapPrediction(BaseModel):
     band_range: Literal["off_topic_40_45", "swap_concept_46_50", "even_split_50_54", "shallow_positive_55_56"]
-    trap_pattern: str = Field(min_length=10)
-    why_capped: str = Field(min_length=10)
+    trap_pattern: str = Field(min_length=6)
+    why_capped: str = Field(min_length=6)
 
 
 class BreakthroughAllocation(BaseModel):
-    primary_stance_or_focus: str = Field(min_length=10)
+    primary_stance_or_focus: str = Field(min_length=6)
     weight_rule: str
-    non_negotiable_boundary: str = Field(min_length=10)
+    non_negotiable_boundary: str = Field(min_length=6)
     chosen_single_entity: str = ""
     expected_vs_actual_delta: str = ""
 
 
 class AtomicPromptDeconstruction(BaseModel):
     archetype: PromptArchetype
-    implicit_context_premise: str = Field(min_length=20)
+    implicit_context_premise: str = Field(min_length=12)
     surface_locks: list[SurfaceTriggerLock] = Field(min_length=2, max_length=6)
     concept_tensions: list[ConceptTensionPair] = Field(min_length=2, max_length=4)
     predicted_traps: list[TrapPrediction] = Field(min_length=2, max_length=4)

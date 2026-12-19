@@ -147,8 +147,11 @@ async function handleGenerate(request, env, headerOrigin) {
     return jsonResponse({ ok: false, error: "请先粘贴 1–1000 字的草稿" }, 400, headerOrigin);
   }
 
-  const apiKey = String(env?.LLM_API_KEY || "").trim();
+  const msKey = String(env?.MODELSCOPE_API_KEY || "").trim();
+  const zhipuKey = String(env?.LLM_API_KEY || "").trim();
   const baseUrl = String(env?.LLM_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  const isModelScope = baseUrl.includes("modelscope.cn") || Boolean(msKey);
+  const apiKey = msKey || zhipuKey;
   if (!apiKey) {
     return jsonResponse({ ok: false, error: "云端密钥尚未配置，请联系管理员在 Cloudflare 后台添加 LLM_API_KEY" }, 503, headerOrigin);
   }
@@ -167,18 +170,37 @@ async function handleGenerate(request, env, headerOrigin) {
       ? ["thesis", "premise", "bridge", "consequence", "exampleBad", "exampleGood", "slipperyBad", "slipperyWhy", "paragraph"]
       : ["verdict", "missingGear", "premiseFix", "revisedParagraph", "tip"];
 
-  const schedule = only47
-    ? [["glm-4.7-flash", 3, [1500, 3000]]]
-    : [
-        ["glm-4.7-flash", 2, [1500]],
-        ["glm-4.5-flash", 2, [1500]],
-        ["glm-4-flash", 1, []],
-      ];
+  const envModels = String(env?.LLM_MODELS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const schedule = [];
+  if (only47) {
+    schedule.push([envModels[0] || "glm-4.7-flash", 3, [1500, 3000], baseUrl, apiKey]);
+  } else if (envModels.length > 0) {
+    envModels.forEach((m, idx) => {
+      schedule.push([m, idx === 0 ? 2 : 1, idx === 0 ? [1500] : [], baseUrl, apiKey]);
+    });
+  } else {
+    schedule.push(
+      ["glm-4.7-flash", 2, [1500], baseUrl, apiKey],
+      ["glm-4.5-flash", 2, [1500], baseUrl, apiKey],
+      ["glm-4-flash", 1, [], baseUrl, apiKey]
+    );
+  }
+  if (isModelScope && zhipuKey && msKey && zhipuKey !== msKey) {
+    schedule.push(
+      ["glm-4.7-flash", 1, [], DEFAULT_BASE_URL, zhipuKey],
+      ["glm-4.5-flash", 1, [], DEFAULT_BASE_URL, zhipuKey]
+    );
+  }
 
   const fallbackLog = [];
-  const upstreamUrl = `${baseUrl}/chat/completions`;
 
-  for (const [model, maxAttempts, waits] of schedule) {
+  for (const [model, maxAttempts, waits, candBase, candKey] of schedule) {
+    const upstreamUrl = `${candBase}/chat/completions`;
+    const candIsMs = candBase.includes("modelscope.cn");
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const bodyObj = {
         model,
@@ -189,7 +211,9 @@ async function handleGenerate(request, env, headerOrigin) {
         max_tokens: 1500,
         temperature: 0.4,
       };
-      if (model.includes("4.7") || model.includes("4.5")) {
+      if (candIsMs) {
+        bodyObj.enable_thinking = false;
+      } else if (model.includes("4.7") || model.includes("4.5")) {
         bodyObj.thinking = { type: "disabled" };
       }
 
@@ -198,7 +222,7 @@ async function handleGenerate(request, env, headerOrigin) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`,
+            "Authorization": `Bearer ${candKey}`,
             "User-Agent": "EssayMind-Worker/1.0",
           },
           body: JSON.stringify(bodyObj),
@@ -263,8 +287,9 @@ async function handleAsr(request, env, headerOrigin) {
     return jsonResponse({ ok: false, error: "音频文件大小超限（最大 15 MB）" }, 400, headerOrigin);
   }
 
-  const apiKey = String(env?.LLM_API_KEY || "").trim();
-  const baseUrl = String(env?.LLM_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  const apiKey = String(env?.ASR_API_KEY || env?.LLM_API_KEY || "").trim();
+  const rawBase = String(env?.ASR_BASE_URL || env?.LLM_BASE_URL || DEFAULT_BASE_URL).trim().replace(/\/+$/, "");
+  const baseUrl = rawBase.includes("modelscope.cn") ? DEFAULT_BASE_URL : rawBase;
   if (!apiKey) {
     return jsonResponse({ ok: false, error: "云端密钥尚未配置，请联系管理员在 Cloudflare 后台添加 LLM_API_KEY" }, 503, headerOrigin);
   }
@@ -321,12 +346,16 @@ export default {
       }
 
       if (pathname === "/api/health" && request.method === "GET") {
-        const hasKey = Boolean(String(env?.LLM_API_KEY || "").trim());
+        const hasKey = Boolean(String(env?.MODELSCOPE_API_KEY || env?.LLM_API_KEY || "").trim());
+        const cfgModels = String(env?.LLM_MODELS || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
         const body = {
           ok: true,
           hasKey,
-          models: ["glm-4.7-flash", "glm-4.5-flash", "glm-4-flash"],
-          retryPolicy: "4.7x2 -> 4.5x2 -> 4-flash",
+          models: cfgModels.length ? cfgModels : ["glm-4.7-flash", "glm-4.5-flash", "glm-4-flash"],
+          retryPolicy: cfgModels.length ? cfgModels.join(" -> ") : "4.7x2 -> 4.5x2 -> 4-flash",
           proxy: "cloudflare-worker",
         };
         logEvent("info", { event: "health", method: "GET", path: pathname, status: 200, hasKey, ms: Date.now() - startMs });

@@ -40,11 +40,13 @@ def load_env(path):
         "LLM_BASE_URL": "https://open.bigmodel.cn/api/paas/v4",
         "LLM_API_KEY": "",
         "LLM_MODELS": "glm-4.7-flash,glm-4.5-flash,glm-4-flash",
+        "ASR_BASE_URL": "https://open.bigmodel.cn/api/paas/v4",
+        "ASR_API_KEY": "",
     }
     vault_path = os.environ.get("ESSAYMIND_SECRETS_FILE") or VAULT_PATH
     _read_env_file(vault_path, cfg)
     _read_env_file(path, cfg)
-    for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODELS"):
+    for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODELS", "ASR_BASE_URL", "ASR_API_KEY"):
         env_val = os.environ.get(k, "").strip()
         if env_val:
             cfg[k] = env_val
@@ -135,7 +137,12 @@ def call_llm_with_fallback(mode, topic, draft, only47=False, memory_context=""):
         user_msg += f"\n\n[学生个人档案与记忆 · 请像带过他的专属语文老师一样自然照应]\n{memory_context}"
 
     if only47:
-        schedule = [("glm-4.7-flash", 4, [2.0, 3.5, 5.0])]
+        schedule = [(MODELS[0] if MODELS else "glm-4.7-flash", 4, [2.0, 3.5, 5.0])]
+    elif MODELS:
+        schedule = [
+            (m, 2 if idx == 0 else 1, [1.5] if idx == 0 else [])
+            for idx, m in enumerate(MODELS)
+        ]
     else:
         schedule = [
             ("glm-4.7-flash", 3, [1.8, 3.5]),
@@ -145,6 +152,7 @@ def call_llm_with_fallback(mode, topic, draft, only47=False, memory_context=""):
 
     url = f"{base_url}/chat/completions"
     fallback_log = []
+    is_ms = "modelscope.cn" in base_url.lower()
 
     for model, max_attempts, waits in schedule:
         for attempt in range(max_attempts):
@@ -157,7 +165,9 @@ def call_llm_with_fallback(mode, topic, draft, only47=False, memory_context=""):
                 "max_tokens": 1500,
                 "temperature": 0.4,
             }
-            if "4.7" in model or "4.5" in model:
+            if is_ms:
+                body_obj["enable_thinking"] = False
+            elif "4.7" in model or "4.5" in model:
                 body_obj["thinking"] = {"type": "disabled"}
 
             req = urllib.request.Request(
@@ -233,10 +243,10 @@ def parse_multipart_file(content_type, body):
 
 
 def call_asr_transcription(filename, content_type, audio_bytes):
-    api_key = CFG.get("LLM_API_KEY", "")
-    base_url = CFG.get("LLM_BASE_URL", "").rstrip("/")
+    api_key = CFG.get("ASR_API_KEY", "").strip() or CFG.get("LLM_API_KEY", "").strip()
+    base_url = CFG.get("ASR_BASE_URL", "https://open.bigmodel.cn/api/paas/v4").strip().rstrip("/")
     if not api_key or not base_url:
-        raise RuntimeError("本地 .env.local 或环境变量缺少 LLM_API_KEY")
+        raise RuntimeError("本地 .env.local 或环境变量缺少 ASR_API_KEY / LLM_API_KEY")
 
     boundary = "----EssayMindAsr" + uuid.uuid4().hex
     safe_name = re.sub(r'["\r\n\\]', "_", os.path.basename(filename or "audio.wav"))

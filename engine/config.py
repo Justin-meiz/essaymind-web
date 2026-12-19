@@ -17,6 +17,10 @@ DEFAULT_PRICE_PER_M_CNY: dict[str, tuple[float, float, float]] = {
     "glm-4.7-flash": (0.0, 0.0, 0.0),
     "glm-4.5-flash": (0.0, 0.0, 0.0),
     "glm-4-flash": (0.0, 0.0, 0.0),
+    "deepseek-ai/": (0.0, 0.0, 0.0),
+    "qwen/qwen3.8-flash-next": (0.0, 0.0, 0.0),
+    "qwen/qwen3.8-27b": (0.0, 0.0, 0.0),
+    "shanghai_ai_laboratory/": (0.0, 0.0, 0.0),
 }
 
 

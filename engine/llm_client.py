@@ -49,14 +49,19 @@ class OpenAICompatibleClient:
     """Thin async wrapper around OpenAI-compatible chat endpoints with cache telemetry extraction."""
 
     def __init__(self, base_url: str, api_key: str, max_concurrency: int | None = None):
+        self._base_url = base_url
         self._client = AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=95.0, max_retries=0)
         env_conc = os.environ.get("ESSAYMIND_MAX_CONCURRENCY", "").strip()
         if max_concurrency is not None:
             resolved_conc = max_concurrency
         elif env_conc.isdigit():
             resolved_conc = int(env_conc)
+        elif "modelscope.cn" in base_url.lower():
+            resolved_conc = 2
+        elif "bigmodel.cn" in base_url.lower():
+            resolved_conc = 1
         else:
-            resolved_conc = 1 if "bigmodel.cn" in base_url.lower() else 4
+            resolved_conc = 4
         self._sem = asyncio.Semaphore(max(1, resolved_conc))
         self._cooldown_until: dict[str, float] = {}
 
@@ -73,8 +78,26 @@ class OpenAICompatibleClient:
         context_hint: dict[str, Any] | None = None,
     ) -> LLMCallResult:
         prefix_sha = hashlib.sha256(system_prefix.encode("utf-8")).hexdigest()
+        is_ms = "modelscope.cn" in self._base_url.lower()
         schedule: list[tuple[str, int, tuple[float, ...]]] = [(model, 2, (1.5,))]
-        if "glm" in model.lower():
+        if is_ms:
+            ms_fbs = (
+                [
+                    ("Qwen/Qwen3.8-Flash-Next", 2, (1.5,)),
+                    ("Qwen/Qwen3.8-27B", 1, ()),
+                    ("Shanghai_AI_Laboratory/Intern-S2-Preview", 1, ()),
+                ]
+                if disable_thinking
+                else [
+                    ("Qwen/Qwen3.8-27B", 2, (1.5,)),
+                    ("deepseek-ai/DeepSeek-V4.1-Flash-1017", 1, ()),
+                    ("Qwen/Qwen3.8-Flash-Next", 1, ()),
+                ]
+            )
+            for fb, att, bks in ms_fbs:
+                if fb != model:
+                    schedule.append((fb, att, bks))
+        elif "glm" in model.lower():
             for fb in ("glm-4.5-flash", "glm-4-flash-250414", "glm-4-flash"):
                 if fb != model:
                     schedule.append((fb, 2 if fb == "glm-4.5-flash" else 1, (1.5,)))
@@ -85,7 +108,9 @@ class OpenAICompatibleClient:
             if self._cooldown_until.get(cand_model, 0.0) > now_mono:
                 continue
             req_max_tokens = max_tokens
-            if "glm-4.5" in cand_model.lower():
+            if is_ms:
+                req_max_tokens = min(max_tokens, 8192)
+            elif "glm-4.5" in cand_model.lower():
                 req_max_tokens = min(max_tokens, 8192)
             elif "glm-4-flash" in cand_model.lower():
                 req_max_tokens = min(max_tokens, 4096)
@@ -100,8 +125,11 @@ class OpenAICompatibleClient:
                     "max_tokens": req_max_tokens,
                     "temperature": temperature,
                 }
-                if disable_thinking and ("glm-4.7" in cand_model.lower() or "glm-4.5" in cand_model.lower()):
-                    kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
+                if disable_thinking:
+                    if is_ms:
+                        kwargs["extra_body"] = {"enable_thinking": False}
+                    elif "glm-4.7" in cand_model.lower() or "glm-4.5" in cand_model.lower():
+                        kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
 
                 try:
                     async with self._sem:
@@ -142,7 +170,7 @@ class OpenAICompatibleClient:
                 except Exception as exc:
                     last_exc = exc
                     err_txt = str(exc)
-                    if "1305" in err_txt or "访问量过大" in err_txt:
+                    if "1305" in err_txt or "访问量过大" in err_txt or "no provider supported" in err_txt:
                         self._cooldown_until[cand_model] = time.monotonic() + 90.0
                         break
                     if attempt < len(backoffs):
