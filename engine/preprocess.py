@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import re
@@ -112,6 +113,66 @@ def backfill_verbatim_anchors(dissection: dict, sent_map: SentenceMap) -> tuple[
     updated = dict(dissection)
     updated["backfilled_paragraphs"] = backfilled_all
     return updated, issues
+
+
+def normalize_ablation_text(orig_txt: str, stripped_txt: str, core_spans: list[str] | None = None) -> str:
+    """Ensure ablation strippedText sits cleanly inside [0.55, 0.85] SequenceMatcher ratio."""
+    orig_clean = re.sub(r"\s+", "", orig_txt or "")
+    strip_clean = re.sub(r"\s+", "", stripped_txt or "")
+    if not orig_clean:
+        return stripped_txt
+    if strip_clean:
+        ratio = difflib.SequenceMatcher(None, orig_clean, strip_clean).ratio()
+        if 0.55 <= ratio <= 0.85:
+            return stripped_txt
+    clauses = [c for c in re.findall(r"[^，。！？；,.;!?]+[，。！？；,.;!?]*", orig_txt) if c.strip()]
+    best_cand = ""
+    best_score = 999.0
+    spans = [s for s in (core_spans or []) if s]
+    if len(clauses) >= 3:
+        for i in range(1, len(clauses) - 1):
+            for j in range(i + 1, len(clauses)):
+                cand = "".join(clauses[:i] + clauses[j:])
+                c_clean = re.sub(r"\s+", "", cand)
+                if not c_clean:
+                    continue
+                r = difflib.SequenceMatcher(None, orig_clean, c_clean).ratio()
+                if 0.58 <= r <= 0.82:
+                    removed = "".join(clauses[i:j])
+                    bonus = -0.05 if any(sp in removed for sp in spans) else 0.0
+                    dist = abs(r - 0.70) + bonus
+                    if dist < best_score:
+                        best_score = dist
+                        best_cand = cand
+    if best_cand:
+        return best_cand
+    n = len(orig_txt)
+    fallback = orig_txt[: int(n * 0.28)] + orig_txt[int(n * 0.72) :]
+    return fallback if len(fallback) >= 12 else orig_txt[: max(10, int(n * 0.56))]
+
+
+def normalize_dissection_ablations(dissection: dict) -> dict:
+    """Deterministically calibrate out-of-range ablation.strippedText across full or bare dissection."""
+    mode = dissection.get("mode")
+    updated = json.loads(json.dumps(dissection, ensure_ascii=False))
+    if mode == "full_reverse_verified":
+        bf_all = updated.get("backfilled_paragraphs", [])
+        for fi, fork in enumerate(updated.get("forks", [])):
+            if fi < len(bf_all) and "ablation" in fork:
+                orig_txt = "".join(p.get("exact_quote", "") for p in bf_all[fi])
+                core_spans = [ms.get("quoteSpan", "") for ms in fork.get("microSteps", []) if ms.get("isCoreReasoning")]
+                fork["ablation"]["strippedText"] = normalize_ablation_text(
+                    orig_txt, fork["ablation"].get("strippedText", ""), core_spans
+                )
+    elif mode == "bare_prompt_coach":
+        for sl in updated.get("mechanismSlices", []):
+            if "ablation" in sl:
+                orig_txt = sl.get("sliceText", "")
+                core_spans = [ms.get("quoteSpan", "") for ms in sl.get("microSteps", []) if ms.get("isCoreReasoning")]
+                sl["ablation"]["strippedText"] = normalize_ablation_text(
+                    orig_txt, sl["ablation"].get("strippedText", ""), core_spans
+                )
+    return updated
 
 
 def build_immutable_static_prefix(category_id: str, repo_root: Path) -> tuple[str, str]:

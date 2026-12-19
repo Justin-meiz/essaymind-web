@@ -50,7 +50,7 @@ class OpenAICompatibleClient:
 
     def __init__(self, base_url: str, api_key: str, max_concurrency: int | None = None):
         self._base_url = base_url
-        self._client = AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=95.0, max_retries=0)
+        self._client = AsyncOpenAI(base_url=base_url, api_key=api_key, timeout=125.0, max_retries=0)
         env_conc = os.environ.get("ESSAYMIND_MAX_CONCURRENCY", "").strip()
         if max_concurrency is not None:
             resolved_conc = max_concurrency
@@ -90,6 +90,7 @@ class OpenAICompatibleClient:
                 if disable_thinking
                 else [
                     ("Qwen/Qwen3.8-27B", 2, (1.5,)),
+                    ("deepseek-ai/DeepSeek-V4-Pro-0813", 1, ()),
                     ("deepseek-ai/DeepSeek-V4.1-Flash-1017", 1, ()),
                     ("Qwen/Qwen3.8-Flash-Next", 1, ()),
                 ]
@@ -109,7 +110,10 @@ class OpenAICompatibleClient:
                 continue
             req_max_tokens = max_tokens
             if is_ms:
-                req_max_tokens = min(max_tokens, 8192)
+                if "qwen" in cand_model.lower() or "intern" in cand_model.lower():
+                    req_max_tokens = min(max_tokens, 8192)
+                else:
+                    req_max_tokens = min(max_tokens, 12288)
             elif "glm-4.5" in cand_model.lower():
                 req_max_tokens = min(max_tokens, 8192)
             elif "glm-4-flash" in cand_model.lower():
@@ -170,7 +174,15 @@ class OpenAICompatibleClient:
                 except Exception as exc:
                     last_exc = exc
                     err_txt = str(exc)
-                    if "1305" in err_txt or "访问量过大" in err_txt or "no provider supported" in err_txt:
+                    err_low = err_txt.lower()
+                    if (
+                        "1305" in err_txt
+                        or "访问量过大" in err_txt
+                        or "no provider supported" in err_low
+                        or "timed out" in err_low
+                        or "timeout" in err_low
+                        or isinstance(exc, TimeoutError)
+                    ):
                         self._cooldown_until[cand_model] = time.monotonic() + 90.0
                         break
                     if attempt < len(backoffs):

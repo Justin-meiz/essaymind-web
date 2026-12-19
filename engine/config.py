@@ -56,7 +56,7 @@ class EngineConfig:
     fast_api_key: str
     fast_model: str
     max_retries: int = 2
-    max_tokens_fast: int = 8192
+    max_tokens_fast: int = 12288
     max_tokens_strong: int = 12288
     unified_stage1: bool = True
     fast_pool_warmup: bool = True

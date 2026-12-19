@@ -25,6 +25,7 @@ from engine.preprocess import (
     build_immutable_static_prefix,
     build_slim_strong_prefix,
     classify_essay_type_heuristic,
+    normalize_dissection_ablations,
     split_into_sentences,
 )
 from engine.prompt_vault import load_private_prompts
@@ -70,10 +71,11 @@ def _format_sent_map(sent_map: SentenceMap) -> str:
 _MODULE_RULES: dict[str, str] = {
     "stage1_truth": (
         "【stage1_truth 强推理单核审题总控硬规则】\n"
-        "- atomicDeconstruction：从题干字面逆推 5 层折叠信息；surface_locks（2-6项）每项 surface_span 必须是原始题干精确连续子串且覆盖 >=2 种不同 lock_role；\n"
+        "- promptLocks（2-3项）：每项字段名严格为 {\"phrase\": \"原题连续子串\", \"group\": \"time\"|\"actor\"|\"result\", \"groupLabel\": \"中文标签\", \"unlock\": \"破锁说明\"}，group 只能取英文 time/actor/result 之一，phrase 彼此绝不重叠！\n"
+        "- hiddenPreconditions（>=2项）：每项字段名严格为 {\"surfacePhrase\": \"原题连续子串\", \"impliedPremise\": \"...\", \"coreConflict\": \"...\"}；switches 每项为 {\"keyword\": \"...\", \"explain\": \"...\"}。\n"
+        "- atomicDeconstruction：surface_locks（2-6项）每项 surface_span 必须是原题干精确连续子串且覆盖 >=2 种不同 lock_role（time_space/actor_relation/stance_constraint/mechanism_part）；\n"
         "- implicit_context_premise 与 unpacked_premise 必须揭示题干未明写的现实处境/限制，严禁复述原题字面（EchoRatio <= 0.35），严禁使用“蕴含深刻哲理/引发深入思考/具有重要时代意义/辩证统一/缺一不可/相辅相成/共同进步”；\n"
         "- rejected_naive_reading 与 language_boundary_not_this 每条必须显式包含否定或错解词（如 不是/不等于/并非/误以为/忽略）；\n"
-        "- promptLocks（2-3项）每项 phrase 必须是原始题干精确连续子串且彼此绝不重叠；hiddenPreconditions[].surfacePhrase 也必须是原始题干精确连续子串；\n"
         "- conceptAnalysis.keyTerms（>=2项）每项 term 必须是原始题干精确连续子串；angles（>=3项）必须且只能有 1 项 isAuthorLevel: true；\n"
         "- deepDims（>=3项）每项 options 至少 2 项且恰好 1 项 isDeep: true；selectedConceptIds 必须从系统前缀 CONCEPT BANK 中严格选 2 个真实 id；paragraphRoles 严格输出 3 个推进阶段角色说明。"
     ),
@@ -92,15 +94,15 @@ _MODULE_RULES: dict[str, str] = {
         "【w2_dissection_full 专属硬规则】\n"
         "- mode 固定为 \"full_reverse_verified\"，不要输出 backfilled_paragraphs（或填 []）。\n"
         "- forks 数组长度必须严格等于 Stage 1b paragraphRoles 长度（3段）；按段落顺序把上方范文 pX_sY 句号划入各 fork 的 sentence_ids，严禁编造不存在的 ID。\n"
-        "- 每个 fork 的 bone.index 按 1, 2, 3 连续递增；glossary 可留 [] 或填该 fork 原句精确词组。\n"
+        "- 每个 fork 的 bone.index 按 1, 2, 3 连续递增；每个 fork 的 microSteps 严格精炼为 2-3 步（每字段简练 15-45 字），glossary 留 [] 或最多 2 项。\n"
         "- microSteps[].sentence_id 必须属于该 fork 的 sentence_ids，且 quoteSpan 与 concrete_evidence_span 必须是该 sentence_id 原句中的精确连续子串（一字不差、标点不改）。\n"
-        "- ablation.strippedText 必须通过直接复制该 fork 全部原句并删去其中约 25%-35% 的中间句子生成（严禁大段改写，确保字符相似度严格落在 0.60-0.80）。"
+        "- ablation.strippedText 必须通过直接复制该 fork 全部原句并删去其中约 40%-50% 的中间推演字句生成（严禁大段改写，确保字符相似度严格落在 0.60-0.80）。"
     ),
     "w2_dissection_bare": (
         "【w2_dissection_bare 专属硬规则】\n"
         "- mode 固定为 \"bare_prompt_coach\"，严禁输出任何整篇范文字段（无 forks/paragraphs）。\n"
         "- mechanismSlices 固定严格 2 项；每项 sliceText 字数严格在 130-220 字之间。\n"
-        "- microSteps[].quoteSpan 必须是对应 sliceText 的精确连续子串；ablation.strippedText 必须复制 sliceText 并删去中间约 30% 字句生成（相似度严格在 0.60-0.80）。"
+        "- microSteps[].quoteSpan 必须是对应 sliceText 的精确连续子串；ablation.strippedText 必须复制 sliceText 并删去中间约 40%-50% 推演字句生成（相似度严格在 0.60-0.80）。"
     ),
     "w2_concepts": (
         "【w2_concepts 专属硬规则】\n"
@@ -135,9 +137,14 @@ def _build_worker_prompt(
     error_feedback: str,
 ) -> str:
     schema_json = json.dumps(schema_cls.model_json_schema(), ensure_ascii=False, separators=(",", ":"))
+    cot_hint = (
+        "请直接输出唯一一个 ```json ... ``` 代码块（思考已在内部完成，严禁再写 <reasoning> 标签；每个字符串字段简练精准、控制在 15–55 字内，防超长截断），"
+        if module_id in ("stage1_truth", "stage1b_blueprint", "stage3_audit", "w2_dissection_full")
+        else "请先在 <reasoning>...</reasoning> 内用不超过 150 字简短推演，随后输出唯一一个 ```json ... ``` 代码块，"
+    )
     parts = [
         f"模块指令：{module_id}。\n"
-        "请先在 <reasoning>...</reasoning> 内用不超过 180 字简短推演，随后输出唯一一个 ```json ... ``` 代码块，顶层字段严格匹配下方 JSON Schema（禁止包裹多余外层键、禁止添加未声明字段）。\n"
+        f"{cot_hint}顶层字段严格匹配下方 JSON Schema（禁止包裹多余外层键、禁止添加未声明字段）。\n"
         "纯净红线：严禁出现空泛吹捧词（深刻有力/切中本质/发人深省/高屋建瓴/一针见血/逻辑严密/论证充分/升华主题/入木三分/妙笔生花/画龙点睛/直击灵魂/字字珠玑/行云流水/滴水不漏）、"
         "浮夸词（碾压/秒杀/彻底/一键/坐实/真金白银/微米级/100%/完美/血肉/瞬间）、装饰与后台词（刀/骨头/岔路/闯关/排雷/X光/猜棋/聚光灯/随手译/去滤镜/埋引线/浅层归因/双向合谋/AI味/当贴纸/硬贴标签/防自欺/概念显微镜/生活痛感/底层机制/大白话讲透/硬甩名词），"
         "严禁编造带引号名人名言或无出处调查百分比统计数据！绝对禁止使用“瞬间”二字（可改用“顷刻/刹那/几秒内”）。\n"
@@ -223,11 +230,19 @@ async def run_worker_with_localized_retry(
                 parsed_dict = validated.model_dump()
                 if module_id == "w2_dissection_full" and "sent_map" in ctx:
                     parsed_dict, _ = backfill_verbatim_anchors(parsed_dict, ctx["sent_map"])
+                if module_id in ("w2_dissection_full", "w2_dissection_bare") and not getattr(client, "inject_faults", {}).get(module_id):
+                    parsed_dict = normalize_dissection_ablations(parsed_dict)
                 violations = redline_gate.validate_module(module_id, parsed_dict, ctx)
             except Exception as exc:
                 violations.append(f"SCHEMA_OR_PARSE_ERROR: {type(exc).__name__}: {str(exc)[:220]}")
 
         status = "ready" if not violations else ("retry" if attempt <= max_retries else "failed")
+        print(
+            f"[WORKER] {sample_id} {module_id} att={attempt} -> {status} ({call_res.model}, "
+            f"lat={call_res.latency_ms}ms, c={call_res.cached_tokens}/{call_res.prompt_tokens}, out={call_res.completion_tokens}) "
+            f"{violations[0][:100] if violations else ''}",
+            flush=True,
+        )
         if traces is not None:
             traces.append(
                 ModuleTrace(
