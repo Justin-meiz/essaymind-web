@@ -726,46 +726,69 @@
   }
 
   .sticky-hl {
-    background: rgba(254, 240, 138, 0.48);
+    background: rgba(254, 240, 138, 0.44);
     border-bottom: 1.5px solid #D97706;
-    border-radius: 2px;
-    padding: 0 1px;
+    border-radius: 3px;
+    padding: 0 2px;
+    transition: background-color .18s ease, box-shadow .18s ease;
+  }
+  .sticky-hl.is-open {
+    background: rgba(251, 191, 36, 0.34);
+    border-bottom-width: 2px;
+    box-shadow: 0 1px 0 rgba(217, 119, 6, 0.25);
   }
   .sticky-pin {
     display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--amber-border); background: #FEF3C7; color: #9A5513;
-    border-radius: 4px; font-size: 11px; line-height: 1.2; padding: 0 4px;
-    margin: 0 2px; vertical-align: 1px; cursor: pointer; font-family: sans-serif;
+    border-radius: 99px; font-size: 11px; line-height: 1.2; padding: 1px 6px;
+    min-height: 22px; margin: 0 3px; vertical-align: 1px; cursor: pointer;
+    font-family: sans-serif; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(154, 85, 19, 0.12);
+    transition: background-color .15s ease, transform .15s ease, border-color .15s ease;
   }
-  .sticky-pin:hover { background: #FDE68A; }
+  .sticky-pin:hover { background: #FDE68A; border-color: #D97706; }
+  .sticky-pin.is-open { background: var(--amber); color: #fff; border-color: var(--amber); }
   .mark-btn.has-notes { border-color: var(--amber-border); background: var(--amber-bg); color: var(--amber); }
   .sticky-card {
     position: relative; border: 1px solid #EDD4AA; border-left: 4px solid var(--amber);
-    background: #FFFDF5; border-radius: 7px; font-size: 12.6px;
-    box-shadow: 0 1px 2px rgba(154, 85, 19, 0.06);
+    background: #FFFDF6; border-radius: 8px; font-size: 12.8px;
+    box-shadow: 0 2px 6px rgba(154, 85, 19, 0.05);
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    min-width: 0; max-width: 100%;
   }
   .sticky-card.note { border-color: var(--primary-border); border-left-color: var(--primary); background: #F8FCFC; }
   .sticky-card.star { border-color: #B8DEC9; border-left-color: #1D7A56; background: #F4FBF7; }
-  .sticky-card.resolved { opacity: 0.72; }
+  .sticky-card.resolved { opacity: 0.74; }
+  .sticky-card.sticky-flash { animation: stickyFlash 1.2s ease-out both; }
+  @keyframes stickyFlash {
+    from { box-shadow: 0 0 0 3px rgba(22, 91, 91, 0.35); }
+    to { box-shadow: 0 2px 6px rgba(154, 85, 19, 0.05); }
+  }
   .sticky-head {
-    width: 100%; border: none; background: transparent; padding: 6px 10px;
+    width: 100%; border: none; background: transparent; padding: 8px 11px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    text-align: left; font-size: 12.2px; color: var(--ink-2);
+    text-align: left; font-size: 12.5px; color: var(--ink-2);
   }
   .sticky-head-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .sticky-toggle-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
-  .sticky-card.open { padding: 8px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .sticky-card.open { padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
   .sticky-head-open { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sticky-quote-ref {
+    font-size: 12.2px; color: var(--ink-2); border-left: 2.5px solid var(--border-strong);
+    padding: 3px 8px; background: rgba(255, 255, 255, 0.65); border-radius: 0 4px 4px 0;
+  }
+  .sticky-note-body { color: var(--ink); line-height: 1.6; white-space: pre-line; }
   .essay-sticky-tray {
     background: #FFFBEB; border: 1px solid var(--amber-border); border-left: 4px solid var(--amber);
-    border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 12.8px;
+    border-radius: 9px; padding: 9px 12px; margin-bottom: 12px; font-size: 12.8px;
   }
   .tray-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .tray-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .tray-item {
-    border: 1px solid var(--amber-border); background: #fff; border-radius: 6px;
-    padding: 6px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    width: 100%; text-align: left; font-size: 12.4px; color: var(--ink);
+    border: 1px solid var(--amber-border); background: #fff; border-radius: 7px;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; text-align: left; font-size: 12.5px; color: var(--ink);
+    min-width: 0; transition: border-color .15s ease, background-color .15s ease;
   }
   .tray-item:hover { border-color: var(--primary); background: #F8FBFB; }
   .nav-pin-badge {
@@ -774,20 +797,144 @@
   }
   .nav-pin-badge.has-doubt { background: var(--amber-bg); color: var(--amber); }
 
-  /* v5.2 Slow-Thinking Mode, Key Underline Highlights, Transfer Chain & Calm Motion */
-  .slow-btn.active { background: #F4EFE6; border-color: #C7B99E; color: #5C4928; }
-  body.slow-mode { background: #FAF7F0; line-height: 1.9; }
+  /* Prerequisite Concept Back-Tracing Ladder (L2 -> L1 -> L0) */
+  .ladder-card-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .ladder-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .tier-dots {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--soft); border: 1px solid var(--border); border-radius: 99px;
+    padding: 2px 7px; font-size: 11px; font-weight: 700; color: var(--muted); flex-shrink: 0;
+  }
+  .tier-pill { padding: 0 4px; border-radius: 4px; color: var(--muted); transition: all .15s ease; }
+  .tier-pill.on-l2 { background: var(--primary); color: #fff; }
+  .tier-pill.on-l1 { background: #1D4ED8; color: #fff; }
+  .tier-pill.on-l0 { background: var(--amber); color: #fff; }
+  .ladder-l2-box {
+    background: #F6FAFA; border: 1px solid var(--primary-border); border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0; padding: 9px 11px; font-size: 13.2px; line-height: 1.65; color: var(--ink);
+  }
+  .ladder-tier-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 1px 7px; border-radius: 99px; margin-bottom: 4px;
+  }
+  .ladder-tier-tag.t-l2 { background: var(--primary-bg); color: var(--primary); }
+  .ladder-tier-tag.t-l1 { background: #EFF6FF; color: #1D4ED8; }
+  .ladder-tier-tag.t-l0 { background: var(--amber-bg); color: var(--amber); }
+  .ladder-boundary {
+    font-size: 12.2px; color: var(--amber); background: #FFFBF4;
+    border: 1px solid var(--amber-border); border-radius: 6px; padding: 6px 9px; line-height: 1.55;
+  }
+  .ladder-chain {
+    position: relative; margin-left: 8px; padding-left: 14px;
+    border-left: 2px solid var(--primary-border);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ladder-node { position: relative; }
+  .ladder-node::before {
+    content: ""; position: absolute; left: -20px; top: 12px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--primary); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--primary-border);
+  }
+  .ladder-node.node-l1::before { background: #2563EB; box-shadow: 0 0 0 1px #BFDBFE; }
+  .ladder-node.node-l0::before { background: var(--amber); box-shadow: 0 0 0 1px var(--amber-border); }
+  .ladder-l1-box {
+    background: #F8FAFF; border: 1px solid #DBEAFE; border-radius: 8px;
+    padding: 9px 11px; font-size: 12.8px; color: var(--ink);
+  }
+  .ladder-gears { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .ladder-gear {
+    display: flex; align-items: flex-start; gap: 7px;
+    background: #fff; border: 1px solid #E5EDFF; border-radius: 6px; padding: 6px 9px; line-height: 1.55;
+  }
+  .ladder-gear-num {
+    width: 18px; height: 18px; border-radius: 50%; background: #DBEAFE; color: #1D4ED8;
+    font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .ladder-l0-box {
+    background: var(--amber-bg); border: 1px solid var(--amber-border); border-radius: 8px;
+    padding: 9px 11px; font-size: 12.8px; color: #5C3008; line-height: 1.62;
+  }
+  .ladder-flow-chip {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 11.8px; font-weight: 600; color: var(--primary);
+    background: var(--primary-bg); border-radius: 6px; padding: 5px 9px;
+  }
+  .ladder-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 11px; border-radius: 8px;
+    border: 1px dashed var(--primary-border); background: #F5FAFA; color: var(--primary);
+    font-size: 12.6px; font-weight: 600; text-align: left;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .ladder-btn:hover { background: var(--primary-bg); border-style: solid; border-color: var(--primary); }
+  .ladder-btn.to-l0 { border-color: var(--amber-border); background: #FFFBF2; color: var(--amber); }
+  .ladder-btn.to-l0:hover { background: var(--amber-bg); border-style: solid; border-color: var(--amber); }
+  .ladder-btn-hint { font-size: 11.5px; opacity: 0.85; font-weight: 500; flex-shrink: 0; }
+  .ladder-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .precond-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+  .precond-item {
+    border: 1px solid var(--border); background: #FCFBF9; border-radius: 8px;
+    padding: 9px 11px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.8px;
+  }
+
+  /* Slow-Thinking Dual-Literacy Sanctuary, Key Underlines & Calm Motion */
+  .slow-btn.active { background: #EFE6D5; border-color: #BFA982; color: #543D1B; }
+  body.slow-mode {
+    --bg: #F5EFE6;
+    --surface: #FFFDF8;
+    --soft: #EFE8DC;
+    --border: #E2D9C8;
+    --border-strong: #CEC2AD;
+    --ink: #242019;
+    --ink-2: #4A4338;
+    --muted: #786E5E;
+    background: var(--bg);
+    line-height: 1.92;
+  }
+  body.slow-mode .topbar { background: rgba(245, 239, 230, 0.94); border-bottom-color: #E2D9C8; }
+  body.slow-mode .left-nav {
+    background: #FAF6EE; border-color: #E6DDD0; opacity: 0.82;
+    transition: opacity .2s ease;
+  }
+  body.slow-mode .left-nav:hover,
+  body.slow-mode .left-nav:focus-within { opacity: 1; }
   body.slow-mode .right-panel,
   body.slow-mode .sample-switcher,
   body.slow-mode .quick-bar { display: none; }
-  body.slow-mode .shell { grid-template-columns: 190px minmax(0, 740px); max-width: 980px; }
+  body.slow-mode .shell { grid-template-columns: 185px minmax(0, 740px); max-width: 980px; }
   body.slow-mode .main-col { max-width: 740px; width: 100%; margin: 0 auto; }
-  body.slow-mode .card { background: #FFFDF8; }
-  .slow-banner {
-    background: #F4EFE6; border: 1px solid #DFD5C3; border-left: 4px solid #8A6B3E;
-    border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
-    font-size: 12.8px; color: #5C4928;
+  body.slow-mode .card {
+    background: #FFFDF9; border-color: #E2D9C8;
+    box-shadow: 0 8px 28px rgba(48, 36, 18, 0.045);
+    padding: 28px 32px;
   }
+  body.slow-mode .para-card {
+    background: #FAF5EC; border-color: #E2D9C8;
+    padding: 18px 20px; border-radius: 10px;
+  }
+  body.slow-mode .para-text {
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 17px; line-height: 2.05; letter-spacing: 0.015em; color: #1F1B15;
+  }
+  body.slow-mode .step-quote {
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+    font-size: 14.5px; line-height: 1.82; background: #F7F1E6;
+  }
+  body.slow-mode .logic-span.is-dim { opacity: 0.36; }
+  body.slow-mode .logic-span.is-lit {
+    background: rgba(245, 196, 81, 0.24);
+    box-shadow: inset 0 -2px 0 rgba(180, 110, 20, 0.3);
+  }
+  .slow-banner {
+    background: #F4EDE0; border: 1px solid #DFD3BE; border-left: 4px solid #8A6B3E;
+    border-radius: 9px; padding: 10px 13px; margin-bottom: 14px;
+    font-size: 12.8px; color: #543D1B;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .slow-banner-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .slow-rhythm-cues { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.2px; color: #6F5935; }
   .key-u {
     border-bottom: 1.5px solid #D97706;
     background: rgba(254, 243, 199, 0.45);
@@ -801,10 +948,12 @@
     from { background-color: rgba(254, 240, 138, 0.85); }
     to { background-color: rgba(254, 243, 199, 0.45); }
   }
-  .calm-reveal { animation: calmReveal .28s ease-out both; }
+  .calm-reveal { animation: calmReveal .24s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .kw-sweep { animation: kwSweep .65s ease-out both; }
   @media (prefers-reduced-motion: reduce) {
-    .calm-reveal, .kw-sweep { animation: none !important; }
+    html { scroll-behavior: auto; }
+    .calm-reveal, .kw-sweep, .sticky-card.sticky-flash { animation: none !important; }
+    *, *::before, *::after { transition: none !important; }
   }
   .transfer-box {
     margin-top: 14px; border: 1px solid var(--primary-border); background: #F7FAFA;
@@ -911,7 +1060,7 @@
   @media (max-width: 1079px) {
     .topbar {
       height: auto; min-height: 48px; flex-wrap: wrap;
-      padding: 8px 12px; gap: 6px;
+      padding: 8px 14px; gap: 6px;
     }
     .top-left { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; }
     .brand-btn { min-width: 0; max-width: 100%; flex: 0 1 auto; }
@@ -927,20 +1076,24 @@
     body.slow-mode .shell,
     .shell {
       grid-template-columns: minmax(0, 1fr);
-      max-width: 720px; width: 100%;
-      padding: 12px 12px 56px; gap: 12px; justify-content: stretch;
+      max-width: 760px; width: 100%;
+      padding: 14px 16px 64px; gap: 14px; justify-content: stretch;
     }
     .left-nav { position: static; padding: 8px; min-width: 0; max-width: 100%; overflow: hidden; }
     .main-col { min-width: 0; max-width: 100%; }
-    .nav-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 4px; }
-    .nav-item { white-space: nowrap; width: auto; flex-shrink: 0; padding: 5px 10px; }
+    .nav-list { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px; }
+    .nav-item { white-space: nowrap; width: auto; flex-shrink: 0; padding: 6px 11px; min-height: 36px; }
     .sample-strip { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .sample-strip .btn { flex-shrink: 0; }
     .right-panel { display: none; }
     .mobile-only { display: inline-flex; }
-    .concept-grid { grid-template-columns: 1fr; }
     .pillar-mastery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .card { padding: 16px 14px; overflow-wrap: break-word; word-break: break-word; }
+    .card, body.slow-mode .card { padding: 20px 18px; overflow-wrap: break-word; word-break: break-word; }
+    .drawer { width: min(440px, 100%); }
+  }
+
+  @media (max-width: 759px) {
+    .concept-grid, .nb-grid { grid-template-columns: 1fr; }
   }
 
   .phone-only { display: none; }
@@ -955,6 +1108,7 @@
       flex-wrap: nowrap; height: 48px; min-height: 48px; padding: 0 10px; gap: 6px;
     }
     .top-left { width: auto; flex: 1 1 auto; min-width: 0; }
+    .brand-btn { min-height: 40px; }
     .top-actions {
       width: auto; flex: 0 0 auto; border-top: none; padding: 0; overflow: visible; gap: 5px;
     }
@@ -963,14 +1117,38 @@
     .sample-switcher { display: none; }
     .topbar .top-meta, .topbar .io-pill { display: none; }
     .top-title { font-size: 14.5px; }
-    .btn { padding: 6px 10px; font-size: 12.5px; }
-    .btn-sm { padding: 4px 8px; font-size: 12px; }
-    .seg-btn { padding: 4px 8px; font-size: 12px; }
-    .home-wrap { padding: 14px 12px 84px; }
-    .shell, .cover-wrap { padding-bottom: 84px; }
-    .hero { padding: 15px 14px; }
-    .prompt-box { padding: 12px 13px; font-size: 14.5px; }
-    .para-text { font-size: 15.5px; line-height: 1.82; }
+    .topbar .seg-btn { min-height: 34px; padding: 4px 9px; font-size: 12px; }
+    #btn-open-mtools { min-height: 36px; min-width: 44px; padding: 4px 10px; font-size: 12.5px; }
+
+    /* Tap targets >=44px on phone viewports */
+    .btn:not(#btn-open-mtools), .opt-btn, .tab-btn, .cat-tab, .nav-item,
+    .rail-pill, .ladder-btn, .mark-btn, .rate-pill, .rev-rate-btn,
+    .mtools-row .btn {
+      min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .opt-btn { justify-content: flex-start; padding: 10px 12px; }
+    .ladder-btn { justify-content: space-between; padding: 10px 12px; }
+    .rev-rate-btn { flex-direction: column; padding: 10px 8px; }
+    .sticky-head, .tray-item { min-height: 44px; padding: 9px 11px; }
+    .ann-act-btn { min-height: 36px; padding: 5px 9px; display: inline-flex; align-items: center; }
+    .btn { padding: 8px 12px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+
+    /* 390px card breathing room & zero horizontal overflow */
+    .home-wrap { padding: 14px 14px 92px; }
+    .shell, .cover-wrap { padding: 12px 12px 92px; }
+    .hero { padding: 16px 14px; }
+    .card { padding: 18px 15px; border-radius: 12px; }
+    body.slow-mode .card { padding: 20px 16px; }
+    body.slow-mode .para-card { padding: 15px 14px; }
+    body.slow-mode .para-text { font-size: 16px; line-height: 1.94; }
+    .nb-card, .concept-card, .step-box, .para-card { padding: 14px 13px; min-width: 0; max-width: 100%; }
+    .card, .nb-card, .concept-card, .sticky-card, .tray-item, .kv-box, .ladder-l2-box, .ladder-l1-box, .ladder-l0-box {
+      overflow-wrap: break-word; word-break: break-word;
+    }
+    .prompt-box { padding: 13px 14px; font-size: 14.5px; }
+    .para-text { font-size: 15.5px; line-height: 1.84; }
     .input-line, .textarea { min-width: 0; font-size: 16px; }
     .think-row .input-line, .ai-lab .input-line { flex: none; width: 100%; }
     .pager, .step-foot, .lock-tip-bar, .gloss-bar { flex-wrap: wrap; gap: 8px; }
@@ -978,7 +1156,12 @@
     .kv-row, .formula-steps, .nb-grid, .prewrite-grid { grid-template-columns: 1fr; }
     .left-nav { padding: 6px; }
     .nav-head, .thin-track, .left-nav > div:last-child { display: none; }
-    .toast { bottom: 72px; }
+    .drawer { width: 100%; padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px)); }
+    .sel-pop-btn { min-height: 40px; padding: 6px 10px; }
+    .toast {
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      max-width: calc(100vw - 28px); text-align: center;
+    }
     .mobile-dock {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
@@ -987,17 +1170,21 @@
       padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
       gap: 4px;
     }
+    body.slow-mode .mobile-dock {
+      background: rgba(245, 239, 230, 0.96);
+      border-top-color: #E2D9C8;
+    }
     .dock-btn {
       border: none; background: transparent; color: var(--ink-2);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; padding: 4px 2px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      min-height: 44px; gap: 2px; padding: 5px 4px; border-radius: 8px; font-size: 11px; font-weight: 600;
       position: relative;
     }
     .dock-btn.active { color: var(--primary); background: var(--primary-bg); }
     .dock-btn:disabled { opacity: 0.45; cursor: default; }
     .dock-ic { font-size: 16px; line-height: 1.1; }
     .dock-badge {
-      position: absolute; top: 1px; right: 12px;
+      position: absolute; top: 2px; right: calc(50% - 22px);
       min-width: 15px; height: 15px; padding: 0 4px; border-radius: 99px;
       background: var(--amber); color: #fff; font-size: 10px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center;
@@ -1180,6 +1367,8 @@ const memUi = {
   revRecallText: '',
   revSelfChecks: {},
   stickyOpen: {},
+  nbLadderDepth: {},
+  flashStickyId: '',
   essayTrayOpen: false,
   step1GateWarn: false,
   summaryGateWarn: false,
@@ -1797,6 +1986,7 @@ function getProg(sid) {
       halfOpen: false,
       flawsOpen: false,
       conceptMicroOpen: {},
+      conceptLadderDepth: {},
       warmupOpen: {},
       warmupChoice: {},
       warmupDone: {},
@@ -1818,6 +2008,7 @@ function getProg(sid) {
   p.summaryOutCounted = !!p.summaryOutCounted;
   p.pathA = p.pathA || {};
   p.conceptMicroOpen = p.conceptMicroOpen || {};
+  p.conceptLadderDepth = p.conceptLadderDepth || {};
   p.warmupOpen = p.warmupOpen || {};
   p.warmupChoice = p.warmupChoice || {};
   p.warmupDone = p.warmupDone || {};
@@ -1992,7 +2183,8 @@ function renderPinsAtEnd(pos, annRanges) {
   for (const a of annRanges) {
     if (a.end === pos) {
       const icon = (a.kind === 'doubt' && !a.resolved) ? '❓' : '📌';
-      out += `<button type="button" class="sticky-pin" data-sticky-jump="${esc(a.id)}" title="点击展开我的便利贴">${icon}</button>`;
+      const openCls = memUi.stickyOpen[a.id] ? ' is-open' : '';
+      out += `<button type="button" class="sticky-pin${openCls}" data-sticky-jump="${esc(a.id)}" aria-expanded="${memUi.stickyOpen[a.id] ? 'true' : 'false'}" title="点击展开我的便利贴">${icon}</button>`;
     }
   }
   return out;
@@ -2003,7 +2195,8 @@ function renderPinsInRange(start, end, annRanges) {
   for (const a of annRanges) {
     if (a.end > start && a.end <= end) {
       const icon = (a.kind === 'doubt' && !a.resolved) ? '❓' : '📌';
-      out += `<button type="button" class="sticky-pin" data-sticky-jump="${esc(a.id)}" title="点击展开我的便利贴">${icon}</button>`;
+      const openCls = memUi.stickyOpen[a.id] ? ' is-open' : '';
+      out += `<button type="button" class="sticky-pin${openCls}" data-sticky-jump="${esc(a.id)}" aria-expanded="${memUi.stickyOpen[a.id] ? 'true' : 'false'}" title="点击展开我的便利贴">${icon}</button>`;
     }
   }
   return out;
@@ -2023,9 +2216,11 @@ function renderSliceWithAnns(fullText, sliceStart, sliceEnd, annRanges, withPins
   let out = '';
   for (let i = 0; i < sortedPts.length - 1; i++) {
     const s = sortedPts[i], e = sortedPts[i + 1];
-    const isHl = annRanges.some(a => a.start <= s && a.end >= e);
+    const hitAnns = annRanges.filter(a => a.start <= s && a.end >= e);
+    const isHl = hitAnns.length > 0;
+    const isOpenHl = isHl && hitAnns.some(a => !!memUi.stickyOpen[a.id]);
     const txt = esc(fullText.slice(s, e));
-    out += isHl ? `<span class="sticky-hl">${txt}</span>` : txt;
+    out += isHl ? `<span class="sticky-hl${isOpenHl ? ' is-open' : ''}">${txt}</span>` : txt;
     if (withPins) out += renderPinsAtEnd(e, annRanges);
   }
   return out;
@@ -2198,13 +2393,14 @@ function renderGlossBar(glossary, scope) {
 function renderStickyCard(a) {
   const km = ANN_KIND_META[a.kind] || ANN_KIND_META.note;
   const isOpen = !!memUi.stickyOpen[a.id];
+  const flashCls = memUi.flashStickyId === a.id ? ' sticky-flash' : '';
   const statusTag = a.kind === 'doubt' ? (a.resolved ? '（已通）' : '（未解）') : '';
   const rawSummary = (a.noteText || a.excerpt || '').replace(/\s+/g, ' ').trim();
   const shortSummary = rawSummary.slice(0, 22) + (rawSummary.length > 22 ? '…' : '');
   if (!isOpen) {
     return `
-      <div class="sticky-card ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}" id="sticky-${esc(a.id)}">
-        <button type="button" class="sticky-head" data-sticky-toggle="${esc(a.id)}">
+      <div class="sticky-card ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}${flashCls}" id="sticky-${esc(a.id)}">
+        <button type="button" class="sticky-head" data-sticky-toggle="${esc(a.id)}" aria-expanded="false">
           <span class="sticky-head-txt">📌 便利贴 · ${km.icon} ${km.short}${statusTag}${shortSummary ? ` · 「${esc(shortSummary)}」` : ''}</span>
           <span class="sticky-toggle-lbl">展开 ▾</span>
         </button>
@@ -2212,7 +2408,7 @@ function renderStickyCard(a) {
     `;
   }
   return `
-    <div class="sticky-card open ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}" id="sticky-${esc(a.id)}">
+    <div class="sticky-card open calm-reveal ${esc(a.kind)} ${a.resolved ? 'resolved' : ''}${flashCls}" id="sticky-${esc(a.id)}">
       <div class="sticky-head-open">
         <div class="ann-meta">
           <strong>📌 便利贴 · ${km.icon} ${km.label}</strong>
@@ -2225,11 +2421,127 @@ function renderStickyCard(a) {
           ${a.kind === 'doubt' ? `<button type="button" class="ann-act-btn" data-ann-resolve="${esc(a.id)}">${a.resolved ? '标回未懂' : '我懂了'}</button>` : ''}
           <button type="button" class="ann-act-btn" data-ann-edit="${esc(a.id)}">编辑</button>
           <button type="button" class="ann-act-btn" data-ann-del="${esc(a.id)}">删</button>
-          <button type="button" class="ann-act-btn" data-sticky-toggle="${esc(a.id)}">收起 ▴</button>
+          <button type="button" class="ann-act-btn" data-sticky-toggle="${esc(a.id)}" aria-expanded="true">收起 ▴</button>
         </div>
       </div>
-      ${a.excerpt ? `<div style="font-size:12px;color:var(--muted);">标记句：「${esc(a.excerpt)}」</div>` : ''}
-      ${a.noteText ? `<div style="color:var(--ink);">${esc(a.noteText)}</div>` : ''}
+      ${a.excerpt ? `<div class="sticky-quote-ref">锚定句：「${esc(a.excerpt)}」</div>` : ''}
+      ${a.noteText ? `<div class="sticky-note-body">${esc(a.noteText)}</div>` : ''}
+    </div>
+  `;
+}
+
+function splitMechanismGears(mech, plain) {
+  const src = String(mech || '').trim();
+  if (!src) return plain ? [String(plain).trim()] : [];
+  let parts = src.split(/[；。]+/).map(s => s.trim()).filter(s => s.length >= 6);
+  if (parts.length < 2 && src.includes('：')) {
+    const idx = src.indexOf('：');
+    const left = src.slice(0, idx).trim();
+    const right = src.slice(idx + 1).trim();
+    if (left.length >= 6 && right.length >= 12) parts = [left, right];
+  }
+  if (parts.length < 2 && plain && String(plain).trim() && String(plain).trim() !== src) {
+    return [String(plain).trim(), src];
+  }
+  return parts.slice(0, 3);
+}
+
+function getConceptLadder(c) {
+  const pl = (c && c.prerequisiteLadder && typeof c.prerequisiteLadder === 'object') ? c.prerequisiteLadder : null;
+  const l2 = (pl && pl.l2_examUsage) || c.usageSentence || c.plain || '';
+  const whenNotToUse = c.whenNotToUse || c.pitfall || '';
+  const l1Gears = (pl && Array.isArray(pl.l1_gears) && pl.l1_gears.length)
+    ? pl.l1_gears.map(x => String(x || '').trim()).filter(Boolean)
+    : splitMechanismGears(c.mechanism, c.plain);
+  const l0 = (pl && pl.l0_lifeAnchor) || c.lifePain || c.plain || '';
+  const hasL1 = l1Gears.length > 0;
+  const hasL0 = !!String(l0 || '').trim() && String(l0).trim() !== String(l2).trim();
+  return { l2, whenNotToUse, l1Gears, l0, hasL1, hasL0, isV1: !!pl };
+}
+
+function renderConceptLadderHtml(c, rawDepth, keyPhrases, cfg = {}) {
+  const ladder = getConceptLadder(c);
+  const maxDepth = ladder.hasL0 ? 2 : (ladder.hasL1 ? 1 : 0);
+  const depth = cfg.forceAll ? maxDepth : clamp(Number(rawDepth || 0), 0, maxDepth);
+  const downAttr = cfg.downAttr || 'data-ladder-down';
+  const resetAttr = cfg.resetAttr || 'data-ladder-reset';
+  const showL2Head = !!(ladder.hasL1 || ladder.hasL0);
+  return `
+    <div class="ladder-card-body">
+      <div class="ladder-top-row">
+        <strong style="font-size:14.5px;color:var(--primary);">${esc(c.term)}</strong>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          ${showL2Head ? `
+            <span class="tier-dots" title="逆推阶梯：L2考场表达 ← L1因果齿轮 ← L0生活直觉">
+              <span class="tier-pill on-l2">L2</span>
+              ${ladder.hasL1 ? `<span>←</span><span class="tier-pill ${depth >= 1 ? 'on-l1' : ''}">L1</span>` : ''}
+              ${ladder.hasL0 ? `<span>←</span><span class="tier-pill ${depth >= 2 ? 'on-l0' : ''}">L0</span>` : ''}
+            </span>
+          ` : ''}
+          <span class="badge">${esc(cfg.badgeLabel || c.type)}</span>
+        </div>
+      </div>
+
+      ${ladder.l2 ? `
+        <div class="ladder-l2-box">
+          <div class="ladder-tier-tag t-l2">L2 · 考场表达</div>
+          <div>${highlightUnderline(ladder.l2, keyPhrases)}</div>
+        </div>
+      ` : ''}
+
+      ${ladder.whenNotToUse ? `
+        <div class="ladder-boundary"><strong>边界与慎用：</strong>${esc(ladder.whenNotToUse)}</div>
+      ` : ''}
+
+      ${depth >= 1 && (ladder.hasL1 || ladder.hasL0) ? `
+        <div class="ladder-chain calm-reveal">
+          ${ladder.hasL1 ? `
+            <div class="ladder-node node-l1">
+              <div class="ladder-l1-box">
+                <div class="ladder-tier-tag t-l1">L1 · 前置因果齿轮（为什么成立）</div>
+                <div class="ladder-gears">
+                  ${ladder.l1Gears.map((g, gi) => `
+                    <div class="ladder-gear">
+                      <span class="ladder-gear-num">${gi + 1}</span>
+                      <span>${esc(g)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          ` : ''}
+          ${depth >= 2 && ladder.hasL0 ? `
+            <div class="ladder-node node-l0 calm-reveal">
+              <div class="ladder-l0-box">
+                <div class="ladder-tier-tag t-l0">L0 · 生活直觉画面</div>
+                <div>${esc(ladder.l0)}</div>
+              </div>
+            </div>
+            <div class="ladder-flow-chip calm-reveal">
+              <span>顺推归位：L0 日常直觉</span><span>→</span><span>L1 因果齿轮</span><span>→</span><span>L2 考场表达</span>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      ${!cfg.forceAll && maxDepth > 0 ? `
+        <div class="ladder-actions-row">
+          ${depth === 0 ? `
+            <button type="button" class="ladder-btn" ${downAttr}="${esc(c.id)}">
+              <span>🔍 不懂？逆推一层</span>
+              <span class="ladder-btn-hint">${ladder.hasL1 ? '展开前置因果 (L1) ▾' : '看生活直觉 (L0) ▾'}</span>
+            </button>
+          ` : (depth === 1 && ladder.hasL0 ? `
+            <button type="button" class="ladder-btn to-l0" ${downAttr}="${esc(c.id)}">
+              <span>💡 还是抽象？再逆推一层</span>
+              <span class="ladder-btn-hint">落回生活直觉 (L0) ▾</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" ${resetAttr}="${esc(c.id)}">收起逆推 ▴</button>
+          ` : `
+            <button type="button" class="btn btn-sm" ${resetAttr}="${esc(c.id)}">✓ 理顺了，收起至 L2 考场表达 ▴</button>
+          `)}
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -2829,12 +3141,19 @@ function renderStep1(sample, p, open, forceAll) {
           ${[...legendMap.entries()].map(([grp, lbl]) => `<span class="lock-legend-item"><span class="lock-dot lock-${esc(grp)}"></span> ${esc(lbl)}</span>`).join('')}
           <span>（点任意色块看怎么推思路）</span>
         </div>
-        ${activeLock ? `
-          <div class="lock-tip-bar lock-${esc(activeLock.group)} calm-reveal">
-            <div><span class="lock-badge lock-${esc(activeLock.group)}">${esc(activeLock.groupLabel)}</span> <strong>「${esc(activeLock.phrase)}」</strong> → ${esc(activeLock.unlock)}</div>
-            <button type="button" class="btn btn-sm btn-ghost" data-close-lock="1">收起</button>
-          </div>
-        ` : ''}
+        ${activeLock ? (() => {
+          const refNote = (sample.step1.lockedLockRefinements || []).find(r => r.phrase === activeLock.phrase);
+          return `
+            <div class="lock-tip-bar lock-${esc(activeLock.group)} calm-reveal">
+              <div>
+                <span class="lock-badge lock-${esc(activeLock.group)}">${esc(activeLock.groupLabel)}</span>
+                <strong>「${esc(activeLock.phrase)}」</strong> → ${esc(activeLock.unlock)}
+                ${refNote && refNote.refinement_note ? `<div style="margin-top:4px;font-size:12.4px;color:var(--ink-2);">深挖提示：${esc(refNote.refinement_note)}</div>` : ''}
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" data-close-lock="1">收起</button>
+            </div>
+          `;
+        })() : ''}
       ` : ''}
       ${renderGlossBar(sample.step1.promptGlossary, 'prompt')}
       ${!forceAll ? renderMarkBar(sample.id, 'step1', 'prompt', 'step1:prompt', 'p1', sample.step1.prompt, '题干有疑问') : ''}
@@ -2860,6 +3179,20 @@ function renderStep1(sample, p, open, forceAll) {
         <div class="kv-row">
           ${sample.step1.switches.map(sw => `<div class="kv-box"><div class="kv-k">「${esc(sw.keyword)}」</div>${esc(sw.explain)}</div>`).join('')}
         </div>
+        ${Array.isArray(sample.step1.hiddenPreconditions) && sample.step1.hiddenPreconditions.length ? `
+          <div class="sub-h">审题隐含前提逆推（从题干字面倒推隐藏前提）</div>
+          <div class="precond-list">
+            ${sample.step1.hiddenPreconditions.map(hp => `
+              <div class="precond-item">
+                <span class="badge badge-primary">${esc(hp.surfacePhrase)}</span>
+                <span>←</span>
+                <span><strong>隐藏前提：</strong>${esc(hp.impliedPremise)}</span>
+                <span>←</span>
+                <span style="color:var(--amber);"><strong>核心冲突：</strong>${esc(hp.coreConflict)}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
 
         <div class="sub-h">核心概念剖析（先看本质与例子，点击展开易混点与后文落点）</div>
         <div class="concept-grid">
@@ -3567,24 +3900,25 @@ function renderPractice(sample, p, forceAll) {
     <div class="nb-grid">
       ${coreCards.map(c => {
         const st = state.notebook[c.id]?.status;
-        const hasMicro = c.type === '概念' && (c.labelVsLogic || (c.crossPrompts && c.crossPrompts.length));
+        const isConcept = c.type === '概念';
+        const hasMicro = isConcept && (c.labelVsLogic || (c.crossPrompts && c.crossPrompts.length));
         const mOpen = forceAll || !!(p.conceptMicroOpen && p.conceptMicroOpen[c.id]);
+        const cDepth = (p.conceptLadderDepth && p.conceptLadderDepth[c.id]) || 0;
         return `
           <div class="nb-card ${st === 'saved' ? 'saved' : st === 'skipped' ? 'skipped' : ''}">
             <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <strong style="font-size:14.5px;color:var(--primary);">${esc(c.term)}</strong>
-                <span class="badge">${c.type === '概念' && hasMicro ? '核心概念' : c.type}</span>
-              </div>
-              ${c.type === '概念' && (c.lifePain || c.mechanism) ? `
-                ${c.lifePain ? `<div style="font-size:12.5px;color:var(--amber);margin-bottom:4px;"><strong>常见场景：</strong>${esc(c.lifePain)}</div>` : ''}
-                <div style="font-size:13px;color:var(--ink-2);"><strong>本质含义：</strong>${esc(c.mechanism || c.plain)}</div>
-              ` : `
+              ${isConcept ? renderConceptLadderHtml(c, cDepth, keyPhrases, {
+                forceAll,
+                badgeLabel: hasMicro ? '核心概念' : '概念',
+                downAttr: 'data-ladder-down',
+                resetAttr: 'data-ladder-reset'
+              }) : `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <strong style="font-size:14.5px;color:var(--primary);">${esc(c.term)}</strong>
+                  <span class="badge">${c.type}</span>
+                </div>
                 <div style="font-size:13px;color:var(--ink-2);">${esc(c.plain)}</div>
               `}
-              ${c.type === '概念' && c.usageSentence ? `
-                <div class="usage-line"><strong>论述用句：</strong>${highlightUnderline(c.usageSentence, keyPhrases)}</div>
-              ` : ''}
               ${c.type === '动词' ? `
                 <div class="verb-cmp">
                   <span style="color:var(--muted);text-decoration:line-through;">普通：${esc(c.before)}</span>
@@ -3594,7 +3928,7 @@ function renderPractice(sample, p, forceAll) {
               ` : `
                 ${hasMicro ? `
                   ${!forceAll ? `
-                    <div style="margin-top:6px;">
+                    <div style="margin-top:8px;">
                       <button type="button" class="btn btn-sm" data-toggle-micro="${esc(c.id)}">${mOpen ? '收起写法对照与跨题用法 ▴' : '展开：写法对照与跨题用法 ▾'}</button>
                     </div>
                   ` : ''}
@@ -3608,12 +3942,10 @@ function renderPractice(sample, p, forceAll) {
                         <div style="color:var(--ink-2);"><strong>跨题切法：</strong>${c.crossPrompts.map(cp => `<div>· <em>${esc(cp.topic)}</em>：${esc(cp.how)}</div>`).join('')}</div>
                       ` : ''}
                       ${c.scenarios ? `<div style="color:var(--muted);">适用题：${esc(c.scenarios)}</div>` : ''}
-                      ${c.pitfall ? `<div style="color:var(--amber);">注意：${esc(c.pitfall)}</div>` : ''}
                     </div>
                   ` : ''}
                 ` : `
-                  <div style="font-size:12px;color:var(--muted);margin-top:4px;">适用题：${esc(c.scenarios)}</div>
-                  ${c.pitfall ? `<div style="font-size:12px;color:var(--amber);margin-top:2px;">注意：${esc(c.pitfall)}</div>` : ''}
+                  ${c.scenarios ? `<div style="font-size:12px;color:var(--muted);margin-top:6px;">适用题：${esc(c.scenarios)}</div>` : ''}
                 `}
               `}
             </div>
@@ -4002,7 +4334,19 @@ function renderEssay(sample) {
           </div>
           ${state.mode === 'teacher' && !forceAll ? `<button type="button" class="btn btn-sm btn-amber" id="btn-jump-teacher">直达评价卡 ↓</button>` : ''}
         </div>
-        ${state.slowMode ? `<div class="slow-banner calm-reveal">🧘 慢思考模式：已隐去干扰栏，放慢节奏精读并写下你的类比、反例或生活联结。</div>` : ''}
+        ${state.slowMode ? `
+          <div class="slow-banner calm-reveal">
+            <div class="slow-banner-top">
+              <strong>🧘 慢思考精读空间 · 已隐去干扰栏</strong>
+              <button type="button" class="btn btn-sm" data-exit-slow="1">退出慢思考</button>
+            </div>
+            <div class="slow-rhythm-cues">
+              <span>① 放慢扫视，点句子聚焦单步推理</span>
+              <span>② 划选任意句贴便利贴，记下疑惑或类比</span>
+              <span>③ 先自己推半步，再点开对照</span>
+            </div>
+          </div>
+        ` : ''}
         ${trayHtml}
         ${mainBody}
       </main>
@@ -4032,19 +4376,28 @@ function renderNbDrawer() {
     ${filtered.length === 0 ? `<div style="color:var(--muted);font-size:13.5px;">点击原文虚线词，或进入全文总结 / 词卡页就会自动带入本篇核心概念。</div>` : filtered.map(item => {
       const sObj = SAMPLES[item.sampleId];
       const kp = sObj ? getSampleKeyPhrases(sObj) : [];
+      const isConcept = item.type === '概念';
+      const nbDepth = (memUi.nbLadderDepth && memUi.nbLadderDepth[item.card.id]) || 0;
       return `
         <div class="nb-card saved" style="margin-bottom:10px;">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${esc(item.card.term)}</strong>
-              <span class="badge">${item.type === '概念' ? '核心概念' : item.type}</span>
-            </div>
-            ${state.nbQuizMode ? `
-              <details style="margin-top:6px;font-size:13px;"><summary>想一想意思，点开核对</summary><div style="margin-top:4px;">${esc(item.card.mechanism || item.card.plain)}</div></details>
-            ` : `
-              <div style="font-size:13px;color:var(--ink-2);margin-top:4px;">${esc(item.card.mechanism || item.card.plain)}</div>
-              ${item.card.usageSentence ? `<div class="usage-line"><strong>论述用句：</strong>${highlightUnderline(item.card.usageSentence, kp)}</div>` : ''}
-              ${item.card.example ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">造句：${esc(item.card.example)}</div>` : ''}
+            ${!state.nbQuizMode && isConcept ? renderConceptLadderHtml(item.card, nbDepth, kp, {
+              forceAll: false,
+              badgeLabel: '核心概念',
+              downAttr: 'data-nb-ladder-down',
+              resetAttr: 'data-nb-ladder-reset'
+            }) : `
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${esc(item.card.term)}</strong>
+                <span class="badge">${isConcept ? '核心概念' : item.type}</span>
+              </div>
+              ${state.nbQuizMode ? `
+                <details style="margin-top:6px;font-size:13px;"><summary>想一想意思，点开核对</summary><div style="margin-top:4px;">${esc(getConceptLadder(item.card).l2 || item.card.mechanism || item.card.plain)}</div></details>
+              ` : `
+                <div style="font-size:13px;color:var(--ink-2);margin-top:4px;">${esc(item.card.mechanism || item.card.plain)}</div>
+                ${item.card.usageSentence ? `<div class="usage-line"><strong>论述用句：</strong>${highlightUnderline(item.card.usageSentence, kp)}</div>` : ''}
+                ${item.card.example ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">造句：${esc(item.card.example)}</div>` : ''}
+              `}
             `}
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);">
@@ -4675,10 +5028,15 @@ document.addEventListener('click', (e) => {
   if (stickyJump) {
     const aid = stickyJump.dataset.stickyJump;
     memUi.stickyOpen[aid] = true;
+    memUi.flashStickyId = aid;
     render();
     setTimeout(() => {
       const el = document.getElementById('sticky-' + aid);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        if (memUi.flashStickyId === aid) memUi.flashStickyId = '';
+        if (el) el.classList.remove('sticky-flash');
+      }, 1250);
     }, 40);
     return;
   }
@@ -4709,11 +5067,16 @@ document.addEventListener('click', (e) => {
       }
       syncDefaultPillar(sCur, pCur.pageId);
       memUi.stickyOpen[aid] = true;
+      memUi.flashStickyId = aid;
       memUi.essayTrayOpen = false;
       save(); render();
       setTimeout(() => {
         const el = document.getElementById('sticky-' + aid);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+          if (memUi.flashStickyId === aid) memUi.flashStickyId = '';
+          if (el) el.classList.remove('sticky-flash');
+        }, 1250);
       }, 50);
     }
     return;
@@ -5070,8 +5433,8 @@ document.addEventListener('click', (e) => {
 
   if (t.closest('#mode-student')) { state.mode = 'student'; save(); render(); toast('已切到学生模式'); return; }
   if (t.closest('#mode-teacher')) { state.mode = 'teacher'; save(); render(); toast('已切到老师审阅模式'); return; }
-  if (t.closest('#btn-slow-mode')) {
-    state.slowMode = !state.slowMode;
+  if (t.closest('#btn-slow-mode') || t.closest('[data-exit-slow]')) {
+    state.slowMode = t.closest('[data-exit-slow]') ? false : !state.slowMode;
     save(); render();
     toast(state.slowMode ? '已开启慢思考模式，放慢节奏精读' : '已退出慢思考模式');
     return;
@@ -5148,6 +5511,23 @@ document.addEventListener('click', (e) => {
     const pid = pil.dataset.togglePillar;
     openPillarId = openPillarId === pid ? null : pid;
     render(); return;
+  }
+
+  const nbLadDown = t.closest('[data-nb-ladder-down]');
+  if (nbLadDown) {
+    const cid = nbLadDown.dataset.nbLadderDown;
+    const item = state.notebook[cid];
+    const ladder = item ? getConceptLadder(item.card) : { hasL0: true, hasL1: true };
+    const maxD = ladder.hasL0 ? 2 : (ladder.hasL1 ? 1 : 0);
+    memUi.nbLadderDepth[cid] = clamp(((memUi.nbLadderDepth[cid] || 0) + 1), 0, maxD);
+    renderNbDrawer();
+    return;
+  }
+  const nbLadReset = t.closest('[data-nb-ladder-reset]');
+  if (nbLadReset) {
+    memUi.nbLadderDepth[nbLadReset.dataset.nbLadderReset] = 0;
+    renderNbDrawer();
+    return;
   }
 
   if (!state.activeSampleId || !SAMPLES[state.activeSampleId]) {
@@ -5311,6 +5691,34 @@ document.addEventListener('click', (e) => {
         isTransfer: true
       });
     }
+    save(); render(); return;
+  }
+  const ladDown = t.closest('[data-ladder-down]');
+  if (ladDown) {
+    const cid = ladDown.dataset.ladderDown;
+    const cardObj = allCards(sample).find(x => x.id === cid);
+    const ladder = cardObj ? getConceptLadder(cardObj) : { hasL0: true, hasL1: true };
+    const maxD = ladder.hasL0 ? 2 : (ladder.hasL1 ? 1 : 0);
+    p.conceptLadderDepth = p.conceptLadderDepth || {};
+    const nextD = clamp(((p.conceptLadderDepth[cid] || 0) + 1), 0, maxD);
+    p.conceptLadderDepth[cid] = nextD;
+    if (cardObj) {
+      logEvent({
+        type: 'concept_backtrace',
+        sampleId: sample.id,
+        pillarId: 'p4',
+        outcome: 'note',
+        usedHint: true,
+        summary: `《${sample.title}》概念「${cardObj.term}」逆推至 L${nextD === 1 ? '1 因果齿轮' : '0 生活直觉'}`
+      });
+    }
+    save(); render(); return;
+  }
+  const ladReset = t.closest('[data-ladder-reset]');
+  if (ladReset) {
+    const cid = ladReset.dataset.ladderReset;
+    p.conceptLadderDepth = p.conceptLadderDepth || {};
+    p.conceptLadderDepth[cid] = 0;
     save(); render(); return;
   }
   const micBtn = t.closest('[data-toggle-micro]');
@@ -5498,45 +5906,60 @@ document.addEventListener('change', (e) => {
   }
 });
 
+let selPopTimer = null;
+function evaluateSelectionPopover() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) { hideSelPopover(); return; }
+  const txt = sel.toString().replace(/\s+/g, ' ').trim();
+  if (txt.length < 4 || txt.length > 140) { hideSelPopover(); return; }
+  const range = sel.getRangeAt(0);
+  const anc = range.commonAncestorContainer;
+  const el = anc.nodeType === 1 ? anc : anc.parentElement;
+  if (!el || !el.closest('.main-col .card')) { hideSelPopover(); return; }
+  if (el.closest('input, textarea, select, button')) { hideSelPopover(); return; }
+  if (state.view !== 'essay' || !state.activeSampleId || !SAMPLES[state.activeSampleId]) { hideSelPopover(); return; }
+  const sample = SAMPLES[state.activeSampleId];
+  const p = getProg(sample.id);
+  const rect = range.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelPopover(); return; }
+
+  memUi.selPayload = {
+    sampleId: sample.id,
+    pageId: state.viewMode === 'all' ? 'step1' : p.pageId,
+    targetType: 'selection',
+    anchorKey: `sel:${p.pageId}:${txt.slice(0, 16)}`,
+    pillarId: inferPillarForPage(sample, p.pageId),
+    excerpt: txt
+  };
+  const pop = document.getElementById('sel-popover');
+  pop.innerHTML = `
+    <button type="button" class="sel-pop-btn" data-sel-kind="doubt">❓ 这里没懂</button>
+    <button type="button" class="sel-pop-btn" data-sel-kind="note">✏️ 记笔记</button>
+    <button type="button" class="sel-pop-btn" data-sel-kind="star">⭐ 收思路</button>
+  `;
+  pop.classList.add('open');
+  const pw = pop.offsetWidth || 240;
+  const left = clamp(rect.left + rect.width / 2 - pw / 2, 8, window.innerWidth - pw - 8);
+  const top = rect.top > 52 ? (rect.top - 44) : Math.min(rect.bottom + 8, window.innerHeight - 54);
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+
+function scheduleSelPopover(delayMs) {
+  clearTimeout(selPopTimer);
+  selPopTimer = setTimeout(evaluateSelectionPopover, delayMs);
+}
+
 document.addEventListener('mouseup', (e) => {
   if (e.target.closest('#sel-popover') || e.target.closest('#modal-note') || e.target.closest('#modal-mem')) return;
   if (e.target.closest('input, textarea, select, button')) { hideSelPopover(); return; }
-  setTimeout(() => {
-    const sel = window.getSelection();
-    if (!sel || sel.isCollapsed || !sel.rangeCount) { hideSelPopover(); return; }
-    const txt = sel.toString().replace(/\s+/g, ' ').trim();
-    if (txt.length < 4 || txt.length > 140) { hideSelPopover(); return; }
-    const range = sel.getRangeAt(0);
-    const anc = range.commonAncestorContainer;
-    const el = anc.nodeType === 1 ? anc : anc.parentElement;
-    if (!el || !el.closest('.main-col .card')) { hideSelPopover(); return; }
-    if (state.view !== 'essay' || !state.activeSampleId || !SAMPLES[state.activeSampleId]) { hideSelPopover(); return; }
-    const sample = SAMPLES[state.activeSampleId];
-    const p = getProg(sample.id);
-    const rect = range.getBoundingClientRect();
-    if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelPopover(); return; }
+  scheduleSelPopover(20);
+});
 
-    memUi.selPayload = {
-      sampleId: sample.id,
-      pageId: state.viewMode === 'all' ? 'step1' : p.pageId,
-      targetType: 'selection',
-      anchorKey: `sel:${p.pageId}:${txt.slice(0, 16)}`,
-      pillarId: inferPillarForPage(sample, p.pageId),
-      excerpt: txt
-    };
-    const pop = document.getElementById('sel-popover');
-    pop.innerHTML = `
-      <button type="button" class="sel-pop-btn" data-sel-kind="doubt">❓ 这里没懂</button>
-      <button type="button" class="sel-pop-btn" data-sel-kind="note">✏️ 记笔记</button>
-      <button type="button" class="sel-pop-btn" data-sel-kind="star">⭐ 收思路</button>
-    `;
-    pop.classList.add('open');
-    const pw = pop.offsetWidth || 240;
-    const left = clamp(rect.left + rect.width / 2 - pw / 2, 10, window.innerWidth - pw - 10);
-    const top = rect.top > 52 ? (rect.top - 42) : (rect.bottom + 8);
-    pop.style.left = `${Math.round(left)}px`;
-    pop.style.top = `${Math.round(top)}px`;
-  }, 15);
+document.addEventListener('selectionchange', () => {
+  const act = document.activeElement;
+  if (act && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA' || act.tagName === 'SELECT')) return;
+  scheduleSelPopover(140);
 });
 
 document.addEventListener('keydown', (e) => {
